@@ -136,10 +136,8 @@
         <li>De visar samma priser som kunderna möter. Personliga priser är inte med.</li>
       </ul>
 
-      <h2>Signera och tidsstämpla, om ni vill</h2>
-      <p>Båda delarna är frivilliga. En signatur visar <strong>vem</strong> priserna kommer från. En tidsstämpel visar <strong>när</strong> de fanns. Tillsammans gör de det svårt för både butiken och tjänsten att ändra historiken i efterhand.</p>
-
-      <h3>Butiken kan signera sin prisfil</h3>
+      <h2>Signera prisfilen, om ni vill</h2>
+      <p>Det är frivilligt. Med en signatur kan alla kontrollera att priserna kommer från butiken, och ingen kan ändra dem obemärkt.</p>
       <p>Skapa ett nyckelpar en gång, med OpenSSL 3. Behåll <code>privat.pem</code> hemlig och utanför webbplatsen.</p>
       <pre><code>openssl genpkey -algorithm ed25519 -out privat.pem
 openssl pkey -in privat.pem -pubout -out publik.pem</code></pre>
@@ -164,36 +162,7 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
 }</code></pre>
       <button type="button" data-example="example-signed">Prova exemplet i kontrollen</button>
       <p>Signaturen gäller filen byte för byte, så som den hämtas. Vid nyckelbyte läggs den nya nyckeln till i listan, och den gamla tas bort när den inte används längre. Bara <code>price-file</code> kan signeras.</p>
-
-      <h3>Tjänsten som hämtar priser kan tidsstämpla</h3>
-      <p>Butiken behöver inte göra något. Tjänsten använder <a href="https://opentimestamps.org">OpenTimestamps</a>, som är gratis och förankrar stämpeln i Bitcoins blockkedja. Bara en kontrollsumma skickas, aldrig priserna.</p>
-      <ul>
-        <li>Spara prisfilen precis som den hämtades, och ändra den aldrig. Spara också signaturen och <code>oppen-prislapp.json</code>, som visar vilket tillstånd och vilken nyckel som gällde.</li>
-        <li>Gör en lista varje dag, med datumet som namn. Den har en rad per sparad fil, med filens kontrollsumma (SHA-256) och sökväg, sorterad efter sökväg. Det är samma format som <code>sha256sum</code> skriver.</li>
-        <li>Ta med gårdagens lista som en egen rad. Då hänger dagarna ihop, och det syns om en dag tas bort eller ändras.</li>
-        <li>Stämpla listan: <code>ots stamp 2026-12-28.txt</code>. Beviset hamnar i <code>2026-12-28.txt.ots</code>.</li>
-        <li>Kör <code>ots upgrade 2026-12-28.txt.ots</code> en senare dag. Då blir beviset komplett och går att kontrollera utan OpenTimestamps servrar.</li>
-        <li>Publicera listorna och bevisen, även om prisfilerna inte är publika. De avslöjar inga priser. Sparas fler filer samma dag, gör en ny lista, som <code>2026-12-28-2.txt</code>.</li>
-        <li>Lägg <code>index.txt</code> bredvid, med ett filnamn per rad, så att alla listor går att hitta.</li>
-      </ul>
-      <p>En lista kan se ut så här:</p>
-      <pre><code>d9fcfe3fe6bf84950046003d1d2be1d99e3555f6b37bc455b7d224b89e505828  2026-12-27.txt
-1238ebd36903b39a5ee9b120f00fe979e8c9b55f2402d69458efe5d28f035e32  butiken/2026-12-28/oppen-prislapp.json
-f2d1b19658f416c2e4163b55f2a144debda0de357db03a3cccfe6cd0ba18681a  butiken/2026-12-28/priser.json
-72eabafad5a4bead7a6064bd48ac9b1ed3e3295132e0b4798aba300a14dcf462  butiken/2026-12-28/priser.json.sig</code></pre>
-      <p>Den som får en prisfil kan räkna ut dess kontrollsumma, hitta den i dagens lista och kontrollera listans stämpel med <code>ots verify</code>.</p>
-      <p>Prissignalen stämplar sina egna priser så här. Se <a href="https://fredrik-bit57.github.io/prissignalen-api/stamps/index.txt">våra listor</a>.</p>
-
-      <h3>Vad det bevisar</h3>
-      <table class="fields">
-        <thead><tr><th>Tjänsten har sparat</th><th>Det visar</th></tr></thead>
-        <tbody>
-          <tr><th>Bara tidsstämpel</th><td data-label="Det visar">Att filen fanns senast vid den tiden och är oförändrad. Inte att den kom från butiken.</td></tr>
-          <tr><th>Bara signatur</th><td data-label="Det visar">Att filen kom från den som har butikens nyckel. Inte säkert när.</td></tr>
-          <tr><th>Båda</th><td data-label="Det visar">Att butiken hade lämnat just de priserna senast vid den tiden.</td></tr>
-        </tbody>
-      </table>
-      <p>Inget av det visar att priset var detsamma i butiken eller i kassan.</p>
+      <p>En signatur visar att filen kom från den som har butikens nyckel och inte har ändrats sedan dess. Den visar inte att priset var detsamma i butiken eller i kassan.</p>
 
       <h2 id="check">Kontrollera filen</h2>
       <form id="check-form">
