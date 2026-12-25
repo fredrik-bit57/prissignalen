@@ -28,7 +28,7 @@
       <p>Lägg filen <code>oppen-prislapp.json</code> högst upp på webbplatsen, till exempel <code>https://www.butiken.example/oppen-prislapp.json</code>. Den säger att priserna får användas och var de finns.</p>
       <pre><code id="example-permission">{
   "version": "0.1",
-  "terms": "https://fredrik-bit57.github.io/prissignalen/oppen-prislapp/villkor-0.1.html",
+  "terms": "https://prissignalen.se/oppen-prislapp/villkor-0.1.html",
   "store": { "name": "Butiken", "url": "https://www.butiken.example" },
   "contact": "priser@butiken.example",
   "covers": "all",
@@ -60,7 +60,7 @@
       <pre><code id="example-prices">{
   "@context": "https://schema.org",
   "@type": "DataFeed",
-  "license": "https://fredrik-bit57.github.io/prissignalen/oppen-prislapp/villkor-0.1.html",
+  "license": "https://prissignalen.se/oppen-prislapp/villkor-0.1.html",
   "dateModified": "2026-12-28T06:00:00+01:00",
   "dataFeedElement": [
     {
@@ -149,7 +149,7 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
       <p>Lägg till två fält i <code>oppen-prislapp.json</code>. Nyckeln är raden mellan BEGIN och END i <code>publik.pem</code>.</p>
       <pre><code id="example-signed">{
   "version": "0.1",
-  "terms": "https://fredrik-bit57.github.io/prissignalen/oppen-prislapp/villkor-0.1.html",
+  "terms": "https://prissignalen.se/oppen-prislapp/villkor-0.1.html",
   "store": { "name": "Butiken", "url": "https://www.butiken.example" },
   "contact": "priser@butiken.example",
   "covers": "all",

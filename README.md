@@ -18,7 +18,7 @@ Run the tests with `npm test`. Needs Node 22 or newer.
 
 ## Publishing
 
-Every change on `main` is tested and then published to https://fredrik-bit57.github.io/prissignalen/ by `.github/workflows/publish.yml`.
+Every change on `main` is tested and then published to https://prissignalen.se/ by `.github/workflows/publish.yml`.
 
 ## Kept on purpose
 
