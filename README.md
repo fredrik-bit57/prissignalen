@@ -29,4 +29,4 @@ Every change on `main` is tested and then published to https://prissignalen.se/ 
 
 ## Öppen prislapp
 
-`site/oppen-prislapp/` is the developer page for an open standard that lets stores share their prices, with its terms and a file checker. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. Terms that have been published are never changed; new terms get a new file.
+`site/oppen-prislapp/` is the developer page for an open standard that lets stores share their prices, with its terms and a file checker. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. The terms are a manifesto. A published version is never changed; a new one gets a new file.

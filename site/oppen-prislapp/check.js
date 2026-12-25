@@ -1,6 +1,6 @@
 // Checks the two kinds of files in the standard. Returns { kind, errors, advice }, all texts in Swedish.
-export const VERSION = "0.3";
-export const TERMS = `https://prissignalen.se/oppen-prislapp/villkor-${VERSION}.html`;
+export const VERSION = "0.4";
+export const TERMS = `https://prissignalen.se/oppen-prislapp/manifest-${VERSION}.html`;
 export const FORMATS = ["product-pages", "price-file", "google-products", "google-local-inventory"];
 
 const list = (value) => (value === undefined || value === null ? [] : Array.isArray(value) ? value : [value]);

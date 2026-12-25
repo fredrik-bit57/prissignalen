@@ -120,10 +120,10 @@ test("prices, dates and barcodes are checked", () => {
   assert.equal(isBarcode("4006381333931"), true);
 });
 
-test("the terms must be the published ones", () => {
-  oneError(permission({ terms: "https://a.example/villkor" }), /villkor-0\.3/);
-  oneError(prices((p, file) => { file.license = "https://a.example/villkor"; }), /villkor-0\.3/);
-  assert.ok(read("villkor-0.3.html").includes("<h1>Villkor 0.3</h1>"));
+test("the terms must be the published manifesto", () => {
+  oneError(permission({ terms: "https://a.example/villkor" }), /manifest-0\.4/);
+  oneError(prices((p, file) => { file.license = "https://a.example/villkor"; }), /manifest-0\.4/);
+  assert.ok(read("manifest-0.4.html").includes("Butikens ja"));
 });
 
 test("quantities can be used to work out a price", () => {

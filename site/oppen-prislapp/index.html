@@ -11,11 +11,12 @@
     <script type="module" src="page.js"></script>
   </head>
   <body>
-    <p class="notice">Utkast 0.3. Standarden kan ändras innan version 1.</p>
+    <p class="notice">Utkast 0.4. Standarden kan ändras innan version 1.</p>
     <header><a class="brand" href="../">Prissignalen</a></header>
     <main>
       <h1>Öppen prislapp</h1>
       <p class="lead">En butik som följer standarden låter vem som helst läsa, jämföra och följa butikens priser över tid. Det kräver en liten fil på butikens webbplats.</p>
+      <p>Standarden bygger på tillit. Läs <a href="manifest-0.4.html">manifestet</a>.</p>
 
       <h2>Butiker som är med</h2>
       <div id="stores"><p>Ingen butik är med ännu. Standarden är ny.</p></div>
@@ -27,8 +28,8 @@
       <h2>Så gör butiken</h2>
       <p>Lägg filen <code>oppen-prislapp.json</code> högst upp på webbplatsen, till exempel <code>https://www.butiken.example/oppen-prislapp.json</code>. Den säger att priserna får användas och var de finns. Filen gäller bara den webbplats som den ligger på, och det ska vara samma webbplats som i <code>url</code> under <code>store</code>. Priserna får ligga på en annan adress.</p>
       <pre><code id="example-permission">{
-  "version": "0.3",
-  "terms": "https://prissignalen.se/oppen-prislapp/villkor-0.3.html",
+  "version": "0.4",
+  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -45,9 +46,9 @@
       <table class="fields">
         <thead><tr><th>Fält</th><th>Betydelse</th></tr></thead>
         <tbody>
-          <tr><th><code>version</code></th><td data-label="Betydelse">Standardens version, nu <code>0.3</code>.</td></tr>
+          <tr><th><code>version</code></th><td data-label="Betydelse">Standardens version, nu <code>0.4</code>.</td></tr>
           <tr><th><code>store</code></th><td data-label="Betydelse">Butikens namn, webbplatsens adress i <code>url</code> och företaget som säger ja i <code>company</code>. Organisationsnumret är frivilligt. Enskilda firmor ska lämna bort det, eftersom det är ett personnummer.</td></tr>
-          <tr><th><code>terms</code></th><td data-label="Betydelse">Adressen till <a href="villkor-0.3.html">villkoren</a>. Den raden är butikens ja.</td></tr>
+          <tr><th><code>terms</code></th><td data-label="Betydelse">Adressen till <a href="manifest-0.4.html">manifestet</a>. Den raden är butikens ja.</td></tr>
           <tr><th><code>covers</code></th><td data-label="Betydelse"><code>all</code> när alla varor är med, annars <code>part</code>. Skriv då i <code>note</code> vad som saknas.</td></tr>
           <tr><th><code>contact</code></th><td data-label="Betydelse">Dit den som hittar ett fel kan skriva. Använd en gemensam adress, inte en persons.</td></tr>
           <tr><th><code>prices</code></th><td data-label="Betydelse">Var priserna finns. Välj ett eller flera av sätten nedan.</td></tr>
@@ -90,7 +91,7 @@
       <pre><code id="example-prices">{
   "@context": "https://schema.org",
   "@type": "DataFeed",
-  "license": "https://prissignalen.se/oppen-prislapp/villkor-0.3.html",
+  "license": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
   "dateModified": "2026-12-28T06:00:00+01:00",
   "dataFeedElement": [
     {
@@ -208,6 +209,14 @@
         <li>En vara som har slutat säljas tas bort ur filen. Är den bara slut i lager ligger den kvar, med <code>availability</code>.</li>
       </ul>
 
+      <h2>Till den som hämtar priser</h2>
+      <p>Det här är råd, inte krav:</p>
+      <ul>
+        <li>Skriv vem ni är och hur man når er i <code>User-Agent</code>.</li>
+        <li>Hämta en prisfil högst en gång i timmen.</li>
+        <li>Läs produktsidor långsamt, ungefär en i sekunden och varje sida en gång om dygnet. Följ webbplatsens <code>robots.txt</code>.</li>
+      </ul>
+
       <h2>Signera prisfilen, om ni vill</h2>
       <p>Det är frivilligt. Med en signatur kan alla kontrollera att priserna kommer från butiken, och ingen kan ändra dem obemärkt.</p>
       <p>Skapa ett nyckelpar en gång, med OpenSSL 3. Behåll <code>privat.pem</code> hemlig och utanför webbplatsen.</p>
@@ -218,8 +227,8 @@ openssl pkey -in privat.pem -pubout -out publik.pem</code></pre>
 openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
       <p>Lägg till två fält i <code>oppen-prislapp.json</code>. Nyckeln är raden mellan BEGIN och END i <code>publik.pem</code>.</p>
       <pre><code id="example-signed">{
-  "version": "0.3",
-  "terms": "https://prissignalen.se/oppen-prislapp/villkor-0.3.html",
+  "version": "0.4",
+  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
