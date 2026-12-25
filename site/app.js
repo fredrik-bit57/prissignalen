@@ -70,6 +70,10 @@ function offerRow(offer) {
 
 function historySection(history) {
   if (!history.lowest.length) return [el("p", {}, "Vi har inga tidigare priser för den här varan.")];
+  if (history.lowest.length === 1) {
+    const since = longDate(history.lowest[0].date);
+    return [el("p", {}, `Vi började följa priset ${since}. Här kommer en graf när vi har priser från fler dagar.`)];
+  }
   const holder = el("div");
   const buttons = RANGES.map(([label, count]) =>
     el("button", { type: "button", "aria-pressed": "false", onclick: () => choose(count) }, label),
