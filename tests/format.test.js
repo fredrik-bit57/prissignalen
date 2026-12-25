@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { axisTicks, kr, lastDays, offerNotes, search, unbroken, verdictText } from "../site/format.js";
+import { axisTicks, kr, lastDays, offerNotes, search, shippingText, unbroken, verdictText } from "../site/format.js";
 
 const plain = (text) => text.replace(/\s/g, " ");
 
@@ -36,10 +36,16 @@ test("the price axis surrounds the prices, also when they never change", () => {
 
 test("conditional prices are named", () => {
   const offer = {
-    branch_id: "x", shipping_ore: 0, unit_price: { ore: 3250, per: "kg" },
+    shipping_ore: 0, unit_price: { ore: 3250, per: "kg" },
     member_price_ore: 1100, multibuy_quantity: 3, multibuy_total_ore: 3000,
   };
-  assert.deepEqual(offerNotes(offer).map(plain), ["Pris i butik", "Jämförpris 32,50 kr/kg", "Medlemspris 11 kr", "3 för 30 kr"]);
+  assert.deepEqual(offerNotes(offer, { kind: "shop" }).map(plain), ["Pris i butik", "Jämförpris 32,50 kr/kg", "Medlemspris 11 kr", "3 för 30 kr"]);
+});
+
+test("home delivery is not called a shop price", () => {
+  const area = { kind: "delivery_area" };
+  assert.equal(shippingText({ shipping_ore: null }, area), "Vi vet inte vad frakten kostar");
+  assert.equal(plain(shippingText({ shipping_ore: 5900 }, undefined)), "Varav frakt 59 kr");
 });
 
 test("unknown prices get no verdict", () => {

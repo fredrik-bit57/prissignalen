@@ -16,10 +16,11 @@ async function get(path) {
   return response.json();
 }
 
-function shopName({ store_id, branch_id }) {
-  const store = meta.stores.find((s) => s.id === store_id);
-  const branch = store?.branches.find((b) => b.id === branch_id);
-  return [store?.name ?? store_id, branch?.name].filter(Boolean).join(", ");
+const findStore = ({ store_id }) => meta.stores.find((store) => store.id === store_id);
+const findBranch = (offer) => findStore(offer)?.branches.find((branch) => branch.id === offer.branch_id);
+
+function shopName(offer) {
+  return [findStore(offer)?.name ?? offer.store_id, findBranch(offer)?.name].filter(Boolean).join(", ");
 }
 
 function startPage() {
@@ -61,7 +62,8 @@ function offerRow(offer) {
   const name = shopName(offer);
   // The address comes from a store, so only ordinary web links are made clickable.
   const link = /^https?:\/\//.test(offer.url) ? el("a", { href: offer.url, rel: "noopener noreferrer" }, name) : name;
-  const notes = offer.in_stock === false ? ["Slut i lager", ...offerNotes(offer)] : offerNotes(offer);
+  const notes = offerNotes(offer, findBranch(offer));
+  if (offer.in_stock === false) notes.unshift("Slut i lager");
   if (offer.observed_on !== meta.latest_day) notes.push(`Pris från ${longDate(offer.observed_on)}`);
   return el("li", {}, el("span", {}, link), el("span", { class: "price" }, kr(offer.total_ore)), el("p", { class: "quiet" }, notes.join(" · ")));
 }

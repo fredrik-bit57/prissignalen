@@ -31,15 +31,15 @@ export function verdictText({ level, usual_ore, days }) {
   return { lower: "Lägre än vanligt. ", usual: "Ungefär som vanligt. ", higher: "Högre än vanligt. " }[level] + usual;
 }
 
-export function shippingText(offer) {
-  if (offer.branch_id) return "Pris i butik";
+export function shippingText(offer, branch) {
+  if (branch && branch.kind !== "delivery_area") return "Pris i butik";
   if (offer.shipping_ore === null) return "Vi vet inte vad frakten kostar";
   if (offer.shipping_ore === 0) return "Fri frakt";
   return `Varav frakt ${kr(offer.shipping_ore)}`;
 }
 
-export function offerNotes(offer) {
-  const notes = [shippingText(offer)];
+export function offerNotes(offer, branch) {
+  const notes = [shippingText(offer, branch)];
   if (offer.unit_price) notes.push(`Jämförpris ${kr(offer.unit_price.ore)}/${offer.unit_price.per}`);
   if (offer.member_price_ore !== null) notes.push(`Medlemspris ${kr(offer.member_price_ore)}`);
   if (offer.multibuy_quantity !== null) notes.push(`${offer.multibuy_quantity} för ${kr(offer.multibuy_total_ore)}`);
