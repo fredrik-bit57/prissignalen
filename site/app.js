@@ -9,6 +9,8 @@ const RANGES = [["30 dagar", 30], ["90 dagar", 90], ["Hela tiden", 0]];
 
 let meta;
 let products;
+// Without exact products that a description covers. Their own pages still work, for old links.
+let listed;
 let tags;
 
 async function get(path) {
@@ -37,7 +39,7 @@ function startPage() {
   const names = meta.stores.map((store) => store.name).join(", ");
   return [
     el("p", {}, "Skriv vad du letar efter, så visar vi priset nu och hur det har ändrats."),
-    el("p", { class: "quiet" }, `Vi följer ${products.length} varor hos ${names}.`),
+    el("p", { class: "quiet" }, `Vi följer ${listed.length} varor hos ${names}.`),
     tags.length ? [el("h2", {}, "Eller välj en tagg"), tagLinks(tags)] : null,
   ];
 }
@@ -67,11 +69,11 @@ function productList(found, most = found.length) {
 function tagPage(id) {
   const tag = tags.find((known) => known.id === id);
   if (!tag) return [el("p", {}, "Den här taggen finns inte hos oss.")];
-  return [el("h1", {}, tag.name), productList(products.filter((product) => product.tags.includes(id)))];
+  return [el("h1", {}, tag.name), productList(listed.filter((product) => product.tags.includes(id)))];
 }
 
 function resultsPage(query) {
-  const found = search(products, query, tags);
+  const found = search(listed, query, tags);
   if (!found.length) {
     return [el("p", {}, `Vi hittade inget för ”${query}”. Prova ett kortare eller vanligare ord.`)];
   }
@@ -204,7 +206,8 @@ async function start() {
     meta = loadedMeta;
     // Just after a release, a browser can still have an older answer without tags.
     products = found.products.map((product) => ({ ...product, tags: product.tags ?? [] }));
-    tags = usedTags(meta.tags ?? [], products);
+    listed = products.filter((product) => !product.covered_by);
+    tags = usedTags(meta.tags ?? [], listed);
   } catch (error) {
     console.error(error);
     view.replaceChildren(el("p", { role: "alert" }, "Det gick inte att hämta priserna. Försök igen om en stund."));
