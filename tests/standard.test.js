@@ -61,6 +61,28 @@ test("prices, dates and barcodes are checked", () => {
   assert.equal(isBarcode("4006381333931"), true);
 });
 
+test("the terms must be the published ones", () => {
+  oneError(permission({ terms: "https://a.example/villkor" }), /villkor-0\.1/);
+  oneError(prices((p, file) => { file.license = "https://a.example/villkor"; }), /villkor-0\.1/);
+  assert.ok(read("villkor-0.1.html").includes("<h1>Villkor 0.1</h1>"));
+});
+
+test("quantities can be used to work out a price", () => {
+  const spec = (i, edit) => prices((p) => edit(p.offers[0].priceSpecification[i]));
+  oneError(spec(2, (s) => { delete s.referenceQuantity; }), /hur många varor/);
+  oneError(spec(0, (s) => { s.referenceQuantity.valueReference.unitCode = "KGM"; }), /mäter olika saker/);
+  oneError(spec(0, (s) => { s.referenceQuantity.valueReference = {}; }), /valueReference/);
+  assert.match(check(spec(2, (s) => { s.referenceQuantity.unitCode = "st"; })).advice[0], /unitCode": st/);
+  assert.deepEqual(check(spec(0, (s) => { s.referenceQuantity = { value: 500, unitCode: "MLT", valueReference: { value: 1, unitCode: "LTR" } }; })).errors, []);
+});
+
+test("impossible dates, odd numbers, repeated products and a missing context are found", () => {
+  oneError(prices((p) => { p.offers[0].priceSpecification[1].validFrom = "2026-02-31"; }), /validFrom/);
+  for (const price of ["0x10", "1e3", " ", null, true]) oneError(prices((p) => { p.offers[0].priceSpecification[0].price = price; }), /större än noll/);
+  oneError(prices((p, file) => { delete file["@context"]; }), /@context/);
+  assert.match(check(prices((p, file) => file.dataFeedElement.push(p))).advice[0], /10482/);
+});
+
 test("odd input gives an error instead of a crash", () => {
   for (const text of ["", "{", "[]", "null", "3", "{}", '{"@type":"DataFeed","dataFeedElement":[null,{"@type":"Product","offers":[null,{"@type":"Offer","priceSpecification":[null]}]}]}']) {
     assert.ok(check(text).errors.length, text);

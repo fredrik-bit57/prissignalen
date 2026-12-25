@@ -40,6 +40,8 @@
       <table class="fields">
         <thead><tr><th>Fält</th><th>Betydelse</th></tr></thead>
         <tbody>
+          <tr><th><code>version</code></th><td data-label="Betydelse">Standardens version, nu <code>0.1</code>.</td></tr>
+          <tr><th><code>store</code></th><td data-label="Betydelse">Butikens namn, och adressen till webbplatsen.</td></tr>
           <tr><th><code>terms</code></th><td data-label="Betydelse">Adressen till <a href="villkor-0.1.html">villkoren</a>. Den raden är butikens ja.</td></tr>
           <tr><th><code>covers</code></th><td data-label="Betydelse"><code>all</code> när alla varor är med, annars <code>part</code>. Skriv då i <code>note</code> vad som saknas.</td></tr>
           <tr><th><code>contact</code></th><td data-label="Betydelse">Dit den som hittar ett fel kan skriva. Använd en gemensam adress, inte en persons.</td></tr>
@@ -53,7 +55,7 @@
       <h3>Filen till Google, <code>google-products</code></h3>
       <p>För butiker som redan har en produktfil till Google Merchant Center. Olika priser per butik läggs i <code>google-local-inventory</code>. Ta först bort fält som inte är för allmänheten, till exempel <code>cost_of_goods_sold</code>.</p>
       <h3>En egen prisfil, <code>price-file</code></h3>
-      <p>Täcker allt, även medlemspris och flerköp. Filen är JSON med ord från <a href="https://schema.org/DataFeed">schema.org</a> och får vara packad med gzip.</p>
+      <p>Rymmer mer än Googles fil, till exempel flerköp. Filen är JSON med ord från <a href="https://schema.org/DataFeed">schema.org</a> och får vara packad med gzip.</p>
 
       <h2>Exempel på en prisfil</h2>
       <p>Varan och priserna är påhittade. Mjölken kostar 24,90 kr. Medlemmar betalar 21,90 kr under en vecka, och två kostar 45 kr.</p>
@@ -110,6 +112,7 @@
 
       <h2>Vad som ska stå var</h2>
       <p>Alla priser är i kronor med moms. Lämna bort det ni inte vet, i stället för att skriva noll.</p>
+      <p>Datum gäller från början av första dagen till slutet av sista dagen, svensk tid. Mängder skrivs med FN:s koder i <code>unitCode</code>: <code>KGM</code> för kilo, <code>GRM</code> gram, <code>LTR</code> liter, <code>MLT</code> milliliter, <code>MTR</code> meter och <code>C62</code> styck.</p>
       <table class="fields">
         <thead><tr><th>Uppgift</th><th>Egen prisfil</th><th>Googles fil</th></tr></thead>
         <tbody>
@@ -120,11 +123,11 @@
           <tr><th>Ordinarie pris under en kampanj</th><td data-label="Egen prisfil">Ett pris till med <code>priceType</code> <code>https://schema.org/StrikethroughPrice</code></td><td data-label="Googles fil"><code>price</code></td></tr>
           <tr><th>Datum då priset gäller</th><td data-label="Egen prisfil"><code>validFrom</code>, <code>validThrough</code></td><td data-label="Googles fil"><code>sale_price_effective_date</code></td></tr>
           <tr><th>Jämförpris</th><td data-label="Egen prisfil"><code>referenceQuantity</code>: förpackningens mängd, och i <code>valueReference</code> den mängd priset jämförs per</td><td data-label="Googles fil"><code>unit_pricing_measure</code>, <code>unit_pricing_base_measure</code></td></tr>
-          <tr><th>Medlemspris</th><td data-label="Egen prisfil">Ett pris till med <code>validForMemberTier</code></td><td data-label="Googles fil"><code>loyalty_program</code></td></tr>
+          <tr><th>Medlemspris</th><td data-label="Egen prisfil">Ett pris till med <code>validForMemberTier</code></td><td data-label="Googles fil"><code>loyalty_program</code>, i länder där Google stöder det</td></tr>
           <tr><th>Flerköp, som två för 45 kr</th><td data-label="Egen prisfil">Ett pris till med <code>eligibleQuantity</code>. <code>price</code> är summan för antalet i <code>referenceQuantity</code></td><td data-label="Googles fil">Finns inte i produktfilen</td></tr>
           <tr><th>Pris i en viss butik</th><td data-label="Egen prisfil">Ett erbjudande per butik med <code>availableAtOrFrom</code> och butikens <code>branchCode</code></td><td data-label="Googles fil"><code>store_code</code> i <code>google-local-inventory</code></td></tr>
           <tr><th>Pris för hemleverans till ett område</th><td data-label="Egen prisfil"><code>areaServed</code></td><td data-label="Googles fil">Finns inte i produktfilen</td></tr>
-          <tr><th>Frakt</th><td data-label="Egen prisfil"><code>shippingDetails</code></td><td data-label="Googles fil"><code>shipping</code></td></tr>
+          <tr><th>Frakt</th><td data-label="Egen prisfil"><code>shippingDetails</code></td><td data-label="Googles fil"><code>shipping</code>. Saknas ofta, för att frakten kan ställas in hos Google i stället</td></tr>
           <tr><th>I lager</th><td data-label="Egen prisfil"><code>availability</code></td><td data-label="Googles fil"><code>availability</code></td></tr>
         </tbody>
       </table>
