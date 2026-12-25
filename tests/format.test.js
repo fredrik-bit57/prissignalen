@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { axisTicks, kr, lastDays, offerNotes, search, unbroken, verdictText } from "../site/format.js";
+
+const plain = (text) => text.replace(/\s/g, " ");
+
+test("prices are written the Swedish way", () => {
+  assert.equal(plain(kr(149000)), "1 490 kr");
+  assert.equal(plain(kr(1250)), "12,50 kr");
+});
+
+test("search ignores case, accents and word order", () => {
+  const products = [{ id: "1", name: "Ägg Exempel 12-pack", brand: null }, { id: "2", name: "Smör", brand: "X" }];
+  assert.deepEqual(search(products, "12 AGG").map((p) => p.id), ["1"]);
+  assert.deepEqual(search(products, "  "), []);
+  assert.deepEqual(search(products, "kaffe"), []);
+});
+
+test("missing days become a gap", () => {
+  const days = ["2026-10-24", "2026-10-25", "2026-10-26", "2026-10-28"].map((date) => ({ date }));
+  assert.deepEqual(unbroken(days).map((run) => run.length), [3, 1]);
+});
+
+test("the range counts calendar days", () => {
+  const days = ["2026-10-01", "2026-10-20", "2026-10-30"].map((date) => ({ date }));
+  assert.equal(lastDays(days, 11).length, 2);
+  assert.equal(lastDays(days, 0).length, 3);
+});
+
+test("the price axis surrounds the prices, also when they never change", () => {
+  for (const [low, high] of [[1000, 1000], [1250, 1600], [899000, 1099000], [50, 50]]) {
+    const ticks = axisTicks(low, high);
+    assert.ok(ticks[0] <= low && ticks.at(-1) >= high && ticks.length >= 2 && ticks.length <= 9, `${low} ${high}: ${ticks}`);
+  }
+});
+
+test("conditional prices are named", () => {
+  const offer = {
+    branch_id: "x", shipping_ore: 0, unit_price: { ore: 3250, per: "kg" },
+    member_price_ore: 1100, multibuy_quantity: 3, multibuy_total_ore: 3000,
+  };
+  assert.deepEqual(offerNotes(offer).map(plain), ["Pris i butik", "Jämförpris 32,50 kr/kg", "Medlemspris 11 kr", "3 för 30 kr"]);
+});
+
+test("unknown prices get no verdict", () => {
+  assert.match(verdictText({ level: "unknown", usual_ore: null, days: 3 }), /tillräckligt länge/);
+  assert.match(verdictText({ level: "lower", usual_ore: 10000, days: 90 }), /^Lägre än vanligt/);
+});

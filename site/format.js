@@ -1,0 +1,78 @@
+const whole = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 0 });
+const exact = new Intl.NumberFormat("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export function kr(ore) {
+  return `${ore % 100 === 0 ? whole.format(ore / 100) : exact.format(ore / 100)} kr`;
+}
+
+// Dates are plain days, so they are read and shown in UTC to never shift by one.
+const short = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short", timeZone: "UTC" });
+const long = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export const shortDate = (day) => short.format(new Date(day));
+export const longDate = (day) => long.format(new Date(day));
+
+// Lets "agg" find "Ägg", for people without Swedish letters on the keyboard.
+export function simplify(text) {
+  return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+}
+
+export function search(products, query) {
+  const words = simplify(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return products.filter((product) => {
+    const text = simplify(`${product.name} ${product.brand ?? ""} ${product.id}`);
+    return words.every((word) => text.includes(word));
+  });
+}
+
+export function verdictText({ level, usual_ore, days }) {
+  if (level === "unknown") return "Vi har inte följt priset tillräckligt länge för att säga om det är bra.";
+  const usual = `Vanligt pris de senaste ${days} dagarna: ${kr(usual_ore)}.`;
+  return { lower: "Lägre än vanligt. ", usual: "Ungefär som vanligt. ", higher: "Högre än vanligt. " }[level] + usual;
+}
+
+export function shippingText(offer) {
+  if (offer.branch_id) return "Pris i butik";
+  if (offer.shipping_ore === null) return "Vi vet inte vad frakten kostar";
+  if (offer.shipping_ore === 0) return "Fri frakt";
+  return `Varav frakt ${kr(offer.shipping_ore)}`;
+}
+
+export function offerNotes(offer) {
+  const notes = [shippingText(offer)];
+  if (offer.unit_price) notes.push(`Jämförpris ${kr(offer.unit_price.ore)}/${offer.unit_price.per}`);
+  if (offer.member_price_ore !== null) notes.push(`Medlemspris ${kr(offer.member_price_ore)}`);
+  if (offer.multibuy_quantity !== null) notes.push(`${offer.multibuy_quantity} för ${kr(offer.multibuy_total_ore)}`);
+  return notes;
+}
+
+const DAY = 86_400_000;
+
+export function lastDays(days, count) {
+  if (!count || !days.length) return days;
+  const first = Date.parse(days.at(-1).date) - (count - 1) * DAY;
+  return days.filter((day) => Date.parse(day.date) >= first);
+}
+
+/** Split at missing days, so the graph shows a gap instead of inventing a price. */
+export function unbroken(days) {
+  const runs = [];
+  for (const day of days) {
+    const run = runs.at(-1);
+    if (run && Date.parse(day.date) - Date.parse(run.at(-1).date) === DAY) run.push(day);
+    else runs.push([day]);
+  }
+  return runs;
+}
+
+/** Round steps in kronor for the price axis, given the lowest and highest price in öre. */
+export function axisTicks(low, high) {
+  const span = Math.max(high - low, high * 0.1, 100);
+  const rough = span / 4;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = Math.max(100, [1, 2, 5, 10].map((n) => n * power).find((n) => n >= rough));
+  const first = Math.max(0, Math.floor((low - span * 0.1) / step) * step);
+  const ticks = [first];
+  while (ticks.at(-1) < high + span * 0.1) ticks.push(ticks.at(-1) + step);
+  return ticks;
+}

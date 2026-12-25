@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prissignalen</title>
+    <meta name="description" content="Sök en vara och se hur priset har ändrats över tid. Ingen reklam." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <p id="sample-notice" class="notice" hidden>Det här är ett test. Alla butiker, varor och priser är påhittade.</p>
+    <header>
+      <a class="brand" href="#/">Prissignalen</a>
+      <form id="search" role="search">
+        <label for="query">Vilken vara letar du efter?</label>
+        <input id="query" type="search" autocomplete="off" spellcheck="false" />
+      </form>
+    </header>
+    <main id="view" tabindex="-1"><p>Hämtar priser…</p></main>
+    <footer>
+      <p>Ingen reklam. Butikerna betalar inte för att synas här.</p>
+      <p id="updated"></p>
+    </footer>
+    <noscript><p class="notice">Prissignalen behöver JavaScript för att visa priser.</p></noscript>
+  </body>
+</html>
