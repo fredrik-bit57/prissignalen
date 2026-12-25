@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { axisTicks, kr, lastDays, offerNotes, search, shippingText, unbroken, verdictText } from "../site/format.js";
+import { axisTicks, kr, lastDays, offerNotes, search, shippingText, unbroken, usedTags, verdictText } from "../site/format.js";
 
 const plain = (text) => text.replace(/\s/g, " ");
 
@@ -14,6 +14,18 @@ test("search ignores case, accents and word order", () => {
   assert.deepEqual(search(products, "12 AGG").map((p) => p.id), ["1"]);
   assert.deepEqual(search(products, "  "), []);
   assert.deepEqual(search(products, "kaffe"), []);
+});
+
+test("search also finds products by their tags", () => {
+  const tags = [{ id: "mjolk", name: "Mjölk" }, { id: "tv", name: "TV" }];
+  const products = [{ id: "1", name: "Lättdryck", brand: null, tags: ["mjolk"] }, { id: "2", name: "Smör", brand: null, tags: [] }];
+  assert.deepEqual(search(products, "mjölk", tags).map((p) => p.id), ["1"]);
+  assert.deepEqual(search(products, "tv", tags), []);
+});
+
+test("tags without products are not shown, and the order is kept", () => {
+  const tags = [{ id: "mat" }, { id: "fisk" }, { id: "tv" }];
+  assert.deepEqual(usedTags(tags, [{ tags: ["tv"] }, { tags: ["mat"] }]).map((t) => t.id), ["mat", "tv"]);
 });
 
 test("missing days become a gap", () => {

@@ -1,6 +1,6 @@
 # Prissignalen: presentation
 
-The last of three systems, and the only one visitors see: a search box, and one page per product with its price over time. It only knows the Products API from `prissignalen-api`.
+The last of three systems, and the only one visitors see: a search box, tags to browse by, and one page per product with its price over time. It only knows the Products API from `prissignalen-api`.
 
 Plain HTML, CSS and JavaScript. There is nothing to install or build, no ads and no tracking.
 

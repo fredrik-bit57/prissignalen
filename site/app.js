@@ -1,7 +1,7 @@
 import { API_URL } from "./config.js";
 import { priceChart } from "./chart.js";
 import { el } from "./dom.js";
-import { kr, lastDays, longDate, offerNotes, search, verdictText } from "./format.js";
+import { kr, lastDays, longDate, offerNotes, search, usedTags, verdictText } from "./format.js";
 
 const view = document.querySelector("#view");
 const input = document.querySelector("#query");
@@ -9,6 +9,7 @@ const RANGES = [["30 dagar", 30], ["90 dagar", 90], ["Hela tiden", 0]];
 
 let meta;
 let products;
+let tags;
 
 async function get(path) {
   const response = await fetch(`${API_URL}/${path}`);
@@ -23,25 +24,26 @@ function shopName(offer) {
   return [findStore(offer)?.name ?? offer.store_id, findBranch(offer)?.name].filter(Boolean).join(", ");
 }
 
+function tagLinks(shown) {
+  return el("ul", { class: "tags" }, shown.map((tag) => el("li", {}, el("a", { href: `#/tagg/${tag.id}` }, tag.name))));
+}
+
 function startPage() {
   const names = meta.stores.map((store) => store.name).join(", ");
   return [
     el("p", {}, "Skriv vad du letar efter, så visar vi priset nu och hur det har ändrats."),
     el("p", { class: "quiet" }, `Vi följer ${products.length} varor hos ${names}.`),
+    tags.length ? [el("h2", {}, "Eller välj en tagg"), tagLinks(tags)] : null,
   ];
 }
 
-function resultsPage(query) {
-  const found = search(products, query);
-  if (!found.length) {
-    return [el("p", {}, `Vi hittade inget för ”${query}”. Prova ett kortare eller vanligare ord.`)];
-  }
+function productList(found, most = found.length) {
   return [
     el("p", { class: "quiet", role: "status" }, found.length === 1 ? "1 vara" : `${found.length} varor`),
     el(
       "ul",
       { class: "results" },
-      found.slice(0, 50).map((product) =>
+      found.slice(0, most).map((product) =>
         el(
           "li",
           {},
@@ -54,6 +56,22 @@ function resultsPage(query) {
         ),
       ),
     ),
+  ];
+}
+
+function tagPage(id) {
+  const tag = tags.find((known) => known.id === id);
+  if (!tag) return [el("p", {}, "Den här taggen finns inte hos oss.")];
+  return [el("h1", {}, tag.name), productList(products.filter((product) => product.tags.includes(id)))];
+}
+
+function resultsPage(query) {
+  const found = search(products, query, tags);
+  if (!found.length) {
+    return [el("p", {}, `Vi hittade inget för ”${query}”. Prova ett kortare eller vanligare ord.`)];
+  }
+  return [
+    productList(found, 50),
     found.length > 50 ? el("p", { class: "quiet" }, "Vi visar de 50 första. Skriv mer för att hitta rätt.") : null,
   ];
 }
@@ -112,7 +130,8 @@ function historySection(history) {
 }
 
 async function productPage(id) {
-  if (!products.some((product) => product.id === id)) return [el("p", {}, "Den här varan finns inte hos oss.")];
+  const summary = products.find((product) => product.id === id);
+  if (!summary) return [el("p", {}, "Den här varan finns inte hos oss.")];
   const [product, history] = await Promise.all([get(`products/${id}.json`), get(`products/${id}/history.json`)]);
   const available = product.lowest_ore !== null;
   return [
@@ -120,6 +139,7 @@ async function productPage(id) {
     el("p", { class: "quiet" }, available ? "Lägsta pris nu" : "Just nu"),
     el("p", { class: "now" }, available ? kr(product.lowest_ore) : "Slut i lager"),
     available ? el("p", { class: "verdict" }, verdictText(product.verdict)) : null,
+    tagLinks(tags.filter((tag) => summary.tags.includes(tag.id))),
     el("h2", {}, "Så har priset ändrats"),
     historySection(history),
     el("h2", {}, "Butiker"),
@@ -140,11 +160,13 @@ async function render({ focus = false } = {}) {
   } catch {
     // A broken link is treated as an empty search.
   }
-  if (page !== "vara" && input.value.trim() !== text) input.value = text;
+  const query = page === "tagg" ? "" : text;
+  if (page !== "vara" && input.value.trim() !== query) input.value = query;
 
   let content;
   try {
     if (page === "vara") content = await productPage(text);
+    else if (page === "tagg") content = tagPage(text);
     else if (text) content = resultsPage(text);
     else content = startPage();
   } catch (error) {
@@ -153,9 +175,10 @@ async function render({ focus = false } = {}) {
   }
   // A slow answer must not replace a page the visitor has already left for another.
   if (turn !== latest) return;
-  view.replaceChildren(...content.flat().filter(Boolean));
-  document.title = page === "vara" ? `${view.querySelector("h1")?.textContent ?? "Vara"} | Prissignalen` : "Prissignalen";
-  if (focus && page === "vara") {
+  view.replaceChildren(...content.flat(Infinity).filter(Boolean));
+  const heading = view.querySelector("h1")?.textContent;
+  document.title = heading ? `${heading} | Prissignalen` : "Prissignalen";
+  if (focus && (page === "vara" || page === "tagg")) {
     scrollTo(0, 0);
     view.focus({ preventScroll: true });
   }
@@ -171,7 +194,9 @@ async function start() {
   try {
     const [loadedMeta, found] = await Promise.all([get("meta.json"), get("search.json")]);
     meta = loadedMeta;
-    products = found.products;
+    // Just after a release, a browser can still have an older answer without tags.
+    products = found.products.map((product) => ({ ...product, tags: product.tags ?? [] }));
+    tags = usedTags(meta.tags ?? [], products);
   } catch (error) {
     console.error(error);
     view.replaceChildren(el("p", { role: "alert" }, "Det gick inte att hämta priserna. Försök igen om en stund."));

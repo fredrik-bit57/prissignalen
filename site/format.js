@@ -16,11 +16,18 @@ export function simplify(text) {
   return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 }
 
-export function search(products, query) {
+/** The predefined tags that at least one product has. */
+export function usedTags(tags, products) {
+  const used = new Set(products.flatMap((product) => product.tags));
+  return tags.filter((tag) => used.has(tag.id));
+}
+
+export function search(products, query, tags = []) {
   const words = simplify(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return products.filter((product) => {
-    const text = simplify(`${product.name} ${product.brand ?? ""} ${product.id}`);
+    const tagNames = tags.filter((tag) => product.tags.includes(tag.id)).map((tag) => tag.name);
+    const text = simplify([product.name, product.brand ?? "", product.id, ...tagNames].join(" "));
     return words.every((word) => text.includes(word));
   });
 }
