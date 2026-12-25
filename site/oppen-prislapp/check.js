@@ -1,5 +1,5 @@
 // Checks the two kinds of files in the standard. Returns { kind, errors, advice }, all texts in Swedish.
-export const VERSION = "0.1";
+export const VERSION = "0.2";
 export const TERMS = `https://prissignalen.se/oppen-prislapp/villkor-${VERSION}.html`;
 export const FORMATS = ["product-pages", "price-file", "google-products", "google-local-inventory"];
 
@@ -41,12 +41,28 @@ export function isBarcode(value) {
 // An Ed25519 public key as openssl writes it always starts the same way. A private key does not.
 const isPublicKey = (value) => isText(value) && /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(value);
 
+function checkPlace(source, where, errors) {
+  const { shop, area } = source;
+  if (shop === undefined && area === undefined) return;
+  if (source.format !== "price-file") errors.push(`${where}: "shop" och "area" används bara för "price-file".`);
+  if (shop !== undefined && area !== undefined) errors.push(`${where}: välj "shop" eller "area", inte båda.`);
+  if (shop !== undefined && !(isObject(shop) && isText(shop.code) && isText(shop.name))) errors.push(`${where}: "shop" ska ha butikens "code" och "name".`);
+  if (area !== undefined && !isText(area)) errors.push(`${where}: "area" ska vara namnet på området.`);
+}
+
+function repeats(values) {
+  const known = values.filter((value) => value !== undefined);
+  return [...new Set(known.filter((value, i) => known.indexOf(value) !== i))];
+}
+
 function checkPermission(file) {
   const errors = [];
   const advice = [];
   if (file.version !== VERSION) errors.push(`"version" ska vara "${VERSION}".`);
   if (!isObject(file.store) || !isText(file.store.name)) errors.push(`"store" ska ha butikens namn i "name".`);
   if (!isObject(file.store) || !isHttps(file.store.url)) errors.push(`"store" ska ha butikens adress i "url", och den ska börja med https://.`);
+  if (!isText(file.store?.company)) errors.push(`"store" ska ha företaget som säger ja i "company".`);
+  if (file.store?.org_number !== undefined && !/^\d{6}-\d{4}$/.test(file.store.org_number)) errors.push(`"org_number" ska skrivas som 556000-0000.`);
   if (file.terms !== TERMS) errors.push(`"terms" ska vara ${TERMS}. Utan den ger filen inget tillstånd.`);
   if (!["all", "part"].includes(file.covers)) errors.push(`"covers" ska vara "all" eller "part".`);
   if (file.covers === "part" && !isText(file.note)) errors.push(`Skriv i "note" vad som saknas, när "covers" är "part".`);
@@ -57,6 +73,7 @@ function checkPermission(file) {
     if (!isObject(source)) return errors.push(`${where}: ska ha "format" och "url".`);
     if (!FORMATS.includes(source.format)) errors.push(`${where}: "format" ska vara något av ${FORMATS.join(", ")}.`);
     if (!isHttps(source.url)) errors.push(`${where}: "url" ska börja med https://.`);
+    checkPlace(source, where, errors);
     if (source.signature === undefined) return;
     if (!isHttps(source.signature)) errors.push(`${where}: "signature" ska vara adressen till signaturen och börja med https://.`);
     if (source.format !== "price-file") errors.push(`${where}: bara "price-file" kan signeras.`);
@@ -69,12 +86,58 @@ function checkPermission(file) {
     }
     if (!list(file.prices).some((source) => source?.signature !== undefined)) advice.push(`"signing_keys" finns, men ingen prisfil har "signature".`);
   }
-  const formats = list(file.prices).map((source) => source?.format);
+  const sources = list(file.prices).filter(isObject);
+  for (const url of repeats(sources.map((source) => source.url))) errors.push(`"prices": ${url} finns på flera rader.`);
+  for (const code of repeats(sources.map((source) => source.shop?.code))) errors.push(`"prices": butiken ${code} finns på flera rader.`);
+  const formats = sources.map((source) => source.format);
   if (formats.includes("google-local-inventory") && !formats.includes("google-products")) {
     errors.push(`"google-local-inventory" har inga varunamn. Lägg till "google-products" också.`);
   }
   return { kind: "permission", errors, advice };
 }
+
+// A price that needs more than one item. "Max 2 per customer" has only maxValue, and is still a price for one.
+const isMultibuy = (spec) => isObject(spec.eligibleQuantity) && Number(spec.eligibleQuantity.minValue ?? spec.eligibleQuantity.value) > 1;
+const isDated = (spec) => spec.validFrom !== undefined || spec.validThrough !== undefined;
+
+// The first and last moment of a price. A date alone means the whole day in Sweden, read here as winter time.
+function period(spec) {
+  const at = (value, clock) => Date.parse(value.includes("T") ? value : `${value}T${clock}+01:00`);
+  return [
+    spec.validFrom === undefined ? -Infinity : at(spec.validFrom, "00:00:00"),
+    spec.validThrough === undefined ? Infinity : at(spec.validThrough, "23:59:59"),
+  ];
+}
+
+// One hour is let through, because summer time is not worked out above.
+function overlaps(specs) {
+  const periods = specs.map(period).sort((a, b) => a[0] - b[0]);
+  return periods.some(([from], i) => i > 0 && periods[i - 1][1] - from > 3600000);
+}
+
+function checkOpenPrices(specs, now, where, errors, advice) {
+  const open = specs.filter((spec) => isObject(spec) && !spec.priceType && !spec.validForMemberTier && !isMultibuy(spec));
+  if (!open.length) return errors.push(`${where}: det saknas ett pris som gäller alla, för en vara.`);
+  const undated = open.filter((spec) => !isDated(spec));
+  if (undated.length > 1) errors.push(`${where}: bara ett pris som gäller alla får sakna datum. Nu finns det ${undated.length}.`);
+  const dated = open.filter(isDated);
+  if (!dated.every((spec) => [spec.validFrom, spec.validThrough].every((value) => value === undefined || isDate(value)))) return;
+  if (overlaps(dated)) errors.push(`${where}: två priser som gäller alla har datum som krockar.`);
+  const applies = (spec) => period(spec)[0] <= now && now <= period(spec)[1];
+  if (!undated.length && !Number.isNaN(now) && !dated.some(applies)) advice.push(`${where}: inget pris gäller vid tiden i "dateModified".`);
+}
+
+function checkExtras(product, where, errors) {
+  for (const extra of list(product.additionalProperty)) {
+    if (extra?.propertyID === "pant" && !(isNumber(extra.value) && extra.unitText === "SEK")) {
+      errors.push(`${where}: "pant" ska ha ett belopp större än noll i "value", och "unitText" ska vara "SEK".`);
+    }
+    if (extra?.propertyID === "losvikt" && extra.value !== true) errors.push(`${where}: "losvikt" ska ha "value": true, annars lämnas den bort.`);
+  }
+}
+
+const CONDITIONS = ["NewCondition", "UsedCondition", "RefurbishedCondition", "DamagedCondition"];
+const PRICE_TYPES = ["StrikethroughPrice", "RegularPrice"];
 
 function checkPrice(spec, where, errors, units) {
   if (!isNumber(spec.price)) {
@@ -84,12 +147,17 @@ function checkPrice(spec, where, errors, units) {
   for (const field of ["validFrom", "validThrough"]) {
     if (spec[field] !== undefined && !isDate(spec[field])) errors.push(`${where}: "${field}" ska vara ett datum, eller en tid med tidszon.`);
   }
-  if (isDate(spec.validFrom) && isDate(spec.validThrough) && Date.parse(spec.validFrom) > Date.parse(spec.validThrough)) {
+  if (isDate(spec.validFrom) && isDate(spec.validThrough) && period(spec)[0] > period(spec)[1]) {
     errors.push(`${where}: priset slutar gälla innan det börjar.`);
+  }
+  const limit = spec.eligibleQuantity;
+  if (limit !== undefined) {
+    const parts = isObject(limit) ? ["value", "minValue", "maxValue"].filter((name) => limit[name] !== undefined) : [];
+    if (!parts.length || !parts.every((name) => isNumber(limit[name]))) errors.push(`${where}: "eligibleQuantity" ska ha ett antal i "minValue" eller "maxValue".`);
   }
   const quantity = spec.referenceQuantity;
   if (quantity === undefined) {
-    if (spec.eligibleQuantity !== undefined) errors.push(`${where}: ett pris med "eligibleQuantity" ska ha "referenceQuantity", som säger hur många varor "price" gäller för.`);
+    if (isMultibuy(spec)) errors.push(`${where}: ett pris som kräver flera varor ska ha "referenceQuantity", som säger hur många varor "price" gäller för.`);
     return;
   }
   if (!isQuantity(quantity)) return errors.push(`${where}: "referenceQuantity" ska ha "value" och "unitCode".`);
@@ -124,24 +192,29 @@ function checkPriceFile(file) {
     else skus.add(product.sku);
     if (product.gtin === undefined) withoutBarcode += 1;
     else if (!isBarcode(product.gtin)) errors.push(`${where}: "gtin" är inte en giltig streckkod.`);
+    checkExtras(product, where, errors);
+    const loose = list(product.additionalProperty).some((extra) => extra?.propertyID === "losvikt");
     const offers = list(product.offers);
     if (!offers.length) errors.push(`${where}: "offers" saknas.`);
     offers.forEach((offer, j) => {
       const here = offers.length > 1 ? `${where}, erbjudande ${j + 1}` : where;
       if (!isType(offer, "Offer")) return errors.push(`${here}: "@type" ska vara "Offer".`);
       if (!isHttps(offer.url)) errors.push(`${here}: "url" till varans sida ska finnas och börja med https://.`);
+      if (offer.itemCondition !== undefined && !CONDITIONS.includes(lastPart(offer.itemCondition))) {
+        errors.push(`${here}: "itemCondition" ska vara https://schema.org/ följt av något av ${CONDITIONS.join(", ")}.`);
+      }
       const specs = list(offer.priceSpecification);
       if (!specs.length) return errors.push(`${here}: "priceSpecification" saknas.`);
       for (const spec of specs) {
         if (!isObject(spec)) errors.push(`${here}: varje pris i "priceSpecification" ska vara ett objekt.`);
         else checkPrice(spec, here, errors, units);
       }
-      const open = specs.filter((spec) => isObject(spec) && !spec.priceType && !spec.validForMemberTier && !spec.eligibleQuantity);
-      if (open.length !== 1) {
-        errors.push(`${here}: det ska finnas exakt ett pris som gäller alla, för en vara. Nu finns det ${open.length}.`);
+      checkOpenPrices(specs, Date.parse(file.dateModified), here, errors, advice);
+      if (loose && specs.some((spec) => isObject(spec) && spec.referenceQuantity === undefined)) {
+        errors.push(`${here}: lösvikt ska ha mängden som priset gäller i "referenceQuantity", till exempel 1 KGM.`);
       }
       const types = specs.filter((spec) => spec?.priceType).map((spec) => lastPart(spec.priceType));
-      if (types.some((type) => type !== "StrikethroughPrice")) errors.push(`${here}: "priceType" används bara för ordinarie pris, som "https://schema.org/StrikethroughPrice".`);
+      if (types.some((type) => !PRICE_TYPES.includes(type))) errors.push(`${here}: "priceType" ska vara "https://schema.org/StrikethroughPrice" för tidigare pris eller "https://schema.org/RegularPrice" för ordinarie pris.`);
     });
   });
   const unknown = [...units].filter((unit) => !UNITS.includes(unit));

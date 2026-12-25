@@ -45,11 +45,61 @@ test("signing is optional, and needs a public key and a price file", () => {
   assert.equal(check(change((file) => { delete file.prices[0].signature; })).advice.length, 1);
 });
 
-test("every offer has exactly one price that is open to everyone", () => {
-  oneError(prices((p) => p.offers[0].priceSpecification.shift()), /exakt ett pris.*finns det 0/);
-  oneError(prices((p) => p.offers[0].priceSpecification.push({ price: 20, priceCurrency: "SEK" })), /finns det 2/);
-  assert.deepEqual(check(prices((p) => p.offers[0].priceSpecification.push(
-    { price: 29.9, priceCurrency: "SEK", priceType: "https://schema.org/StrikethroughPrice" }))).errors, []);
+const openPrice = (change) => ({ price: 20, priceCurrency: "SEK", ...change });
+const withPrice = (change) => prices((p) => p.offers[0].priceSpecification.push(openPrice(change)));
+
+test("every offer has a price that is open to everyone, and it is clear which one applies", () => {
+  oneError(prices((p) => p.offers[0].priceSpecification.shift()), /saknas ett pris som gäller alla/);
+  oneError(withPrice({}), /finns det 2/);
+  assert.deepEqual(check(withPrice({ price: 29.9, priceType: "https://schema.org/StrikethroughPrice" })).errors, []);
+  assert.deepEqual(check(withPrice({ price: 29.9, priceType: "https://schema.org/RegularPrice" })).errors, []);
+  oneError(withPrice({ priceType: "https://schema.org/ListPrice" }), /RegularPrice/);
+});
+
+test("coming campaigns can be published ahead, but not collide", () => {
+  const two = (from) => prices((p) => p.offers[0].priceSpecification.push(
+    openPrice({ validFrom: "2027-01-04", validThrough: "2027-01-10" }), openPrice({ price: 18, validFrom: from, validThrough: "2027-01-17" })));
+  assert.deepEqual(check(two("2027-01-11")).errors, []);
+  oneError(two("2027-01-10"), /krockar/);
+  assert.deepEqual(check(withPrice({ validFrom: "2027-01-04", validThrough: "2027-01-04" })).errors, []);
+  const onlyLater = prices((p) => Object.assign(p.offers[0].priceSpecification[0], { validFrom: "2027-02-01" }));
+  assert.match(check(onlyLater).advice[0], /inget pris gäller/);
+});
+
+test("a limit per customer is not a multibuy", () => {
+  const limit = (eligibleQuantity) => withPrice({ validFrom: "2027-01-04", validThrough: "2027-01-10", eligibleQuantity });
+  assert.deepEqual(check(limit({ maxValue: 2, unitCode: "C62" })).errors, []);
+  oneError(limit({ minValue: 3, unitCode: "C62" }), /hur många varor/);
+  oneError(limit({}), /minValue/);
+});
+
+test("deposit, loose weight and condition are checked", () => {
+  const extra = (value) => prices((p) => { p.additionalProperty = value; });
+  oneError(extra({ propertyID: "pant", value: "två", unitText: "SEK" }), /pant/);
+  oneError(extra([{ propertyID: "losvikt", value: true }]), /lösvikt/);
+  assert.deepEqual(check(prices((p) => {
+    p.additionalProperty = [{ propertyID: "losvikt", value: true }];
+    p.offers[0].priceSpecification = [openPrice({ referenceQuantity: { value: 1, unitCode: "KGM" } })];
+  })).errors, []);
+  oneError(prices((p) => { p.offers[0].itemCondition = "begagnad"; }), /UsedCondition/);
+  assert.deepEqual(check(prices((p) => { p.offers[0].itemCondition = "https://schema.org/UsedCondition"; })).errors, []);
+});
+
+test("shops and delivery areas can have their own files", () => {
+  const shops = JSON.parse(`{${example("example-shops")}}`).prices;
+  assert.deepEqual(check(permission({ prices: shops })), { kind: "permission", errors: [], advice: [] });
+  oneError(permission({ prices: [{ ...shops[1], area: "Lund" }] }), /inte båda/);
+  oneError(permission({ prices: [{ ...shops[1], shop: { code: "017" } }] }), /"name"/);
+  oneError(permission({ prices: [shops[0], shops[0]] }), /flera rader/);
+  oneError(permission({ prices: [shops[1], { ...shops[1], url: "https://a.example/2" }] }), /017/);
+  oneError(permission({ prices: [{ ...shops[1], format: "product-pages" }] }), /bara för "price-file"/);
+});
+
+test("the company that says yes is named", () => {
+  const { store } = JSON.parse(example("example-permission"));
+  oneError(permission({ store: { ...store, company: undefined } }), /company/);
+  oneError(permission({ store: { ...store, org_number: "5599999999" } }), /org_number/);
+  assert.deepEqual(check(permission({ store: { ...store, org_number: undefined } })).errors, []);
 });
 
 test("prices, dates and barcodes are checked", () => {
@@ -62,9 +112,9 @@ test("prices, dates and barcodes are checked", () => {
 });
 
 test("the terms must be the published ones", () => {
-  oneError(permission({ terms: "https://a.example/villkor" }), /villkor-0\.1/);
-  oneError(prices((p, file) => { file.license = "https://a.example/villkor"; }), /villkor-0\.1/);
-  assert.ok(read("villkor-0.1.html").includes("<h1>Villkor 0.1</h1>"));
+  oneError(permission({ terms: "https://a.example/villkor" }), /villkor-0\.2/);
+  oneError(prices((p, file) => { file.license = "https://a.example/villkor"; }), /villkor-0\.2/);
+  assert.ok(read("villkor-0.2.html").includes("<h1>Villkor 0.2</h1>"));
 });
 
 test("quantities can be used to work out a price", () => {
