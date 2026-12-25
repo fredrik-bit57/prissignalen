@@ -16,6 +16,10 @@ The site is then at http://127.0.0.1:8000. The address of the Products API is in
 
 Run the tests with `npm test`. Needs Node 22 or newer.
 
+## Publishing
+
+Every change on `main` is tested and then published to https://fredrik-bit57.github.io/prissignalen-presentation/ by `.github/workflows/publish.yml`.
+
 ## Kept on purpose
 
 - When the data is made up, a notice at the top says so.
