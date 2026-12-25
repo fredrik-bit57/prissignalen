@@ -11,7 +11,7 @@
     <script type="module" src="page.js"></script>
   </head>
   <body>
-    <p class="notice">Utkast 0.2. Standarden kan ändras innan version 1.</p>
+    <p class="notice">Utkast 0.3. Standarden kan ändras innan version 1.</p>
     <header><a class="brand" href="../">Prissignalen</a></header>
     <main>
       <h1>Öppen prislapp</h1>
@@ -27,8 +27,8 @@
       <h2>Så gör butiken</h2>
       <p>Lägg filen <code>oppen-prislapp.json</code> högst upp på webbplatsen, till exempel <code>https://www.butiken.example/oppen-prislapp.json</code>. Den säger att priserna får användas och var de finns. Filen gäller bara den webbplats som den ligger på, och det ska vara samma webbplats som i <code>url</code> under <code>store</code>. Priserna får ligga på en annan adress.</p>
       <pre><code id="example-permission">{
-  "version": "0.2",
-  "terms": "https://prissignalen.se/oppen-prislapp/villkor-0.2.html",
+  "version": "0.3",
+  "terms": "https://prissignalen.se/oppen-prislapp/villkor-0.3.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -45,9 +45,9 @@
       <table class="fields">
         <thead><tr><th>Fält</th><th>Betydelse</th></tr></thead>
         <tbody>
-          <tr><th><code>version</code></th><td data-label="Betydelse">Standardens version, nu <code>0.2</code>.</td></tr>
+          <tr><th><code>version</code></th><td data-label="Betydelse">Standardens version, nu <code>0.3</code>.</td></tr>
           <tr><th><code>store</code></th><td data-label="Betydelse">Butikens namn, webbplatsens adress i <code>url</code> och företaget som säger ja i <code>company</code>. Organisationsnumret är frivilligt. Enskilda firmor ska lämna bort det, eftersom det är ett personnummer.</td></tr>
-          <tr><th><code>terms</code></th><td data-label="Betydelse">Adressen till <a href="villkor-0.2.html">villkoren</a>. Den raden är butikens ja.</td></tr>
+          <tr><th><code>terms</code></th><td data-label="Betydelse">Adressen till <a href="villkor-0.3.html">villkoren</a>. Den raden är butikens ja.</td></tr>
           <tr><th><code>covers</code></th><td data-label="Betydelse"><code>all</code> när alla varor är med, annars <code>part</code>. Skriv då i <code>note</code> vad som saknas.</td></tr>
           <tr><th><code>contact</code></th><td data-label="Betydelse">Dit den som hittar ett fel kan skriva. Använd en gemensam adress, inte en persons.</td></tr>
           <tr><th><code>prices</code></th><td data-label="Betydelse">Var priserna finns. Välj ett eller flera av sätten nedan.</td></tr>
@@ -69,7 +69,12 @@
   {
     "format": "price-file",
     "url": "https://www.butiken.example/priser/017.json",
-    "shop": { "code": "017", "name": "Butiken Lund", "address": "Exempelgatan 1, Lund" }
+    "shop": {
+      "code": "017",
+      "name": "Butiken Lund",
+      "address": "Exempelgatan 1, Lund",
+      "company": "Lunds Exempelhandel AB"
+    }
   },
   {
     "format": "price-file",
@@ -78,13 +83,14 @@
   }
 ]</code></pre>
       <p>En fil utan <code>shop</code> och <code>area</code> gäller överallt. Finns samma vara också i butikens egen fil, gäller butikens pris där.</p>
+      <p>I kedjor där butikerna ägs var för sig skriver ni butikens eget företag i <code>company</code>, och gärna <code>org_number</code>, under <code>shop</code>. Då är det företaget som säger ja för den butiken. Kedjan kan sköta filerna åt alla, men tar bara med de butiker som har sagt ja. Utan <code>company</code> gäller företaget under <code>store</code>.</p>
 
       <h2>Exempel på en prisfil</h2>
       <p>Varorna och priserna är påhittade. Mjölken kostar 24,90 kr. Medlemmar betalar 21,90 kr under en vecka, och två kostar 45 kr. Läsken kostar 19,90 kr plus 2 kr i pant. Nästa vecka kostar den 14,90 kr, högst två per kund.</p>
       <pre><code id="example-prices">{
   "@context": "https://schema.org",
   "@type": "DataFeed",
-  "license": "https://prissignalen.se/oppen-prislapp/villkor-0.2.html",
+  "license": "https://prissignalen.se/oppen-prislapp/villkor-0.3.html",
   "dateModified": "2026-12-28T06:00:00+01:00",
   "dataFeedElement": [
     {
@@ -212,8 +218,8 @@ openssl pkey -in privat.pem -pubout -out publik.pem</code></pre>
 openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
       <p>Lägg till två fält i <code>oppen-prislapp.json</code>. Nyckeln är raden mellan BEGIN och END i <code>publik.pem</code>.</p>
       <pre><code id="example-signed">{
-  "version": "0.2",
-  "terms": "https://prissignalen.se/oppen-prislapp/villkor-0.2.html",
+  "version": "0.3",
+  "terms": "https://prissignalen.se/oppen-prislapp/villkor-0.3.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",

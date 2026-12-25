@@ -95,6 +95,15 @@ test("shops and delivery areas can have their own files", () => {
   oneError(permission({ prices: [{ ...shops[1], format: "product-pages" }] }), /bara för "price-file"/);
 });
 
+test("a shop in a chain can have its own company", () => {
+  const shop = { code: "017", name: "Butiken Lund" };
+  const row = (change) => permission({ prices: [{ format: "price-file", url: "https://a.example/017.json", shop: { ...shop, ...change } }] });
+  assert.deepEqual(check(row({})).errors, []);
+  assert.deepEqual(check(row({ company: "Lunds Exempelhandel AB", org_number: "559999-9999" })).errors, []);
+  oneError(row({ company: "" }), /company/);
+  oneError(row({ org_number: "559999" }), /rad 1.*org_number/);
+});
+
 test("the company that says yes is named", () => {
   const { store } = JSON.parse(example("example-permission"));
   oneError(permission({ store: { ...store, company: undefined } }), /company/);
@@ -112,9 +121,9 @@ test("prices, dates and barcodes are checked", () => {
 });
 
 test("the terms must be the published ones", () => {
-  oneError(permission({ terms: "https://a.example/villkor" }), /villkor-0\.2/);
-  oneError(prices((p, file) => { file.license = "https://a.example/villkor"; }), /villkor-0\.2/);
-  assert.ok(read("villkor-0.2.html").includes("<h1>Villkor 0.2</h1>"));
+  oneError(permission({ terms: "https://a.example/villkor" }), /villkor-0\.3/);
+  oneError(prices((p, file) => { file.license = "https://a.example/villkor"; }), /villkor-0\.3/);
+  assert.ok(read("villkor-0.3.html").includes("<h1>Villkor 0.3</h1>"));
 });
 
 test("quantities can be used to work out a price", () => {

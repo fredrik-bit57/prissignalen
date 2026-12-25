@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Villkor för Öppen prislapp, 0.3</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <p class="notice">Utkast 0.3. Villkoren har inte granskats av en jurist.</p>
+    <header><a class="brand" href="./">Öppen prislapp</a></header>
+    <main>
+      <h1>Villkor 0.3</h1>
+      <p>Villkoren gäller mellan butiken och den som använder dess priser. Butiken är det företag som står i filen <code>oppen-prislapp.json</code>, när filen länkar hit. Har en butik i en kedja ett eget företag på sin rad i filen, är det företaget butiken för de priserna. Den som hämtar priser med stöd av filen godtar villkoren.</p>
+
+      <h2>Butiken säger ja till</h2>
+      <p>Vem som helst får, utan att betala eller fråga först:</p>
+      <ul>
+        <li>hämta priserna automatiskt från de adresser som filen pekar på</li>
+        <li>spara dem och visa hur de ändras över tid</li>
+        <li>jämföra dem med andra butikers priser</li>
+        <li>publicera dem och dela dem vidare, även i tjänster som tjänar pengar</li>
+      </ul>
+      <p>Det gäller priserna och de uppgifter som behövs för att förstå dem: varans namn, märke, nummer, mängd, skick, pant, lagerstatus, frakt och adress på webben, samt vilken butik eller vilket område priset gäller i. Bilder, logotyper, produkttexter och personliga priser ingår inte.</p>
+      <p>Tillståndet omfattar också den rätt som butiken kan ha till priserna som samling, enligt 49 § upphovsrättslagen och motsvarande regler i andra länder.</p>
+      <p>Står det något annat i de allmänna villkoren på butikens webbplats, gäller de här villkoren för priserna och uppgifterna ovan.</p>
+
+      <h2>Den som använder priserna ska</h2>
+      <ul>
+        <li>skriva vilken butik priset kommer från och när det gällde</li>
+        <li>återge priset rätt, och säga till när pant tillkommer eller när priset kräver medlemskap, flera varor eller en viss butik</li>
+        <li>inte visa begagnade eller skadade varor som nya</li>
+        <li>rätta fel snabbt när butiken hör av sig</li>
+        <li>tydligt visa om någon har betalat för att synas eller hamna högre upp</li>
+        <li>inte ge sken av att butiken står bakom tjänsten</li>
+        <li>låta de här villkoren följa med när priserna delas vidare</li>
+      </ul>
+
+      <h2>Så hämtas priserna</h2>
+      <ul>
+        <li>Tjänsten talar om vem den är och hur man når den, i webbläsarnamnet (<code>User-Agent</code>).</li>
+        <li>Filer som pekas ut i <code>oppen-prislapp.json</code> får hämtas även om <code>robots.txt</code> säger annat, men inte oftare än en gång i timmen.</li>
+        <li>Produktsidor hämtas bara där <code>robots.txt</code> tillåter det, högst en sida i sekunden och varje sida högst en gång om dygnet. Ber <code>robots.txt</code> om en lägre takt gäller den.</li>
+      </ul>
+
+      <h2>Butiken ska</h2>
+      <ul>
+        <li>lämna samma priser som kunderna möter, med moms</li>
+        <li>uppdatera dem samma dag som de ändras</li>
+        <li>berätta om någon del av sortimentet saknas</li>
+        <li>se till att den som lägger ut filen får göra det för företagets räkning, även när en kedja gör det åt sina butiker</li>
+      </ul>
+      <p>Filen gäller bara den webbplats den ligger på.</p>
+
+      <h2>Om något blir fel</h2>
+      <p>Butiken lämnar priserna så rätt den kan, men ansvarar inte mot tjänsterna för skada av ett fel som inte är avsiktligt. Tjänsten ansvarar själv för det den publicerar. Villkoren ändrar inget i kundens rättigheter mot butiken.</p>
+      <p>Bryter en tjänst mot villkoren kan butiken säga till. Har tjänsten inte rättat felet inom 14 dagar får den inte längre hämta eller visa butikens priser, förrän det är rättat. Andra tjänster påverkas inte.</p>
+      <p>Prissignalen har skrivit villkoren men ansvarar inte för vad butiker och andra tjänster gör.</p>
+
+      <h2>Om butiken vill sluta</h2>
+      <p>Butiken kan ta bort filen när som helst. Då får inga nya priser hämtas med stöd av villkoren. En butik i en kedja kan sluta på samma sätt genom att dess rad tas bort. För priser som redan har hämtats fortsätter tillståndet att gälla, så att historiken kan finnas kvar.</p>
+
+      <h2>Lag och nya versioner</h2>
+      <p>Svensk lag gäller för villkoren.</p>
+      <p>Den här sidan ändras inte i sak. Nya villkor får en ny adress och gäller en butik först när den själv byter länk.</p>
+    </main>
+  </body>
+</html>

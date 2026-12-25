@@ -1,5 +1,5 @@
 // Checks the two kinds of files in the standard. Returns { kind, errors, advice }, all texts in Swedish.
-export const VERSION = "0.2";
+export const VERSION = "0.3";
 export const TERMS = `https://prissignalen.se/oppen-prislapp/villkor-${VERSION}.html`;
 export const FORMATS = ["product-pages", "price-file", "google-products", "google-local-inventory"];
 
@@ -41,12 +41,18 @@ export function isBarcode(value) {
 // An Ed25519 public key as openssl writes it always starts the same way. A private key does not.
 const isPublicKey = (value) => isText(value) && /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(value);
 
+function checkOrgNumber(owner, where, errors) {
+  if (owner?.org_number !== undefined && !/^\d{6}-\d{4}$/.test(owner.org_number)) errors.push(`${where}"org_number" ska skrivas som 556000-0000.`);
+}
+
 function checkPlace(source, where, errors) {
   const { shop, area } = source;
   if (shop === undefined && area === undefined) return;
   if (source.format !== "price-file") errors.push(`${where}: "shop" och "area" används bara för "price-file".`);
   if (shop !== undefined && area !== undefined) errors.push(`${where}: välj "shop" eller "area", inte båda.`);
   if (shop !== undefined && !(isObject(shop) && isText(shop.code) && isText(shop.name))) errors.push(`${where}: "shop" ska ha butikens "code" och "name".`);
+  if (shop?.company !== undefined && !isText(shop.company)) errors.push(`${where}: "company" ska vara namnet på företaget som driver butiken.`);
+  checkOrgNumber(shop, `${where}: `, errors);
   if (area !== undefined && !isText(area)) errors.push(`${where}: "area" ska vara namnet på området.`);
 }
 
@@ -62,7 +68,7 @@ function checkPermission(file) {
   if (!isObject(file.store) || !isText(file.store.name)) errors.push(`"store" ska ha butikens namn i "name".`);
   if (!isObject(file.store) || !isHttps(file.store.url)) errors.push(`"store" ska ha butikens adress i "url", och den ska börja med https://.`);
   if (!isText(file.store?.company)) errors.push(`"store" ska ha företaget som säger ja i "company".`);
-  if (file.store?.org_number !== undefined && !/^\d{6}-\d{4}$/.test(file.store.org_number)) errors.push(`"org_number" ska skrivas som 556000-0000.`);
+  checkOrgNumber(file.store, "", errors);
   if (file.terms !== TERMS) errors.push(`"terms" ska vara ${TERMS}. Utan den ger filen inget tillstånd.`);
   if (!["all", "part"].includes(file.covers)) errors.push(`"covers" ska vara "all" eller "part".`);
   if (file.covers === "part" && !isText(file.note)) errors.push(`Skriv i "note" vad som saknas, när "covers" är "part".`);
