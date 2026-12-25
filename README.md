@@ -26,3 +26,7 @@ Every change on `main` is tested and then published to https://fredrik-bit57.git
 - The order of stores depends only on price.
 - Links go straight to the store, without tracking.
 - A day without a price is a gap in the graph, never a guess.
+
+## Öppen prislapp
+
+`site/oppen-prislapp/` is the developer page for an open standard that lets stores share their prices, with its terms and a file checker. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Terms that have been published are never changed; new terms get a new file.

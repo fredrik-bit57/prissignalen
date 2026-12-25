@@ -1,0 +1,17 @@
+h3 { margin: 1.5rem 0 0.25rem; font-size: 1.0625rem; }
+.lead { margin: 0; font-size: 1.1875rem; }
+main li { margin: 0.375rem 0; }
+code { font-size: 0.9375em; overflow-wrap: anywhere; }
+pre { margin: 0.5rem 0; padding: 0.75rem 1rem; overflow-x: auto; border: 1px solid var(--rule); border-radius: 0.5rem; font-size: 0.875rem; line-height: 1.45; }
+pre code { font-size: inherit; overflow-wrap: normal; }
+textarea { width: 100%; min-height: 12rem; padding: 0.75rem; font: 0.9375rem/1.45 ui-monospace, monospace; color: inherit; background: var(--page); border: 2px solid var(--quiet); border-radius: 0.5rem; }
+button { padding: 0.625rem 1rem; font: inherit; color: inherit; background: none; border: 1px solid var(--quiet); border-radius: 0.375rem; cursor: pointer; }
+button.main { color: var(--page); background: var(--text); border-color: var(--text); }
+table.fields th, table.fields td { padding: 0.5rem 1rem 0.5rem 0; text-align: left; vertical-align: top; }
+table.fields th code { white-space: nowrap; }
+@media (max-width: 36rem) {
+  table.fields thead { display: none; }
+  table.fields tr { display: block; padding: 0.625rem 0; border-bottom: 1px solid var(--rule); }
+  table.fields :is(th, td) { display: block; padding: 0; border: 0; }
+  table.fields td::before { content: attr(data-label) ": "; color: var(--quiet); }
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Öppen prislapp</title>
+    <meta name="description" content="En öppen standard för butiker som vill låta alla läsa, jämföra och följa deras priser." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <p class="notice">Utkast 0.1. Standarden kan ändras innan version 1.</p>
+    <header><a class="brand" href="../">Prissignalen</a></header>
+    <main>
+      <h1>Öppen prislapp</h1>
+      <p class="lead">En butik som följer standarden låter vem som helst läsa, jämföra och följa butikens priser över tid. Det kräver en liten fil på butikens webbplats.</p>
+
+      <h2>Butiker som är med</h2>
+      <div id="stores"><p>Ingen butik är med ännu. Standarden är ny.</p></div>
+
+      <h2>Varför den behövs</h2>
+      <p>Sätten att beskriva priser finns redan. Många butiker märker upp sina sidor med schema.org eller skickar en produktfil till Google. Det som saknas är ett tydligt ja: får andra hämta priserna, spara dem och visa hur de ändras?</p>
+      <p>Öppen prislapp lägger till det svaret och använder i övrigt de format som redan finns.</p>
+
+      <h2>Så gör butiken</h2>
+      <p>Lägg filen <code>oppen-prislapp.json</code> högst upp på webbplatsen, till exempel <code>https://www.butiken.example/oppen-prislapp.json</code>. Den säger att priserna får användas och var de finns.</p>
+      <pre><code id="example-permission">{
+  "version": "0.1",
+  "terms": "https://fredrik-bit57.github.io/prissignalen/oppen-prislapp/villkor-0.1.html",
+  "store": { "name": "Butiken", "url": "https://www.butiken.example" },
+  "contact": "priser@butiken.example",
+  "covers": "all",
+  "prices": [
+    { "format": "price-file", "url": "https://www.butiken.example/priser.json" }
+  ]
+}</code></pre>
+      <button type="button" data-example="example-permission">Prova exemplet i kontrollen</button>
+      <table class="fields">
+        <thead><tr><th>Fält</th><th>Betydelse</th></tr></thead>
+        <tbody>
+          <tr><th><code>terms</code></th><td data-label="Betydelse">Adressen till <a href="villkor-0.1.html">villkoren</a>. Den raden är butikens ja.</td></tr>
+          <tr><th><code>covers</code></th><td data-label="Betydelse"><code>all</code> när alla varor är med, annars <code>part</code>. Skriv då i <code>note</code> vad som saknas.</td></tr>
+          <tr><th><code>contact</code></th><td data-label="Betydelse">Dit den som hittar ett fel kan skriva. Använd en gemensam adress, inte en persons.</td></tr>
+          <tr><th><code>prices</code></th><td data-label="Betydelse">Var priserna finns. Välj ett eller flera av sätten nedan.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Välj hur priserna lämnas</h2>
+      <h3>Produktsidorna, <code>product-pages</code></h3>
+      <p>Minst arbete om sidorna redan har schema.org-märkning med pris. <code>url</code> är adressen till sidkartan (sitemap) med produktsidorna. Sidorna ska gå att läsa utan inloggning, och priset ska finnas i sidans källkod.</p>
+      <h3>Filen till Google, <code>google-products</code></h3>
+      <p>För butiker som redan har en produktfil till Google Merchant Center. Olika priser per butik läggs i <code>google-local-inventory</code>. Ta först bort fält som inte är för allmänheten, till exempel <code>cost_of_goods_sold</code>.</p>
+      <h3>En egen prisfil, <code>price-file</code></h3>
+      <p>Täcker allt, även medlemspris och flerköp. Filen är JSON med ord från <a href="https://schema.org/DataFeed">schema.org</a> och får vara packad med gzip.</p>
+
+      <h2>Exempel på en prisfil</h2>
+      <p>Varan och priserna är påhittade. Mjölken kostar 24,90 kr. Medlemmar betalar 21,90 kr under en vecka, och två kostar 45 kr.</p>
+      <pre><code id="example-prices">{
+  "@context": "https://schema.org",
+  "@type": "DataFeed",
+  "license": "https://fredrik-bit57.github.io/prissignalen/oppen-prislapp/villkor-0.1.html",
+  "dateModified": "2026-12-28T06:00:00+01:00",
+  "dataFeedElement": [
+    {
+      "@type": "Product",
+      "sku": "10482",
+      "gtin": "7312345678909",
+      "name": "Mellanmjölk 1,5 l",
+      "brand": { "@type": "Brand", "name": "Exempelmejeriet" },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://www.butiken.example/mellanmjolk-10482",
+          "availability": "https://schema.org/InStock",
+          "availableAtOrFrom": { "@type": "Place", "branchCode": "017", "name": "Butiken Lund" },
+          "priceSpecification": [
+            {
+              "@type": "UnitPriceSpecification",
+              "price": 24.90,
+              "priceCurrency": "SEK",
+              "referenceQuantity": {
+                "@type": "QuantitativeValue", "value": 1.5, "unitCode": "LTR",
+                "valueReference": { "@type": "QuantitativeValue", "value": 1, "unitCode": "LTR" }
+              }
+            },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": 21.90,
+              "priceCurrency": "SEK",
+              "validForMemberTier": { "@type": "MemberProgramTier", "name": "Medlem" },
+              "validFrom": "2026-12-28",
+              "validThrough": "2027-01-03"
+            },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": 45,
+              "priceCurrency": "SEK",
+              "eligibleQuantity": { "@type": "QuantitativeValue", "minValue": 2, "unitCode": "C62" },
+              "referenceQuantity": { "@type": "QuantitativeValue", "value": 2, "unitCode": "C62" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre>
+      <button type="button" data-example="example-prices">Prova exemplet i kontrollen</button>
+
+      <h2>Vad som ska stå var</h2>
+      <p>Alla priser är i kronor med moms. Lämna bort det ni inte vet, i stället för att skriva noll.</p>
+      <table class="fields">
+        <thead><tr><th>Uppgift</th><th>Egen prisfil</th><th>Googles fil</th></tr></thead>
+        <tbody>
+          <tr><th>Artikelnummer, krävs</th><td data-label="Egen prisfil"><code>sku</code></td><td data-label="Googles fil"><code>id</code></td></tr>
+          <tr><th>Streckkod</th><td data-label="Egen prisfil"><code>gtin</code></td><td data-label="Googles fil"><code>gtin</code></td></tr>
+          <tr><th>Tillverkarens artikelnummer</th><td data-label="Egen prisfil"><code>mpn</code></td><td data-label="Googles fil"><code>mpn</code></td></tr>
+          <tr><th>Pris för alla, krävs</th><td data-label="Egen prisfil"><code>price</code> utan medlemskap, antal eller <code>priceType</code></td><td data-label="Googles fil"><code>price</code>, eller <code>sale_price</code> under en kampanj</td></tr>
+          <tr><th>Ordinarie pris under en kampanj</th><td data-label="Egen prisfil">Ett pris till med <code>priceType</code> <code>https://schema.org/StrikethroughPrice</code></td><td data-label="Googles fil"><code>price</code></td></tr>
+          <tr><th>Datum då priset gäller</th><td data-label="Egen prisfil"><code>validFrom</code>, <code>validThrough</code></td><td data-label="Googles fil"><code>sale_price_effective_date</code></td></tr>
+          <tr><th>Jämförpris</th><td data-label="Egen prisfil"><code>referenceQuantity</code>: förpackningens mängd, och i <code>valueReference</code> den mängd priset jämförs per</td><td data-label="Googles fil"><code>unit_pricing_measure</code>, <code>unit_pricing_base_measure</code></td></tr>
+          <tr><th>Medlemspris</th><td data-label="Egen prisfil">Ett pris till med <code>validForMemberTier</code></td><td data-label="Googles fil"><code>loyalty_program</code></td></tr>
+          <tr><th>Flerköp, som två för 45 kr</th><td data-label="Egen prisfil">Ett pris till med <code>eligibleQuantity</code>. <code>price</code> är summan för antalet i <code>referenceQuantity</code></td><td data-label="Googles fil">Finns inte i produktfilen</td></tr>
+          <tr><th>Pris i en viss butik</th><td data-label="Egen prisfil">Ett erbjudande per butik med <code>availableAtOrFrom</code> och butikens <code>branchCode</code></td><td data-label="Googles fil"><code>store_code</code> i <code>google-local-inventory</code></td></tr>
+          <tr><th>Pris för hemleverans till ett område</th><td data-label="Egen prisfil"><code>areaServed</code></td><td data-label="Googles fil">Finns inte i produktfilen</td></tr>
+          <tr><th>Frakt</th><td data-label="Egen prisfil"><code>shippingDetails</code></td><td data-label="Googles fil"><code>shipping</code></td></tr>
+          <tr><th>I lager</th><td data-label="Egen prisfil"><code>availability</code></td><td data-label="Googles fil"><code>availability</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Regler för filerna</h2>
+      <ul>
+        <li>De går att hämta utan inloggning, nyckel eller avtal. Automatiska besök blockeras inte.</li>
+        <li>De uppdateras samma dag som ett pris ändras och ligger kvar på samma adress.</li>
+        <li>De visar samma priser som kunderna möter. Personliga priser är inte med.</li>
+      </ul>
+
+      <h2 id="check">Kontrollera filen</h2>
+      <form id="check-form">
+        <label for="file">Klistra in tillståndsfilen eller prisfilen</label>
+        <textarea id="file" spellcheck="false" autocomplete="off"></textarea>
+        <p class="quiet">Texten stannar i din webbläsare. Kontrollen läser inte Googles filer eller produktsidor.</p>
+        <p><button class="main">Kontrollera</button></p>
+      </form>
+      <div id="result" role="status"></div>
+
+      <h2>Kom med på listan</h2>
+      <p>När filen ligger på webbplatsen, <a href="https://github.com/fredrik-bit57/prissignalen/issues/new?title=%C3%96ppen%20prislapp%3A%20ny%20butik">skriv till oss på GitHub</a> med adressen. Vi kontrollerar att filen fungerar innan butiken läggs till. Det kostar inget att vara med, och det går inte att betala för en plats. Listan är i bokstavsordning.</p>
+      <p>Förslag på ändringar i standarden lämnas på samma ställe.</p>
+    </main>
+    <footer>
+      <p>Prissignalen har tagit fram standarden, men vem som helst får använda den. Prissignalen läser inte filerna automatiskt ännu.</p>
+    </footer>
+  </body>
+</html>
