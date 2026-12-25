@@ -6,7 +6,7 @@ const TOP = 16;
 const BOTTOM = 28;
 const RIGHT = 12;
 
-export function priceChart(days, shopName, width) {
+export function priceChart(days, whereText, width) {
   const prices = days.map((day) => day.lowest_ore);
   const ticks = axisTicks(Math.min(...prices), Math.max(...prices));
   const left = Math.max(...ticks.map((tick) => kr(tick).length)) * 7.5 + 10;
@@ -42,7 +42,7 @@ export function priceChart(days, shopName, width) {
     cursor.setAttribute("x1", x(day.date));
     cursor.setAttribute("x2", x(day.date));
     cursor.setAttribute("visibility", "visible");
-    tip.replaceChildren(el("strong", {}, kr(day.lowest_ore)), longDate(day.date), el("br"), shopName(day));
+    tip.replaceChildren(el("strong", {}, kr(day.lowest_ore)), longDate(day.date), el("br"), whereText(day));
     tip.hidden = false;
     const room = tip.parentElement.clientWidth - tip.offsetWidth;
     const beside = x(day.date) + 12;

@@ -64,3 +64,11 @@ test("unknown prices get no verdict", () => {
   assert.match(verdictText({ level: "unknown", usual_ore: null, days: 3 }), /tillräckligt länge/);
   assert.match(verdictText({ level: "lower", usual_ore: 10000, days: 90 }), /^Lägre än vanligt/);
 });
+
+test("a description names the product each price is for", () => {
+  const offer = {
+    product_name: "Coop Mellanmjölk", shipping_ore: null, unit_price: { ore: 1063, per: "l" },
+    member_price_ore: null, multibuy_quantity: null, multibuy_total_ore: null,
+  };
+  assert.deepEqual(offerNotes(offer, { kind: "shop" }).map(plain), ["Coop Mellanmjölk", "Pris i butik", "Jämförpris 10,63 kr/liter"]);
+});

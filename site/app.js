@@ -1,7 +1,7 @@
 import { API_URL } from "./config.js";
 import { priceChart } from "./chart.js";
 import { el } from "./dom.js";
-import { kr, lastDays, longDate, offerNotes, search, usedTags, verdictText } from "./format.js";
+import { kr, lastDays, longDate, offerNotes, search, unitPrice, usedTags, verdictText } from "./format.js";
 
 const view = document.querySelector("#view");
 const input = document.querySelector("#query");
@@ -22,6 +22,11 @@ const findBranch = (offer) => findStore(offer)?.branches.find((branch) => branch
 
 function shopName(offer) {
   return [findStore(offer)?.name ?? offer.store_id, findBranch(offer)?.name].filter(Boolean).join(", ");
+}
+
+/** Where a day's lowest price was, and for which product when that can change. */
+function whereText(day) {
+  return [shopName(day), day.product_name].filter(Boolean).join(": ");
 }
 
 function tagLinks(shown) {
@@ -99,7 +104,7 @@ function historySection(history) {
   let chosen = 90;
   const draw = () => {
     const width = Math.max(280, holder.clientWidth);
-    holder.replaceChildren(priceChart(lastDays(history.lowest, chosen), shopName, width));
+    holder.replaceChildren(priceChart(lastDays(history.lowest, chosen), whereText, width));
   };
   const choose = (count) => {
     chosen = count;
@@ -116,7 +121,7 @@ function historySection(history) {
 
   const rows = history.lowest
     .toReversed()
-    .map((day) => el("tr", {}, el("td", {}, longDate(day.date)), el("td", {}, shopName(day)), el("td", {}, kr(day.lowest_ore))));
+    .map((day) => el("tr", {}, el("td", {}, longDate(day.date)), el("td", {}, whereText(day)), el("td", {}, kr(day.lowest_ore))));
   return [
     el("div", { class: "ranges", role: "group", "aria-label": "Hur långt bakåt" }, buttons),
     holder,
@@ -134,15 +139,18 @@ async function productPage(id) {
   if (!summary) return [el("p", {}, "Den här varan finns inte hos oss.")];
   const [product, history] = await Promise.all([get(`products/${id}.json`), get(`products/${id}/history.json`)]);
   const available = product.lowest_ore !== null;
+  const perUnit = product.described && available ? product.offers[0].unit_price : null;
   return [
     el("h1", {}, product.name),
     el("p", { class: "quiet" }, available ? "Lägsta pris nu" : "Just nu"),
     el("p", { class: "now" }, available ? kr(product.lowest_ore) : "Slut i lager"),
+    perUnit ? el("p", { class: "quiet" }, unitPrice(perUnit)) : null,
     available ? el("p", { class: "verdict" }, verdictText(product.verdict)) : null,
     tagLinks(tags.filter((tag) => summary.tags.includes(tag.id))),
     el("h2", {}, "Så har priset ändrats"),
     historySection(history),
     el("h2", {}, "Butiker"),
+    product.described ? el("p", { class: "quiet" }, "Vi visar den billigaste varan som passar beskrivningen i varje butik.") : null,
     product.offers.length
       ? el("ul", { class: "offers" }, product.offers.map(offerRow))
       : el("p", {}, "Ingen av våra butiker har varan just nu."),
