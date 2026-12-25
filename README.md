@@ -1,6 +1,6 @@
 # Prissignalen: presentation
 
-The last of three systems, and the only one visitors see: a search box, and one page per product with its price over time. It only knows the Products API from `prissignalen-processing`.
+The last of three systems, and the only one visitors see: a search box, and one page per product with its price over time. It only knows the Products API from `prissignalen-api`.
 
 Plain HTML, CSS and JavaScript. There is nothing to install or build, no ads and no tracking.
 
@@ -18,7 +18,7 @@ Run the tests with `npm test`. Needs Node 22 or newer.
 
 ## Publishing
 
-Every change on `main` is tested and then published to https://fredrik-bit57.github.io/prissignalen-presentation/ by `.github/workflows/publish.yml`.
+Every change on `main` is tested and then published to https://fredrik-bit57.github.io/prissignalen/ by `.github/workflows/publish.yml`.
 
 ## Kept on purpose
 
