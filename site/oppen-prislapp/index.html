@@ -174,6 +174,7 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
         <li>Stämpla listan: <code>ots stamp 2026-12-28.txt</code>. Beviset hamnar i <code>2026-12-28.txt.ots</code>.</li>
         <li>Kör <code>ots upgrade 2026-12-28.txt.ots</code> en senare dag. Då blir beviset komplett och går att kontrollera utan OpenTimestamps servrar.</li>
         <li>Publicera listorna och bevisen, även om prisfilerna inte är publika. De avslöjar inga priser. Sparas fler filer samma dag, gör en ny lista, som <code>2026-12-28-2.txt</code>.</li>
+        <li>Lägg <code>index.txt</code> bredvid, med ett filnamn per rad, så att alla listor går att hitta.</li>
       </ul>
       <p>En lista kan se ut så här:</p>
       <pre><code>d9fcfe3fe6bf84950046003d1d2be1d99e3555f6b37bc455b7d224b89e505828  2026-12-27.txt
@@ -181,6 +182,7 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
 f2d1b19658f416c2e4163b55f2a144debda0de357db03a3cccfe6cd0ba18681a  butiken/2026-12-28/priser.json
 72eabafad5a4bead7a6064bd48ac9b1ed3e3295132e0b4798aba300a14dcf462  butiken/2026-12-28/priser.json.sig</code></pre>
       <p>Den som får en prisfil kan räkna ut dess kontrollsumma, hitta den i dagens lista och kontrollera listans stämpel med <code>ots verify</code>.</p>
+      <p>Prissignalen stämplar sina egna priser så här. Se <a href="https://fredrik-bit57.github.io/prissignalen-api/stamps/index.txt">våra listor</a>.</p>
 
       <h3>Vad det bevisar</h3>
       <table class="fields">
