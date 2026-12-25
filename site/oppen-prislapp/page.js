@@ -8,7 +8,7 @@ async function showStores() {
   if (!stores.length) return;
   get("stores").replaceChildren(
     el("ul", { class: "results" }, stores.map((store) =>
-      el("li", {}, el("a", { href: store.url }, el("span", {}, store.name), el("span", { class: "quiet" }, `sedan ${store.since}`))))),
+      el("li", {}, el("a", { href: store.url }, el("span", {}, store.name), el("span", { class: "quiet" }, `sedan ${store.since}${store.signed ? ", signerade priser" : ""}`))))),
   );
 }
 

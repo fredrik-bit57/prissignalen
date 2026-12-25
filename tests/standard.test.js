@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createPublicKey } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { check, isBarcode } from "../site/oppen-prislapp/check.js";
@@ -29,6 +30,19 @@ test("a permission file must link to the terms and say where the prices are", ()
   oneError(permission({ prices: [null] }), /rad 1/);
   oneError(permission({ covers: "part" }), /note/);
   oneError(permission({ prices: [{ format: "google-local-inventory", url: "https://a.example/p" }] }), /google-products/);
+});
+
+test("signing is optional, and needs a public key and a price file", () => {
+  const signed = example("example-signed");
+  const change = (edit) => { const file = JSON.parse(signed); edit(file); return JSON.stringify(file); };
+  assert.deepEqual(check(signed), { kind: "permission", errors: [], advice: [] });
+  const [key] = JSON.parse(signed).signing_keys;
+  assert.equal(createPublicKey({ key: Buffer.from(key, "base64"), format: "der", type: "spki" }).asymmetricKeyType, "ed25519");
+  oneError(change((file) => { delete file.signing_keys; }), /signing_keys/);
+  oneError(change((file) => { file.signing_keys = ["MC4CAQAwBQYDK2VwBCIEIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]; }), /privata/);
+  oneError(change((file) => { file.prices[0].format = "google-products"; }), /bara "price-file"/);
+  oneError(change((file) => { file.prices[0].signature = "priser.json.sig"; }), /https/);
+  assert.equal(check(change((file) => { delete file.prices[0].signature; })).advice.length, 1);
 });
 
 test("every offer has exactly one price that is open to everyone", () => {

@@ -28,6 +28,9 @@ export function isBarcode(value) {
   return (10 - (sum % 10)) % 10 === Number(digits.at(-1));
 }
 
+// An Ed25519 public key as openssl writes it always starts the same way. A private key does not.
+const isPublicKey = (value) => isText(value) && /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(value);
+
 function checkPermission(file) {
   const errors = [];
   const advice = [];
@@ -44,7 +47,18 @@ function checkPermission(file) {
     if (!isObject(source)) return errors.push(`${where}: ska ha "format" och "url".`);
     if (!FORMATS.includes(source.format)) errors.push(`${where}: "format" ska vara något av ${FORMATS.join(", ")}.`);
     if (!isHttps(source.url)) errors.push(`${where}: "url" ska börja med https://.`);
+    if (source.signature === undefined) return;
+    if (!isHttps(source.signature)) errors.push(`${where}: "signature" ska vara adressen till signaturen och börja med https://.`);
+    if (source.format !== "price-file") errors.push(`${where}: bara "price-file" kan signeras.`);
+    if (file.signing_keys === undefined) errors.push(`${where}: "signature" kräver att nyckeln finns i "signing_keys".`);
   });
+  if (file.signing_keys !== undefined) {
+    const keys = file.signing_keys;
+    if (!Array.isArray(keys) || !keys.length || !keys.every(isPublicKey)) {
+      errors.push(`"signing_keys" ska vara en lista med publika Ed25519-nycklar, raden mellan BEGIN och END i publik.pem. Lägg aldrig ut den privata nyckeln.`);
+    }
+    if (!list(file.prices).some((source) => source?.signature !== undefined)) advice.push(`"signing_keys" finns, men ingen prisfil har "signature".`);
+  }
   const formats = list(file.prices).map((source) => source?.format);
   if (formats.includes("google-local-inventory") && !formats.includes("google-products")) {
     errors.push(`"google-local-inventory" har inga varunamn. Lägg till "google-products" också.`);
