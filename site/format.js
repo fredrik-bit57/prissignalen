@@ -52,6 +52,9 @@ export function offerNotes(offer, branch) {
   // Only for a description, such as "Mellanmjölk, 1,5 liter", where the product can differ between stores.
   if (offer.product_name) notes.unshift(offer.product_name);
   if (offer.unit_price) notes.push(`Jämförpris ${unitPrice(offer.unit_price)}`);
+  // Older answers do not have these two.
+  if (offer.deposit_ore) notes.push(`Pant ${kr(offer.deposit_ore)} tillkommer`);
+  if (offer.max_per_customer) notes.push(`Högst ${offer.max_per_customer} per kund`);
   if (offer.member_price_ore !== null) notes.push(`Medlemspris ${kr(offer.member_price_ore)}`);
   if (offer.multibuy_quantity !== null) notes.push(`${offer.multibuy_quantity} för ${kr(offer.multibuy_total_ore)}`);
   return notes;

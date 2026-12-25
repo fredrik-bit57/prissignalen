@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Öppen prislapp</title>
     <meta name="description" content="En öppen standard för butiker som vill låta alla läsa, jämföra och följa deras priser." />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="page.css" />
     <script type="module" src="page.js"></script>
@@ -264,7 +264,8 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
       <p>Frågor går till samma adress. Förslag på ändringar i standarden kan också lämnas öppet <a href="https://github.com/fredrik-bit57/prissignalen/issues/new">på GitHub</a>.</p>
     </main>
     <footer>
-      <p>Prissignalen har tagit fram standarden, men vem som helst får använda den. Prissignalen läser inte filerna automatiskt ännu.</p>
+      <p>Prissignalen har tagit fram standarden, men vem som helst får använda den.</p>
+      <p>Prissignalen läser butikernas priser en gång om dygnet. Från produktsidor hinner vi med högst 300 varor per butik, och från en fil 5 000. Begagnade varor och lösvikt läser vi inte än.</p>
     </footer>
   </body>
 </html>

@@ -54,6 +54,12 @@ test("conditional prices are named", () => {
   assert.deepEqual(offerNotes(offer, { kind: "shop" }).map(plain), ["Pris i butik", "Jämförpris 32,50 kr/kg", "Medlemspris 11 kr", "3 för 30 kr"]);
 });
 
+test("deposit and a limit are told, and older answers without them still work", () => {
+  const offer = { shipping_ore: 0, member_price_ore: null, multibuy_quantity: null };
+  assert.deepEqual(offerNotes({ ...offer, deposit_ore: 200, max_per_customer: 2 }).map(plain), ["Fri frakt", "Pant 2 kr tillkommer", "Högst 2 per kund"]);
+  assert.deepEqual(offerNotes(offer), ["Fri frakt"]);
+});
+
 test("home delivery is not called a shop price", () => {
   const area = { kind: "delivery_area" };
   assert.equal(shippingText({ shipping_ore: null }, area), "Vi vet inte vad frakten kostar");

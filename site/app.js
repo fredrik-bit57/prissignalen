@@ -147,7 +147,7 @@ async function productPage(id) {
     el("p", { class: "quiet" }, available ? "Lägsta pris nu" : "Just nu"),
     el("p", { class: "now" }, available ? kr(product.lowest_ore) : "Slut i lager"),
     perUnit ? el("p", { class: "quiet" }, unitPrice(perUnit)) : null,
-    available ? el("p", { class: "verdict" }, verdictText(product.verdict)) : null,
+    available ? el("p", { class: `verdict ${product.verdict.level}` }, verdictText(product.verdict)) : null,
     tagLinks(tags.filter((tag) => summary.tags.includes(tag.id))),
     el("h2", {}, "Så har priset ändrats"),
     historySection(history),
