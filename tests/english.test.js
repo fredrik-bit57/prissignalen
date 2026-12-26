@@ -55,8 +55,8 @@ test("every link and file on the English pages is there", () => {
     const text = read(page);
     assert.match(text, /<html lang="en">/);
     for (const [, address] of text.matchAll(/(?:href|src)=["']([^"'#]+)/g)) {
-      // The plugin is packed when the site is published.
-      if (/^(https?|mailto|data):/.test(address) || address.endsWith(".zip")) continue;
+      // The plugin is packed, and the made-up store is written, when the site is published.
+      if (/^(https?|mailto|data):/.test(address) || address.endsWith(".zip") || address.endsWith("/demobutik/")) continue;
       assert.ok(existsSync(new URL(address.endsWith("/") ? `${address}index.html` : address, file(page))), `${page}: ${address}`);
     }
   }

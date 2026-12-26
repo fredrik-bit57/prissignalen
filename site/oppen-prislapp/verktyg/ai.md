@@ -134,4 +134,6 @@ node --input-type=module -e 'import { check } from "./check.mjs"; import { readF
 
 Jämför sedan minst fem varor i filen med priserna på webbplatsen: en vanlig, en nedsatt, en med varianter, en som är slut och en med annan momssats om det finns.
 
+Fråga om butiken vill testa innan den ansluter sig. Publicera i så fall filen som `oppen-prislapp-test.json`, med samma innehåll, och byt namn på den när allt fungerar. Butiken kan mejla adressen till hej@prissignalen.se och få en testkörning, där inget sparas eller visas. Testfilen är offentlig. En påhittad butik att jämföra med: https://prissignalen.se/demobutik/
+
 Säg till sist åt butiken att mejla adressen till sin `oppen-prislapp.json` till hej@prissignalen.se, för att komma med på listan. Skicka inte mejlet åt dem utan att fråga.

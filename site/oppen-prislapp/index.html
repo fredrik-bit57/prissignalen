@@ -219,6 +219,7 @@
         <li>Ange i <code>User-Agent</code> vem ni är och hur man når er.</li>
         <li>Hämta en prisfil högst en gång i timmen.</li>
         <li>Läs produktsidor långsamt, ungefär en i sekunden och varje sida en gång om dygnet. Följ webbplatsens <code>robots.txt</code>.</li>
+        <li>Läs bara <code>oppen-prislapp-test.json</code> om butiken har bett om det, och spara eller visa inte priserna.</li>
       </ul>
 
       <h2>Signera prisfilen, om ni vill</h2>
@@ -262,6 +263,12 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
         <p><button class="main">Kontrollera</button></p>
       </form>
       <div id="result" role="status"></div>
+
+      <h2 id="test">Testa innan ni ansluter er</h2>
+      <p>Publicera först filen med namnet <code>oppen-prislapp-test.json</code>. Innehållet är detsamma som i den riktiga filen. Mejla adressen till <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a>, så läser vi priserna på samma sätt som hos en ansluten butik och berättar vad vi hittade och vad som behöver rättas. Inget sparas och inget visas på Prissignalen.</p>
+      <p>En butik med bara en testfil är inte ansluten, och priserna är inte till för att användas av andra. Filerna är ändå offentliga. Använd påhittade priser om ingen annan ska kunna se de riktiga.</p>
+      <p>När allt fungerar byter ni namn på filen till <code>oppen-prislapp.json</code>. Då är butiken ansluten.</p>
+      <p>I <a href="../demobutik/">Demobutiken</a>, en påhittad butik, finns färdiga filer att titta på och kopiera.</p>
 
       <h2>Listan över anslutna butiker</h2>
       <p>Mejla filens adress till <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a> när den ligger på webbplatsen. Vi kontrollerar att filen fungerar innan butiken läggs till. Det kostar inget att ansluta sig, och det går inte att betala för en plats. Listan är i bokstavsordning, och butiker som signerar sin prisfil får märket ”signerade priser”.</p>

@@ -6,6 +6,8 @@
 defined( 'ABSPATH' ) || exit;
 
 const OPPEN_PRISLAPP_STORE      = '/oppen-prislapp.json';
+// The same file while the store only tests. Nobody reads it unless the store asks.
+const OPPEN_PRISLAPP_TEST       = '/oppen-prislapp-test.json';
 const OPPEN_PRISLAPP_PRICES     = '/oppen-prislapp-priser.json';
 const OPPEN_PRISLAPP_BATCH      = 100;
 // Old prices are worse than none.
@@ -13,10 +15,11 @@ const OPPEN_PRISLAPP_TOO_OLD    = 2 * DAY_IN_SECONDS;
 const OPPEN_PRISLAPP_HOURLY     = 'oppen_prislapp_hourly';
 const OPPEN_PRISLAPP_CONTINUE   = 'oppen_prislapp_continue';
 
-/** What the store has entered. `share` is false until someone has turned sharing on. */
+/** What the store has entered. `share` and `test` are false until someone has chosen one of them. */
 function oppen_prislapp_store(): array {
 	return (array) get_option( 'oppen_prislapp_store', array() ) + array(
 		'share'      => false,
+		'test'       => false,
 		'company'    => '',
 		'org_number' => '',
 		'contact'    => '',
@@ -53,10 +56,16 @@ function oppen_prislapp_obstacles(): array {
 	return $obstacles;
 }
 
+/** Where the store's file is, which depends on whether the store shares its prices or only tests. */
+function oppen_prislapp_address(): string {
+	return oppen_prislapp_store()['share'] ? OPPEN_PRISLAPP_STORE : OPPEN_PRISLAPP_TEST;
+}
+
+/** Whether the files are published, for everyone or as a test. */
 function oppen_prislapp_is_on(): bool {
 	$store = oppen_prislapp_store();
 	// An update of the plugin can bring a new version of the standard. It applies once the store has saved its settings again.
-	return $store['share'] && OppenPrislapp::STANDARD === $store['standard'] && ! oppen_prislapp_obstacles();
+	return ( $store['share'] || $store['test'] ) && OppenPrislapp::STANDARD === $store['standard'] && ! oppen_prislapp_obstacles();
 }
 
 // --- writing the price file ---
@@ -228,7 +237,7 @@ function oppen_prislapp_store_file(): array {
 
 function oppen_prislapp_answer(): void {
 	$path = wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-	if ( ! in_array( $path, array( OPPEN_PRISLAPP_STORE, OPPEN_PRISLAPP_PRICES ), true ) || ! oppen_prislapp_is_on() ) {
+	if ( ! in_array( $path, array( oppen_prislapp_address(), OPPEN_PRISLAPP_PRICES ), true ) || ! oppen_prislapp_is_on() ) {
 		return;
 	}
 	$file = oppen_prislapp_path( 'priser.json' );

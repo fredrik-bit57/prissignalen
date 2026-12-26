@@ -134,4 +134,6 @@ node --input-type=module -e 'import { check } from "./check.mjs"; import { readF
 
 Then compare at least five products in the file with the prices on the website: an ordinary one, a reduced one, one with variants, one that is out of stock and one with a different VAT rate if there is one.
 
+Ask if the store wants to test before it joins. If so, publish the file as `oppen-prislapp-test.json`, with the same contents, and rename it when everything works. The store can email the address to hej@prissignalen.se and get a trial run, where nothing is saved or shown. The test file is public. A made-up store to compare with: https://prissignalen.se/demobutik/
+
 Finally, tell the store to email the address of its `oppen-prislapp.json` to hej@prissignalen.se, to get on the list. Do not send the email for them without asking.

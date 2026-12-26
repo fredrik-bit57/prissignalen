@@ -27,7 +27,7 @@ function oppen_prislapp_page_url(): string {
 /** What is wrong with the answers on the page, in words for the store. */
 function oppen_prislapp_mistakes( array $store ): array {
 	$mistakes = array();
-	if ( ! $store['share'] ) {
+	if ( ! $store['share'] && ! $store['test'] ) {
 		return $mistakes;
 	}
 	if ( '' === $store['company'] ) {
@@ -53,7 +53,8 @@ add_action(
 		check_admin_referer( 'oppen_prislapp' );
 		$given = fn( $name ) => sanitize_text_field( wp_unslash( $_POST[ $name ] ?? '' ) );
 		$store = array(
-			'share'      => '1' === $given( 'share' ),
+			'share'      => 'share' === $given( 'mode' ),
+			'test'       => 'test' === $given( 'mode' ),
 			'company'    => $given( 'company' ),
 			'org_number' => $given( 'org_number' ),
 			'contact'    => sanitize_email( $given( 'contact' ) ),
@@ -62,12 +63,13 @@ add_action(
 		// With a mistake in it, the rest is still kept, but nothing is shared.
 		$mistakes     = oppen_prislapp_mistakes( $store + array( 'bad_contact' => '' !== $given( 'contact' ) && ! is_email( $store['contact'] ) ) );
 		$store['share'] = $store['share'] && ! $mistakes;
+		$store['test']  = $store['test'] && ! $mistakes;
 		if ( preg_match( '/^\d{6}-\d{4}$/D', $store['org_number'] ) && OppenPrislapp::is_personal_number( $store['org_number'] ) ) {
 			$store['org_number'] = '';
 		}
 		set_transient( 'oppen_prislapp_mistakes_' . get_current_user_id(), $mistakes, MINUTE_IN_SECONDS );
 		update_option( 'oppen_prislapp_store', $store );
-		if ( $store['share'] ) {
+		if ( $store['share'] || $store['test'] ) {
 			oppen_prislapp_start();
 			oppen_prislapp_keep_going();
 		} else {
@@ -80,7 +82,7 @@ add_action(
 
 /** Asks for the file like a visitor would, because a web server or a security plugin can stop it on the way. */
 function oppen_prislapp_reaches_visitors(): bool {
-	$answer = wp_remote_get( add_query_arg( 'kontroll', time(), oppen_prislapp_site( OPPEN_PRISLAPP_STORE ) ), array( 'timeout' => 10 ) );
+	$answer = wp_remote_get( add_query_arg( 'kontroll', time(), oppen_prislapp_site( oppen_prislapp_address() ) ), array( 'timeout' => 10 ) );
 	$file   = json_decode( wp_remote_retrieve_body( $answer ), true );
 	return 200 === wp_remote_retrieve_response_code( $answer ) && OppenPrislapp::STANDARD === ( $file['standard'] ?? '' );
 }
@@ -107,21 +109,22 @@ function oppen_prislapp_show_status(): void {
 	if ( ! $reached ) {
 		oppen_prislapp_notice(
 			'warning',
-			'Filen gick inte att läsa från webbplatsen. Kontrollera att permalänkar är påslagna under Inställningar, och att inget säkerhetstillägg stoppar ' . OPPEN_PRISLAPP_STORE . '.'
+			'Filen gick inte att läsa från webbplatsen. Kontrollera att permalänkar är påslagna under Inställningar, och att inget säkerhetstillägg stoppar ' . oppen_prislapp_address() . '.'
 		);
 	}
-	$mail = 'mailto:hej@prissignalen.se?subject=' . rawurlencode( 'Ny butik med Öppen prislapp' ) . '&body=' . rawurlencode( oppen_prislapp_site( OPPEN_PRISLAPP_STORE ) );
+	$share = oppen_prislapp_store()['share'];
+	$mail  = 'mailto:hej@prissignalen.se?subject=' . rawurlencode( $share ? 'Ny butik med Öppen prislapp' : 'Testkörning av Öppen prislapp' ) . '&body=' . rawurlencode( oppen_prislapp_site( oppen_prislapp_address() ) );
 	?>
-	<h2><?php echo esc_html( $reached ? 'Priserna delas' : 'Prisfilen är klar' ); ?></h2>
+	<h2><?php echo esc_html( $reached ? ( $share ? 'Priserna delas' : 'Testfilen är publicerad' ) : 'Prisfilen är klar' ); ?></h2>
 	<p>
 		<?php echo esc_html( sprintf( 'Antal priser i filen: %d. Senast uppdaterad %s. Filen uppdateras en gång i timmen.', $result['count'], wp_date( 'j F H:i', $result['time'] ) ) ); ?>
 		<?php echo esc_html( $result['left'] ? sprintf( 'Antal varor som inte är med: %d. De saknar ett fast pris eller är av en sort som inte stöds.', $result['left'] ) : '' ); ?>
 	</p>
 	<p>
-		<a href="<?php echo esc_url( oppen_prislapp_site( OPPEN_PRISLAPP_STORE ) ); ?>">Butikens fil</a> ·
+		<a href="<?php echo esc_url( oppen_prislapp_site( oppen_prislapp_address() ) ); ?>">Butikens fil</a> ·
 		<a href="<?php echo esc_url( oppen_prislapp_site( OPPEN_PRISLAPP_PRICES ) ); ?>">Prisfilen</a>
 	</p>
-	<p><a class="button" href="<?php echo esc_url( $mail ); ?>">Mejla Prissignalen för att komma med på listan</a></p>
+	<p><a class="button" href="<?php echo esc_url( $mail ); ?>"><?php echo esc_html( $share ? 'Mejla Prissignalen för att komma med på listan' : 'Mejla Prissignalen och be om en testkörning' ); ?></a></p>
 	<?php
 }
 
@@ -136,20 +139,20 @@ function oppen_prislapp_show_page(): void {
 		}
 		oppen_prislapp_notice( 'info', 'Butikens priser delas inte.' );
 	} elseif ( isset( $_GET['saved'] ) ) {
-		oppen_prislapp_notice( 'success', $store['share'] ? 'Sparat.' : 'Sparat. Butikens priser delas inte.' );
+		oppen_prislapp_notice( 'success', $store['share'] ? 'Sparat.' : ( $store['test'] ? 'Sparat. Butiken testar och är inte ansluten.' : 'Sparat. Butikens priser delas inte.' ) );
 	}
 	// phpcs:enable
 	foreach ( $obstacles as $obstacle ) {
 		oppen_prislapp_notice( 'error', $obstacle . ' Priserna kan inte delas förrän det är ändrat.' );
 	}
-	if ( $store['share'] && OppenPrislapp::STANDARD !== $store['standard'] ) {
+	if ( ( $store['share'] || $store['test'] ) && OppenPrislapp::STANDARD !== $store['standard'] ) {
 		oppen_prislapp_notice( 'warning', 'Öppen prislapp har en ny version. Priserna delas igen när du har läst hur den fungerar och sparat sidan.' );
 	}
 	if ( oppen_prislapp_is_on() ) {
 		oppen_prislapp_show_status();
 	}
 	?>
-	<p>Öppen prislapp är en gemensam standard, så att alla butiker kan dela sina priser på samma sätt. När du slår på delningen får vem som helst läsa, jämföra och följa butikens priser. Tillägget delar varornas namn, artikelnummer, streckkod, pris, lagerstatus och adress. Kommande reor delas inte förrän de har börjat.</p>
+	<p>Öppen prislapp är en gemensam standard, så att alla butiker kan dela sina priser på samma sätt. När du delar priserna får vem som helst läsa, jämföra och följa butikens priser. Tillägget delar varornas namn, artikelnummer, streckkod, pris, lagerstatus och adress. Kommande reor delas inte förrän de har börjat.</p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="oppen_prislapp">
 		<?php wp_nonce_field( 'oppen_prislapp' ); ?>
@@ -175,8 +178,11 @@ function oppen_prislapp_show_page(): void {
 			<tr>
 				<th scope="row">Dela priserna</th>
 				<td>
-					<label><input type="checkbox" name="share" value="1" <?php checked( $store['share'] ); ?>> Dela priserna öppet</label>
-					<p class="description">Vem som helst får då hämta, spara, jämföra och dela priserna, även kommersiellt. Ta bort bocken för att sluta. Priser som redan har hämtats får finnas kvar. <a href="<?php echo esc_url( OppenPrislapp::STANDARD ); ?>">Så fungerar det</a>.</p>
+					<p><label><input type="radio" name="mode" value="off" <?php checked( ! $store['share'] && ! $store['test'] ); ?>> Av</label></p>
+					<p><label><input type="radio" name="mode" value="test" <?php checked( $store['test'] ); ?>> Testa</label></p>
+					<p class="description">Filen får namnet <?php echo esc_html( ltrim( OPPEN_PRISLAPP_TEST, '/' ) ); ?>, och butiken är inte ansluten. Mejla Prissignalen för en testkörning, där inget sparas eller visas. Filerna är ändå offentliga.</p>
+					<p><label><input type="radio" name="mode" value="share" <?php checked( $store['share'] ); ?>> Dela priserna öppet</label></p>
+					<p class="description">Vem som helst får då hämta, spara, jämföra och dela priserna, även kommersiellt. Välj Av för att sluta. Priser som redan har hämtats får finnas kvar. <a href="<?php echo esc_url( OppenPrislapp::STANDARD ); ?>">Så fungerar det</a>.</p>
 				</td>
 			</tr>
 		</table>

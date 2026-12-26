@@ -4,7 +4,7 @@ Tags: woocommerce, price, feed, schema.org, sweden
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.1
+Stable tag: 0.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,9 +30,12 @@ Standarden: https://prissignalen.se/oppen-prislapp/
 
 1. Ladda upp zip-filen under Tillägg, Lägg till nytt, Ladda upp tillägg. Aktivera tillägget.
 2. Gå till WooCommerce, Öppen prislapp.
-3. Fyll i företaget, kryssa i Dela priserna öppet och spara.
+3. Fyll i företaget, välj Testa eller Dela priserna öppet och spara.
 
 == Changelog ==
+
+= 0.3.0 =
+* Nytt läge för att testa innan butiken ansluter sig.
 
 = 0.2.1 =
 * Tydligare texter.

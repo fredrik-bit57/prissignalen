@@ -1,6 +1,9 @@
 name: Test and publish the site
 
 on:
+  # The prices of the made-up store have dates, so it is written again every morning.
+  schedule:
+    - cron: "47 3 * * *"
   push:
     branches: [main]
   pull_request:
@@ -33,6 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: woocommerce/build.sh
+      - run: npm run demo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

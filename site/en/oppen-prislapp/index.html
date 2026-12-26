@@ -221,6 +221,7 @@
         <li>Say who you are and how to reach you in <code>User-Agent</code>.</li>
         <li>Fetch a price file at most once an hour.</li>
         <li>Read product pages slowly, about one a second and each page once a day. Follow the website’s <code>robots.txt</code>.</li>
+        <li>Only read <code>oppen-prislapp-test.json</code> if the store has asked you to, and do not save or show the prices.</li>
       </ul>
 
       <h2>Sign the price file, if you want to</h2>
@@ -264,6 +265,12 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
         <p><button class="main">Check</button></p>
       </form>
       <div id="result" role="status"></div>
+
+      <h2 id="test">Test before you join</h2>
+      <p>First publish the file with the name <code>oppen-prislapp-test.json</code>. The contents are the same as in the real file. Email the address to <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a>, and we read the prices in the same way as for a store that has joined, and tell you what we found and what needs to be fixed. Nothing is saved, and nothing is shown on Prissignalen.</p>
+      <p>A store with only a test file has not joined, and its prices are not meant to be used by others. The files are still public. Use made-up prices if nobody else should be able to see the real ones.</p>
+      <p>When everything works, rename the file to <code>oppen-prislapp.json</code>. The store has then joined.</p>
+      <p><a href="../../demobutik/">Demobutiken</a>, a made-up store, has finished files to look at and copy.</p>
 
       <h2>Get on the list</h2>
       <p>When the file is on the website, email its address to <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a>. We check that the file works before the store is added. Joining costs nothing, and it is not possible to pay for a place. The list is in alphabetical order, and stores that sign their price file are marked “signed prices”.</p>
