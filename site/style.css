@@ -65,6 +65,7 @@ footer p { margin: 0.25rem 0; }
 .results a:hover span:first-child { color: var(--link); text-decoration: underline; }
 .results a span:first-child { text-wrap: pretty; }
 .price, .now, td:last-child { font-variant-numeric: tabular-nums; }
+.more { margin-top: 1rem; padding: 0.625rem 1rem; font: inherit; color: var(--text); background: none; border: 1px solid var(--edge); border-radius: 0.5rem; cursor: pointer; }
 .results .price { font-weight: 600; white-space: nowrap; }
 
 h1 { margin: 0 0 0.75rem; font-size: 1.625rem; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { axisTicks, kr, lastDays, offerNotes, search, unbroken, usedTags, verdictText } from "../site/format.js";
+import { axisTicks, daily, kr, lastDays, offerNotes, search, unbroken, usedTags, verdictText } from "../site/format.js";
 
 const plain = (text) => text.replace(/\s/g, " ");
 
@@ -26,6 +26,11 @@ test("search also finds products by their tags", () => {
 test("tags without products are not shown, and the order is kept", () => {
   const tags = [{ id: "mat" }, { id: "fisk" }, { id: "tv" }];
   assert.deepEqual(usedTags(tags, [{ tags: ["tv"] }, { tags: ["mat"] }]).map((t) => t.id), ["mat", "tv"]);
+});
+
+test("periods become days, and days between them stay missing", () => {
+  const days = daily([{ from: "2026-10-24", to: "2026-10-26", lowest_ore: 100 }, { from: "2026-10-28", to: "2026-10-28", lowest_ore: 90 }]);
+  assert.deepEqual(days.map((day) => [day.date, day.lowest_ore]), [["2026-10-24", 100], ["2026-10-25", 100], ["2026-10-26", 100], ["2026-10-28", 90]]);
 });
 
 test("missing days become a gap", () => {

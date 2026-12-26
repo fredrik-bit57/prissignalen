@@ -2,7 +2,7 @@ import { API_URL } from "./config.js";
 import { priceChart } from "./chart.js";
 import { el } from "./dom.js";
 import { inEnglish } from "./english.js";
-import { kr, lastDays, longDate, offerNotes, search, unitPrice, usedTags, verdictText } from "./format.js";
+import { count, daily, kr, lastDays, longDate, offerNotes, search, unitPrice, usedTags, verdictText } from "./format.js";
 import { ENGLISH, t } from "./text.js";
 
 const view = document.querySelector("#view");
@@ -42,30 +42,38 @@ function startPage() {
   const names = meta.stores.map((store) => store.name).join(", ");
   return [
     el("p", {}, t("Skriv vad du letar efter, så visar vi priset nu och hur det har ändrats.", "Type what you are looking for, and we show the price now and how it has changed.")),
-    el("p", { class: "quiet" }, t(`Vi följer ${listed.length} varor hos ${names}.`, `We follow ${listed.length} products at ${names}.`)),
+    el("p", { class: "quiet" }, t(`Vi följer ${count(listed.length)} varor hos ${names}.`, `We follow ${count(listed.length)} products at ${names}.`)),
     tags.length ? [el("h2", {}, t("Eller välj en kategori", "Or choose a category")), tagLinks(tags)] : null,
   ];
 }
 
-function productList(found, most = found.length) {
-  return [
-    el("p", { class: "quiet", role: "status" }, found.length === 1 ? t("1 vara", "1 product") : `${found.length} ${t("varor", "products")}`),
+const AT_A_TIME = 50;
+
+function productList(found) {
+  const row = (product) =>
     el(
-      "ul",
-      { class: "results" },
-      found.slice(0, most).map((product) =>
-        el(
-          "li",
-          {},
-          el(
-            "a",
-            { href: `#/vara/${product.id}` },
-            el("span", {}, product.name),
-            el("span", { class: "price" }, product.lowest_ore === null ? t("Slut i lager", "Out of stock") : `${t("från", "from")} ${kr(product.lowest_ore)}`),
-          ),
-        ),
+      "li",
+      {},
+      el(
+        "a",
+        { href: `#/vara/${product.id}` },
+        el("span", {}, product.name),
+        el("span", { class: "price" }, product.lowest_ore === null ? t("Slut i lager", "Out of stock") : `${t("från", "from")} ${kr(product.lowest_ore)}`),
       ),
-    ),
+    );
+  const list = el("ul", { class: "results" }, found.slice(0, AT_A_TIME).map(row));
+  // A large grocery store has tens of thousands of products, which is too much for a phone to show at once.
+  const more = el("button", { type: "button", class: "more", onclick: () => {
+    const next = found.slice(list.children.length, list.children.length + AT_A_TIME).map(row);
+    list.append(...next);
+    if (list.children.length >= found.length) more.remove();
+    // Otherwise someone who uses the keyboard would have to go through the list again.
+    next[0].querySelector("a").focus({ preventScroll: true });
+  } }, t("Visa fler", "Show more"));
+  return [
+    el("p", { class: "quiet", role: "status" }, found.length === 1 ? t("1 vara", "1 product") : `${count(found.length)} ${t("varor", "products")}`),
+    list,
+    found.length > AT_A_TIME ? more : null,
   ];
 }
 
@@ -80,10 +88,7 @@ function resultsPage(query) {
   if (!found.length) {
     return [el("p", {}, t(`Vi hittade inget för ”${query}”. Prova ett kortare eller vanligare ord.`, `We found nothing for “${query}”. Try a shorter or more common word.`))];
   }
-  return [
-    productList(found, 50),
-    found.length > 50 ? el("p", { class: "quiet" }, t("Vi visar de 50 första. Skriv mer för att hitta rätt.", "We show the first 50. Type more to narrow it down.")) : null,
-  ];
+  return productList(found);
 }
 
 function offerRow(offer) {
@@ -96,10 +101,10 @@ function offerRow(offer) {
   return el("li", {}, el("span", {}, link), el("span", { class: "price" }, kr(offer.price_ore)), notes.length ? el("p", { class: "quiet" }, notes.join(" · ")) : null);
 }
 
-function historySection(history) {
-  if (!history.lowest.length) return [el("p", {}, t("Vi har inga tidigare priser för den här varan.", "We have no earlier prices for this product."))];
-  if (history.lowest.length === 1) {
-    const since = longDate(history.lowest[0].date);
+function historySection(lowest) {
+  if (!lowest.length) return [el("p", {}, t("Vi har inga tidigare priser för den här varan.", "We have no earlier prices for this product."))];
+  if (lowest.length === 1) {
+    const since = longDate(lowest[0].date);
     return [
       el("p", {}, t(
         `Vi började följa priset ${since}. Här kommer en graf när vi har priser från fler dagar.`,
@@ -108,17 +113,17 @@ function historySection(history) {
     ];
   }
   const holder = el("div");
-  const buttons = RANGES.map(([label, count]) =>
-    el("button", { type: "button", "aria-pressed": "false", onclick: () => choose(count) }, label),
+  const buttons = RANGES.map(([label, days]) =>
+    el("button", { type: "button", "aria-pressed": "false", onclick: () => choose(days) }, label),
   );
   let chosen = 90;
   const draw = () => {
     const width = Math.max(280, holder.clientWidth);
-    holder.replaceChildren(priceChart(lastDays(history.lowest, chosen), whereText, width));
+    holder.replaceChildren(priceChart(lastDays(lowest, chosen), whereText, width));
   };
-  const choose = (count) => {
-    chosen = count;
-    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(RANGES[i][1] === count)));
+  const choose = (days) => {
+    chosen = days;
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(RANGES[i][1] === days)));
     draw();
   };
   // Runs when the graph is first put on the page, and when its width changes.
@@ -129,7 +134,7 @@ function historySection(history) {
     choose(chosen);
   }).observe(holder);
 
-  const rows = history.lowest
+  const rows = lowest
     .toReversed()
     .map((day) => el("tr", {}, el("td", {}, longDate(day.date)), el("td", {}, whereText(day)), el("td", {}, kr(day.lowest_ore))));
   return [
@@ -147,7 +152,7 @@ function historySection(history) {
 async function productPage(id) {
   const summary = products.find((product) => product.id === id);
   if (!summary) return [el("p", {}, t("Den här varan finns inte hos oss.", "We do not have this product."))];
-  const [product, history] = await Promise.all([get(`products/${id}.json`), get(`products/${id}/history.json`)]);
+  const product = await get(`products/${id}.json`);
   const available = product.lowest_ore !== null;
   const perUnit = product.described && available ? product.offers[0].unit_price : null;
   return [
@@ -159,7 +164,7 @@ async function productPage(id) {
     available ? el("p", { class: `verdict ${product.verdict.level}` }, verdictText(product.verdict)) : null,
     tagLinks(tags.filter((tag) => summary.tags.includes(tag.id))),
     el("h2", {}, t("Så har priset ändrats", "How the price has changed")),
-    historySection(history),
+    historySection(daily(product.history.lowest)),
     el("h2", {}, t("Butiker", "Stores")),
     product.described ? el("p", { class: "quiet" }, t("Vi visar den billigaste varan som passar beskrivningen i varje butik.", "We show the cheapest product that fits the description in each store.")) : null,
     product.offers.length

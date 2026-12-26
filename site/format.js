@@ -8,6 +8,8 @@ export function kr(ore) {
   return `${ore % 100 === 0 ? whole.format(ore / 100) : exact.format(ore / 100)} kr`;
 }
 
+export const count = (number) => whole.format(number);
+
 // Dates are plain days, so they are read and shown in UTC to never shift by one.
 const short = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", timeZone: "UTC" });
 const long = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -25,14 +27,26 @@ export function usedTags(tags, products) {
   return tags.filter((tag) => used.has(tag.id));
 }
 
+// What a product can be found by. Kept after the first search, because there can be 50,000 products and one search for each letter typed.
+const searchTexts = new WeakMap();
+
+function searchText(product, tags) {
+  let text = searchTexts.get(product);
+  if (text === undefined) {
+    // On the English pages, the Swedish names can be searched for too.
+    const named = [product, ...tags.filter((tag) => product.tags.includes(tag.id))];
+    const names = named.flatMap((item) => [item.name, item.swedish_name ?? ""]);
+    text = simplify([...names, product.brand ?? "", product.id].join(" "));
+    searchTexts.set(product, text);
+  }
+  return text;
+}
+
 export function search(products, query, tags = []) {
   const words = simplify(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return products.filter((product) => {
-    // On the English pages, the Swedish names can be searched for too.
-    const named = [product, ...tags.filter((tag) => product.tags.includes(tag.id))];
-    const names = named.flatMap((item) => [item.name, item.swedish_name ?? ""]);
-    const text = simplify([...names, product.brand ?? "", product.id].join(" "));
+    const text = searchText(product, tags);
     return words.every((word) => text.includes(word));
   });
 }
@@ -67,6 +81,15 @@ export function offerNotes(offer) {
 }
 
 const DAY = 86_400_000;
+
+/** The API gives periods when nothing changed. The graph and the table want one entry for each day. */
+export function daily(periods) {
+  return periods.flatMap(({ from, to, ...same }) => {
+    const days = [];
+    for (let day = Date.parse(from); day <= Date.parse(to); day += DAY) days.push({ date: new Date(day).toISOString().slice(0, 10), ...same });
+    return days;
+  });
+}
 
 export function lastDays(days, count) {
   if (!count || !days.length) return days;
