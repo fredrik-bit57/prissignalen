@@ -20,8 +20,8 @@
       <p class="lead">En butik som följer standarden låter vem som helst läsa, jämföra och följa butikens priser över tid. Det kräver en liten fil på butikens webbplats.</p>
       <p>Standarden bygger på tillit. Läs <a href="sa-fungerar-det-0.5.html">hur den fungerar</a>.</p>
 
-      <h2>Butiker som är med</h2>
-      <div id="stores"><p>Ingen butik är med ännu. Standarden är ny.</p></div>
+      <h2>Anslutna butiker</h2>
+      <div id="stores"><p>Ingen butik är ansluten ännu. Standarden är ny.</p></div>
 
       <h2>Varför den behövs</h2>
       <p>Sätten att beskriva priser finns redan. Många butiker märker upp sina sidor med schema.org eller skickar en produktfil till Google. Det som saknas är ett tydligt svar: får andra hämta priserna, spara dem och visa hur de ändras?</p>
@@ -87,7 +87,7 @@
   }
 ]</code></pre>
       <p>En fil utan <code>shop</code> och <code>area</code> gäller överallt. Finns samma vara också i butikens egen fil, gäller butikens pris där.</p>
-      <p>I kedjor där butikerna ägs var för sig skriver ni butikens eget företag i <code>company</code>, och gärna <code>org_number</code>, under <code>shop</code>. Då är det företaget som delar den butikens priser. Kedjan kan sköta filerna åt alla, men tar bara med de butiker som vill vara med. Utan <code>company</code> gäller företaget under <code>store</code>.</p>
+      <p>I kedjor där butikerna ägs var för sig skriver ni butikens eget företag i <code>company</code>, och gärna <code>org_number</code>, under <code>shop</code>. Då är det företaget som delar den butikens priser. Kedjan kan sköta filerna åt alla, men tar bara med de butiker som vill ansluta sig. Utan <code>company</code> gäller företaget under <code>store</code>.</p>
 
       <h2>Exempel på en prisfil</h2>
       <p>Varorna och priserna är påhittade. Mjölken kostar 24,90 kr. Medlemmar betalar 21,90 kr under en vecka, och två kostar 45 kr. Läsken kostar 19,90 kr plus 2 kr i pant. Nästa vecka kostar den 14,90 kr, högst två per kund.</p>
@@ -263,7 +263,7 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
       <div id="result" role="status"></div>
 
       <h2>Kom med på listan</h2>
-      <p>När filen ligger på webbplatsen, mejla adressen till <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a>. Vi kontrollerar att filen fungerar innan butiken läggs till. Det kostar inget att vara med, och det går inte att betala för en plats. Listan är i bokstavsordning, och butiker som signerar sin prisfil får märket ”signerade priser”.</p>
+      <p>När filen ligger på webbplatsen, mejla adressen till <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a>. Vi kontrollerar att filen fungerar innan butiken läggs till. Det kostar inget att ansluta sig, och det går inte att betala för en plats. Listan är i bokstavsordning, och butiker som signerar sin prisfil får märket ”signerade priser”.</p>
       <p>Frågor går till samma adress. Förslag på ändringar i standarden kan också lämnas öppet <a href="https://github.com/fredrik-bit57/prissignalen/issues/new">på GitHub</a>.</p>
     </main>
     <footer>

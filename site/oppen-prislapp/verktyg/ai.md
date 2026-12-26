@@ -6,7 +6,7 @@ Hela standarden: https://prissignalen.se/oppen-prislapp/
 
 ## Fråga först
 
-1. **Vill butiken dela sina priser öppet?** Den är med så snart filen ligger på webbplatsen. Vem som helst får då hämta, spara, jämföra och dela priserna, gratis och även kommersiellt. Butiken kan sluta när den vill, men priser som redan har hämtats får finnas kvar. Visa hur det fungerar, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html, och fråga om personen får bestämma detta för företaget. Publicera inget innan du har fått klartecken.
+1. **Vill butiken dela sina priser öppet?** Butiken är ansluten så snart filen ligger på webbplatsen. Vem som helst får då hämta, spara, jämföra och dela priserna, gratis och även kommersiellt. Butiken kan sluta när den vill, men priser som redan har hämtats får finnas kvar. Visa hur det fungerar, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html, och fråga om personen får bestämma detta för företaget. Publicera inget innan du har fått klartecken.
 2. Vilket företag står bakom butiken? Organisationsnumret är frivilligt. Ta aldrig med det för en enskild firma, för då är det ett personnummer.
 3. Vilken e-postadress ska den som hittar ett fel skriva till? Den blir offentlig, så använd en gemensam adress.
 4. Vilken plattform har butiken, och är alla varor med?

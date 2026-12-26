@@ -6,7 +6,7 @@ The whole standard: https://prissignalen.se/en/oppen-prislapp/
 
 ## Ask first
 
-1. **Does the store want to share its prices?** It takes part as soon as the file is on the website. Anyone may then collect, keep, compare and share the prices, free of charge and also commercially. The store can stop whenever it wants, but prices that have already been collected may be kept. Show how it works, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html (the Swedish text is the one that applies; translation: https://prissignalen.se/en/oppen-prislapp/how-it-works-0.5.html), and ask if the person may decide this for the company. Publish nothing until you have a go-ahead.
+1. **Does the store want to share its prices?** The store has joined as soon as the file is on the website. Anyone may then collect, keep, compare and share the prices, free of charge and also commercially. The store can stop whenever it wants, but prices that have already been collected may be kept. Show how it works, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html (the Swedish text is the one that applies; translation: https://prissignalen.se/en/oppen-prislapp/how-it-works-0.5.html), and ask if the person may decide this for the company. Publish nothing until you have a go-ahead.
 2. Which company is behind the store? The Swedish organisation number is optional. Never include it for a sole trader (enskild firma), because it is then a personal identity number.
 3. Which email address should anyone who finds a mistake write to? It will be public, so use a shared address.
 4. Which platform does the store have, and are all products included?
