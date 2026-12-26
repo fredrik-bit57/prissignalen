@@ -19,17 +19,34 @@ export function isBarcode(value) {
   return (10 - (sum % 10)) % 10 === Number(digits.at(-1));
 }
 
+function checkOrgNumber(number, where) {
+  demand(!number || /^\d{6}-\d{4}$/.test(number), `${where}: org_number is written 556000-0000`);
+  // The month of a personal number is 01 to 12. A company has at least 20 there.
+  demand(!number || Number(number.slice(2, 4)) >= 20, `${where}: org_number is a personal number, leave it out`);
+}
+
 // oppen-prislapp.json. Publishing it lets anyone use the prices, as STANDARD describes.
 // store: name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
-// prices: rows with format and url, and for a shop or an area also shop or area.
+// prices: rows with format and url. A price file for one shop also has shop: { code, name } and if wanted address,
+// company and org_number. One for home delivery to an area has area, a name.
 export function storeFile(store, prices) {
   for (const key of ["name", "url", "company"]) demand(isFilled(store[key]), `store: ${key} is missing`);
   demand(isHttps(store.url), "store: url must start with https://");
-  demand(!store.org_number || /^\d{6}-\d{4}$/.test(store.org_number), "store: org_number is written 556000-0000");
-  // The month of a personal number is 01 to 12. A company has at least 20 there.
-  demand(!store.org_number || Number(store.org_number.slice(2, 4)) >= 20, "store: org_number is a personal number, leave it out");
+  checkOrgNumber(store.org_number, "store");
   demand(prices.length, "prices: at least one row is needed");
-  for (const row of prices) demand(isFilled(row.format) && isHttps(row.url), "prices: each row needs format and an https url");
+  const shops = new Set();
+  for (const { format, url, shop, area } of prices) {
+    demand(isFilled(format) && isHttps(url), "prices: each row needs format and an https url");
+    if (shop == null && area == null) continue;
+    demand(format === "price-file", "prices: only a price-file can have shop or area");
+    demand(shop == null || area == null, "prices: a row has shop or area, not both");
+    demand(area == null || isFilled(area), "prices: area is the name of the area");
+    if (shop == null) continue;
+    demand(isFilled(shop.code) && isFilled(shop.name), "prices: shop needs code and name, as text");
+    demand(!shops.has(shop.code), `prices: two rows have the shop ${shop.code}`);
+    shops.add(shop.code);
+    checkOrgNumber(shop.org_number, "prices");
+  }
   const { name, url, company, org_number, contact, note } = store;
   return {
     version: VERSION,
@@ -53,6 +70,9 @@ export function product(fields) {
   demand(p.gtin == null || isBarcode(p.gtin), `${sku}: gtin is not a valid barcode`);
   demand(p.in_stock == null || typeof p.in_stock === "boolean", `${sku}: in_stock is true or false`);
   demand(p.condition == null || CONDITIONS[p.condition], `${sku}: condition is used, refurbished or damaged`);
+  const extras = [];
+  if (p.deposit != null) extras.push({ "@type": "PropertyValue", propertyID: "pant", value: amount(p.deposit, `${sku}: deposit`), unitText: "SEK" });
+  if (p.price_for != null) extras.push({ "@type": "PropertyValue", propertyID: "losvikt", value: true });
   return {
     "@type": "Product",
     sku,
@@ -60,9 +80,7 @@ export function product(fields) {
     ...(p.gtin != null && { gtin: String(p.gtin) }),
     ...(p.mpn != null && { mpn: String(p.mpn) }),
     ...(p.brand != null && { brand: { "@type": "Brand", name: p.brand } }),
-    ...(p.deposit != null && {
-      additionalProperty: [{ "@type": "PropertyValue", propertyID: "pant", value: amount(p.deposit, `${sku}: deposit`), unitText: "SEK" }],
-    }),
+    ...(extras.length > 0 && { additionalProperty: extras }),
     offers: [{
       "@type": "Offer",
       url: p.url,
@@ -130,6 +148,14 @@ function prices(p, sku) {
       referenceQuantity: quantity(count, "C62"),
       ...dates(p.multibuy, `${sku}: multibuy`),
     });
+  }
+  if (p.price_for != null) {
+    // Sold by weight: every price is for the same quantity, and not for one item.
+    const { amount: size = 1, unit } = p.price_for;
+    demand(p.pack == null && p.multibuy == null, `${sku}: price_for cannot be used together with pack or multibuy`);
+    demand(typeof size === "number" && size > 0, `${sku}: the amount in price_for is a number above zero`);
+    demand(["mass", "volume"].includes(UNITS[unit]), `${sku}: the unit in price_for is a weight or a volume, such as KGM`);
+    for (const one of all) one.referenceQuantity = quantity(size, unit);
   }
   return all;
 }

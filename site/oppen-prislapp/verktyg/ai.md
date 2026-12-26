@@ -101,6 +101,7 @@ En vara är en rad med de här fälten, likadana i alla språk. Bara de fyra fö
 | `member` | Medlemspris: `{ price, name, requirement, from, through }`. `requirement` säger vad som krävs, som "Gratis". |
 | `multibuy` | Flerköp: `{ count, price, from, through }`. Två för 45 kr är `{ count: 2, price: 45 }`. |
 | `pack` | Förpackningen, för jämförpris: `{ amount: 500, unit: "GRM", per_unit: "KGM" }`. Mängderna är tal. Koder: KGM, GRM, LTR, DLT, CLT, MLT, MTR, CMT, MMT, MTK (kvadratmeter), C62 (styck). |
+| `price_for` | För lösvikt, som ost eller frukt: mängden som alla priser på varan gäller, som `{ amount: 1, unit: "KGM" }`. `amount` är 1 om det lämnas bort. Kan inte användas tillsammans med `pack` eller `multibuy`. |
 | `deposit` | Pant i kronor. |
 | `condition` | `used`, `refurbished` eller `damaged`. Lämna bort för nya varor. |
 
@@ -110,7 +111,19 @@ Biblioteken stoppar med ett fel som börjar med varans `sku` när något inte st
 
 Datum är `2026-12-28`, och gäller hela dagen svensk tid, eller en tid med tidszon som `2026-12-28T08:00:00+01:00`.
 
-Biblioteken klarar inte lösvikt eller olika priser i olika butiker. Läs om det på standardens sida.
+### Olika priser i olika butiker
+
+Gör en prisfil för varje butik som har egna priser, med samma funktioner som ovan, och ge `storeFile` en rad för varje fil:
+
+```js
+storeFile(store, [
+  { format: "price-file", url: "https://www.butiken.example/priser.json" },
+  { format: "price-file", url: "https://www.butiken.example/priser/017.json", shop: { code: "017", name: "Butiken Lund" } },
+  { format: "price-file", url: "https://www.butiken.example/priser/hem-malmo.json", area: "Malmö" },
+]);
+```
+
+`shop` är en fysisk butik. `code` är butikens egen kod, som text, och ska vara densamma varje dag. `address`, `company` och `org_number` är frivilliga. Ange `company` om butiken ägs av ett eget företag. `area` är ett område för hemleverans. En fil utan `shop` och `area` gäller överallt där en vara inte har ett eget pris.
 
 ## Vanliga fel
 

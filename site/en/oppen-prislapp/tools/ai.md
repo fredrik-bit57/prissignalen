@@ -101,6 +101,7 @@ A product is a row with these fields, the same in every language. Only the first
 | `member` | Member price: `{ price, name, requirement, from, through }`. `requirement` says what is required, such as "Gratis" (free). |
 | `multibuy` | Multibuy: `{ count, price, from, through }`. Two for 45 kr is `{ count: 2, price: 45 }`. |
 | `pack` | The pack, for the unit price: `{ amount: 500, unit: "GRM", per_unit: "KGM" }`. The amounts are numbers. Codes: KGM, GRM, LTR, DLT, CLT, MLT, MTR, CMT, MMT, MTK (square metres), C62 (pieces). |
+| `price_for` | For products sold by weight, such as cheese or fruit: the quantity that every price of the product is for, such as `{ amount: 1, unit: "KGM" }`. `amount` is 1 if left out. Cannot be used together with `pack` or `multibuy`. |
 | `deposit` | Deposit (pant) in kronor. |
 | `condition` | `used`, `refurbished` or `damaged`. Leave out for new products. |
 
@@ -110,7 +111,19 @@ The libraries stop with an error that starts with the product's `sku` when somet
 
 Dates are `2026-12-28`, and cover the whole day in Swedish time, or a time with a time zone such as `2026-12-28T08:00:00+01:00`.
 
-The libraries do not handle products sold by weight or different prices in different shops. Read about that on the page of the standard.
+### Different prices in different shops
+
+Make one price file for each shop that has its own prices, with the same functions as above, and give `storeFile` one row for each file:
+
+```js
+storeFile(store, [
+  { format: "price-file", url: "https://www.butiken.example/priser.json" },
+  { format: "price-file", url: "https://www.butiken.example/priser/017.json", shop: { code: "017", name: "Butiken Lund" } },
+  { format: "price-file", url: "https://www.butiken.example/priser/hem-malmo.json", area: "Malmö" },
+]);
+```
+
+`shop` is a physical shop. `code` is the store's own code for it, as text, and must be the same every day. `address`, `company` and `org_number` are optional. Give `company` if the shop is owned by a company of its own. `area` is an area for home delivery. A file without `shop` and `area` applies everywhere a product does not have a price of its own.
 
 ## Common mistakes
 

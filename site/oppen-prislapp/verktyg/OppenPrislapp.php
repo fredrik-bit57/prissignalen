@@ -18,7 +18,8 @@ final class OppenPrislapp {
 	 * oppen-prislapp.json. Publishing it lets anyone use the prices, as STANDARD describes.
 	 *
 	 * @param array $store  name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
-	 * @param array $prices Rows with format and url, and for a shop or an area also shop or area.
+	 * @param array $prices Rows with format and url. A price file for one shop also has shop, with code and name, and if wanted
+	 *                      address, company and org_number. One for home delivery to an area has area, a name.
 	 */
 	public static function store_file( array $store, array $prices ): array {
 		foreach ( array( 'name', 'url', 'company' ) as $key ) {
@@ -26,11 +27,25 @@ final class OppenPrislapp {
 		}
 		self::demand( self::is_https( $store['url'] ), 'store: url must start with https://' );
 		$number = $store['org_number'] ?? '';
-		self::demand( '' === $number || preg_match( '/^\d{6}-\d{4}$/D', $number ), 'store: org_number is written 556000-0000' );
-		self::demand( ! self::is_personal_number( $number ), 'store: org_number is a personal number, leave it out' );
+		self::check_org_number( $number, 'store' );
 		self::demand( (bool) $prices, 'prices: at least one row is needed' );
+		$shops = array();
 		foreach ( $prices as $row ) {
 			self::demand( self::filled( $row, 'format' ) && self::is_https( $row['url'] ?? '' ), 'prices: each row needs format and an https url' );
+			if ( ! isset( $row['shop'] ) && ! isset( $row['area'] ) ) {
+				continue;
+			}
+			self::demand( 'price-file' === $row['format'], 'prices: only a price-file can have shop or area' );
+			self::demand( ! isset( $row['shop'], $row['area'] ), 'prices: a row has shop or area, not both' );
+			self::demand( ! isset( $row['area'] ) || self::filled( $row, 'area' ), 'prices: area is the name of the area' );
+			if ( ! isset( $row['shop'] ) ) {
+				continue;
+			}
+			$shop = $row['shop'];
+			self::demand( self::filled( $shop, 'code' ) && self::filled( $shop, 'name' ), 'prices: shop needs code and name, as text' );
+			self::demand( ! in_array( $shop['code'], $shops, true ), "prices: two rows have the shop {$shop['code']}" );
+			$shops[] = $shop['code'];
+			self::check_org_number( $shop['org_number'] ?? '', 'prices' );
 		}
 		$file = array(
 			'version'  => self::VERSION,
@@ -71,9 +86,10 @@ final class OppenPrislapp {
 			$product['brand'] = array( '@type' => 'Brand', 'name' => $p['brand'] );
 		}
 		if ( isset( $p['deposit'] ) ) {
-			$product['additionalProperty'] = array(
-				array( '@type' => 'PropertyValue', 'propertyID' => 'pant', 'value' => self::amount( $p['deposit'], "$sku: deposit" ), 'unitText' => 'SEK' ),
-			);
+			$product['additionalProperty'][] = array( '@type' => 'PropertyValue', 'propertyID' => 'pant', 'value' => self::amount( $p['deposit'], "$sku: deposit" ), 'unitText' => 'SEK' );
+		}
+		if ( isset( $p['price_for'] ) ) {
+			$product['additionalProperty'][] = array( '@type' => 'PropertyValue', 'propertyID' => 'losvikt', 'value' => true );
 		}
 
 		$offer = array( '@type' => 'Offer', 'url' => $p['url'] );
@@ -173,7 +189,23 @@ final class OppenPrislapp {
 				'referenceQuantity' => self::quantity( $count, 'C62' ),
 			) + self::dates( $multibuy, "$sku: multibuy" );
 		}
+		if ( isset( $p['price_for'] ) ) {
+			// Sold by weight: every price is for the same quantity, and not for one item.
+			$size = $p['price_for']['amount'] ?? 1;
+			$unit = $p['price_for']['unit'] ?? '';
+			self::demand( ! isset( $p['pack'] ) && ! isset( $p['multibuy'] ), "$sku: price_for cannot be used together with pack or multibuy" );
+			self::demand( ( is_int( $size ) || is_float( $size ) ) && $size > 0, "$sku: the amount in price_for is a number above zero" );
+			self::demand( in_array( self::UNITS[ $unit ] ?? '', array( 'mass', 'volume' ), true ), "$sku: the unit in price_for is a weight or a volume, such as KGM" );
+			foreach ( $prices as $i => $price ) {
+				$prices[ $i ]['referenceQuantity'] = self::quantity( $size, $unit );
+			}
+		}
 		return $prices;
+	}
+
+	private static function check_org_number( string $number, string $where ): void {
+		self::demand( '' === $number || preg_match( '/^\d{6}-\d{4}$/D', $number ), "$where: org_number is written 556000-0000" );
+		self::demand( ! self::is_personal_number( $number ), "$where: org_number is a personal number, leave it out" );
 	}
 
 	private static function price( $value, string $where ): array {

@@ -43,22 +43,40 @@ def is_barcode(value) -> bool:
     return (10 - total % 10) % 10 == int(digits[-1])
 
 
+def _check_org_number(number, where: str) -> None:
+    _demand(not number or re.fullmatch(r"[0-9]{6}-[0-9]{4}", number), f"{where}: org_number is written 556000-0000")
+    # The month of a personal number is 01 to 12. A company has at least 20 there.
+    _demand(not number or int(number[2:4]) >= 20, f"{where}: org_number is a personal number, leave it out")
+
+
 def store_file(store: dict, prices: list[dict]) -> dict:
     """oppen-prislapp.json. Publishing it lets anyone use the prices, as STANDARD describes.
 
     store: name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
-    prices: rows with format and url, and for a shop or an area also shop or area.
+    prices: rows with format and url. A price file for one shop also has shop, with code and name, and if wanted
+    address, company and org_number. One for home delivery to an area has area, a name.
     """
     for key in ("name", "url", "company"):
         _demand(_filled(store.get(key)), f"store: {key} is missing")
     _demand(_https(store["url"]), "store: url must start with https://")
     number = store.get("org_number")
-    _demand(not number or re.fullmatch(r"[0-9]{6}-[0-9]{4}", number), "store: org_number is written 556000-0000")
-    # The month of a personal number is 01 to 12. A company has at least 20 there.
-    _demand(not number or int(number[2:4]) >= 20, "store: org_number is a personal number, leave it out")
+    _check_org_number(number, "store")
     _demand(prices, "prices: at least one row is needed")
+    shops = set()
     for row in prices:
         _demand(_filled(row.get("format")) and _https(row.get("url")), "prices: each row needs format and an https url")
+        shop, area = row.get("shop"), row.get("area")
+        if shop is None and area is None:
+            continue
+        _demand(row["format"] == "price-file", "prices: only a price-file can have shop or area")
+        _demand(shop is None or area is None, "prices: a row has shop or area, not both")
+        _demand(area is None or _filled(area), "prices: area is the name of the area")
+        if shop is None:
+            continue
+        _demand(_filled(shop.get("code")) and _filled(shop.get("name")), "prices: shop needs code and name, as text")
+        _demand(shop["code"] not in shops, f"prices: two rows have the shop {shop['code']}")
+        shops.add(shop["code"])
+        _check_org_number(shop.get("org_number"), "prices")
     file = {"version": VERSION, "standard": STANDARD, "store": {key: store[key] for key in ("name", "url", "company")}}
     if number:
         file["store"]["org_number"] = number
@@ -86,10 +104,13 @@ def product(p: dict) -> dict:
         made["mpn"] = str(p["mpn"])
     if p.get("brand") is not None:
         made["brand"] = {"@type": "Brand", "name": p["brand"]}
+    extras = []
     if p.get("deposit") is not None:
-        made["additionalProperty"] = [
-            {"@type": "PropertyValue", "propertyID": "pant", "value": _amount(p["deposit"], f"{sku}: deposit"), "unitText": "SEK"}
-        ]
+        extras.append({"@type": "PropertyValue", "propertyID": "pant", "value": _amount(p["deposit"], f"{sku}: deposit"), "unitText": "SEK"})
+    if p.get("price_for") is not None:
+        extras.append({"@type": "PropertyValue", "propertyID": "losvikt", "value": True})
+    if extras:
+        made["additionalProperty"] = extras
     offer = {"@type": "Offer", "url": p["url"]}
     if p.get("in_stock") is not None:
         _demand(isinstance(p["in_stock"], bool), f"{sku}: in_stock is true or false")
@@ -158,6 +179,14 @@ def _prices(p: dict, sku: str) -> list[dict]:
             }
             | _dates(multibuy, f"{sku}: multibuy")
         )
+    if (price_for := p.get("price_for")) is not None:
+        # Sold by weight: every price is for the same quantity, and not for one item.
+        amount, unit = price_for.get("amount", 1), price_for.get("unit")
+        _demand(p.get("pack") is None and p.get("multibuy") is None, f"{sku}: price_for cannot be used together with pack or multibuy")
+        _demand(type(amount) in (int, float) and amount > 0, f"{sku}: the amount in price_for is a number above zero")
+        _demand(_UNITS.get(unit) in ("mass", "volume"), f"{sku}: the unit in price_for is a weight or a volume, such as KGM")
+        for price in prices:
+            price["referenceQuantity"] = _quantity(amount, unit)
     return prices
 
 
