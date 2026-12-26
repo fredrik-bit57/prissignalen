@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const OPPEN_PRISLAPP_PERMISSION = '/oppen-prislapp.json';
+const OPPEN_PRISLAPP_STORE      = '/oppen-prislapp.json';
 const OPPEN_PRISLAPP_PRICES     = '/oppen-prislapp-priser.json';
 const OPPEN_PRISLAPP_BATCH      = 100;
 // Old prices are worse than none.
@@ -13,14 +13,14 @@ const OPPEN_PRISLAPP_TOO_OLD    = 2 * DAY_IN_SECONDS;
 const OPPEN_PRISLAPP_HOURLY     = 'oppen_prislapp_hourly';
 const OPPEN_PRISLAPP_CONTINUE   = 'oppen_prislapp_continue';
 
-/** What the store has entered. `yes` is false until someone has ticked the box. */
+/** What the store has entered. `share` is false until someone has turned sharing on. */
 function oppen_prislapp_store(): array {
 	return (array) get_option( 'oppen_prislapp_store', array() ) + array(
-		'yes'        => false,
+		'share'      => false,
 		'company'    => '',
 		'org_number' => '',
 		'contact'    => '',
-		'terms'      => '',
+		'standard'   => '',
 	);
 }
 
@@ -55,8 +55,8 @@ function oppen_prislapp_obstacles(): array {
 
 function oppen_prislapp_is_on(): bool {
 	$store = oppen_prislapp_store();
-	// An update of the plugin can bring new terms. They apply once the store has saved its settings again.
-	return $store['yes'] && OppenPrislapp::TERMS === $store['terms'] && ! oppen_prislapp_obstacles();
+	// An update of the plugin can bring a new version of the standard. It applies once the store has saved its settings again.
+	return $store['share'] && OppenPrislapp::STANDARD === $store['standard'] && ! oppen_prislapp_obstacles();
 }
 
 // --- writing the price file ---
@@ -210,10 +210,10 @@ add_action( 'admin_init', 'oppen_prislapp_keep_going' );
 
 // --- answering ---
 
-function oppen_prislapp_permission(): array {
+function oppen_prislapp_store_file(): array {
 	$store  = oppen_prislapp_store();
 	$result = (array) get_option( 'oppen_prislapp_result', array() );
-	return OppenPrislapp::permission(
+	return OppenPrislapp::store_file(
 		array(
 			'name'       => html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ),
 			'url'        => oppen_prislapp_site(),
@@ -228,7 +228,7 @@ function oppen_prislapp_permission(): array {
 
 function oppen_prislapp_answer(): void {
 	$path = wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-	if ( ! in_array( $path, array( OPPEN_PRISLAPP_PERMISSION, OPPEN_PRISLAPP_PRICES ), true ) || ! oppen_prislapp_is_on() ) {
+	if ( ! in_array( $path, array( OPPEN_PRISLAPP_STORE, OPPEN_PRISLAPP_PRICES ), true ) || ! oppen_prislapp_is_on() ) {
 		return;
 	}
 	$file = oppen_prislapp_path( 'priser.json' );
@@ -250,7 +250,7 @@ function oppen_prislapp_answer(): void {
 		header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', filemtime( $file ) ) . ' GMT' );
 		readfile( $file );
 	} else {
-		echo wp_json_encode( oppen_prislapp_permission(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
+		echo wp_json_encode( oppen_prislapp_store_file(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
 	}
 	exit;
 }

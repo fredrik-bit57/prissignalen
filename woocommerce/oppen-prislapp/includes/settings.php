@@ -1,6 +1,6 @@
 <?php
 /**
- * The page under WooCommerce where the store says yes, or stops.
+ * The page under WooCommerce where the store turns sharing on and off.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -27,11 +27,11 @@ function oppen_prislapp_page_url(): string {
 /** What is wrong with the answers on the page, in words for the store. */
 function oppen_prislapp_mistakes( array $store ): array {
 	$mistakes = array();
-	if ( ! $store['yes'] ) {
+	if ( ! $store['share'] ) {
 		return $mistakes;
 	}
 	if ( '' === $store['company'] ) {
-		$mistakes[] = 'Skriv företaget som säger ja.';
+		$mistakes[] = 'Skriv företaget bakom butiken.';
 	}
 	if ( '' !== $store['org_number'] && ! preg_match( '/^\d{6}-\d{4}$/D', $store['org_number'] ) ) {
 		$mistakes[] = 'Skriv organisationsnumret som 556000-0000, eller lämna fältet tomt.';
@@ -53,21 +53,21 @@ add_action(
 		check_admin_referer( 'oppen_prislapp' );
 		$given = fn( $name ) => sanitize_text_field( wp_unslash( $_POST[ $name ] ?? '' ) );
 		$store = array(
-			'yes'        => '1' === $given( 'yes' ),
+			'share'      => '1' === $given( 'share' ),
 			'company'    => $given( 'company' ),
 			'org_number' => $given( 'org_number' ),
 			'contact'    => sanitize_email( $given( 'contact' ) ),
-			'terms'      => OppenPrislapp::TERMS,
+			'standard'   => OppenPrislapp::STANDARD,
 		);
 		// With a mistake in it, the rest is still kept, but nothing is shared.
 		$mistakes     = oppen_prislapp_mistakes( $store + array( 'bad_contact' => '' !== $given( 'contact' ) && ! is_email( $store['contact'] ) ) );
-		$store['yes'] = $store['yes'] && ! $mistakes;
+		$store['share'] = $store['share'] && ! $mistakes;
 		if ( preg_match( '/^\d{6}-\d{4}$/D', $store['org_number'] ) && OppenPrislapp::is_personal_number( $store['org_number'] ) ) {
 			$store['org_number'] = '';
 		}
 		set_transient( 'oppen_prislapp_mistakes_' . get_current_user_id(), $mistakes, MINUTE_IN_SECONDS );
 		update_option( 'oppen_prislapp_store', $store );
-		if ( $store['yes'] ) {
+		if ( $store['share'] ) {
 			oppen_prislapp_start();
 			oppen_prislapp_keep_going();
 		} else {
@@ -80,9 +80,9 @@ add_action(
 
 /** Asks for the file like a visitor would, because a web server or a security plugin can stop it on the way. */
 function oppen_prislapp_reaches_visitors(): bool {
-	$answer = wp_remote_get( add_query_arg( 'kontroll', time(), oppen_prislapp_site( OPPEN_PRISLAPP_PERMISSION ) ), array( 'timeout' => 10 ) );
+	$answer = wp_remote_get( add_query_arg( 'kontroll', time(), oppen_prislapp_site( OPPEN_PRISLAPP_STORE ) ), array( 'timeout' => 10 ) );
 	$file   = json_decode( wp_remote_retrieve_body( $answer ), true );
-	return 200 === wp_remote_retrieve_response_code( $answer ) && OppenPrislapp::TERMS === ( $file['terms'] ?? '' );
+	return 200 === wp_remote_retrieve_response_code( $answer ) && OppenPrislapp::STANDARD === ( $file['standard'] ?? '' );
 }
 
 function oppen_prislapp_notice( string $kind, string $text ): void {
@@ -107,10 +107,10 @@ function oppen_prislapp_show_status(): void {
 	if ( ! $reached ) {
 		oppen_prislapp_notice(
 			'warning',
-			'Filen gick inte att läsa från webbplatsen. Kontrollera att permalänkar är påslagna under Inställningar, och att inget säkerhetstillägg stoppar ' . OPPEN_PRISLAPP_PERMISSION . '.'
+			'Filen gick inte att läsa från webbplatsen. Kontrollera att permalänkar är påslagna under Inställningar, och att inget säkerhetstillägg stoppar ' . OPPEN_PRISLAPP_STORE . '.'
 		);
 	}
-	$mail = 'mailto:hej@prissignalen.se?subject=' . rawurlencode( 'Ny butik med Öppen prislapp' ) . '&body=' . rawurlencode( oppen_prislapp_site( OPPEN_PRISLAPP_PERMISSION ) );
+	$mail = 'mailto:hej@prissignalen.se?subject=' . rawurlencode( 'Ny butik med Öppen prislapp' ) . '&body=' . rawurlencode( oppen_prislapp_site( OPPEN_PRISLAPP_STORE ) );
 	?>
 	<h2><?php echo esc_html( $reached ? 'Priserna delas' : 'Prisfilen är klar' ); ?></h2>
 	<p>
@@ -118,7 +118,7 @@ function oppen_prislapp_show_status(): void {
 		<?php echo esc_html( $result['left'] ? sprintf( '%d varor är inte med, för att de saknar ett fast pris eller är av en sort som inte stöds.', $result['left'] ) : '' ); ?>
 	</p>
 	<p>
-		<a href="<?php echo esc_url( oppen_prislapp_site( OPPEN_PRISLAPP_PERMISSION ) ); ?>">Butikens ja</a> ·
+		<a href="<?php echo esc_url( oppen_prislapp_site( OPPEN_PRISLAPP_STORE ) ); ?>">Butikens fil</a> ·
 		<a href="<?php echo esc_url( oppen_prislapp_site( OPPEN_PRISLAPP_PRICES ) ); ?>">Prisfilen</a>
 	</p>
 	<p><a class="button" href="<?php echo esc_url( $mail ); ?>">Mejla Prissignalen för att komma med på listan</a></p>
@@ -136,14 +136,14 @@ function oppen_prislapp_show_page(): void {
 		}
 		oppen_prislapp_notice( 'info', 'Butikens priser delas inte.' );
 	} elseif ( isset( $_GET['saved'] ) ) {
-		oppen_prislapp_notice( 'success', $store['yes'] ? 'Sparat.' : 'Sparat. Butikens priser delas inte.' );
+		oppen_prislapp_notice( 'success', $store['share'] ? 'Sparat.' : 'Sparat. Butikens priser delas inte.' );
 	}
 	// phpcs:enable
 	foreach ( $obstacles as $obstacle ) {
 		oppen_prislapp_notice( 'error', $obstacle . ' Priserna kan inte delas förrän det är ändrat.' );
 	}
-	if ( $store['yes'] && OppenPrislapp::TERMS !== $store['terms'] ) {
-		oppen_prislapp_notice( 'warning', 'Villkoren har en ny version. Priserna delas igen när du har läst den och sparat sidan.' );
+	if ( $store['share'] && OppenPrislapp::STANDARD !== $store['standard'] ) {
+		oppen_prislapp_notice( 'warning', 'Öppen prislapp har en ny version. Priserna delas igen när du har läst hur den fungerar och sparat sidan.' );
 	}
 	if ( oppen_prislapp_is_on() ) {
 		oppen_prislapp_show_status();
@@ -155,7 +155,7 @@ function oppen_prislapp_show_page(): void {
 		<?php wp_nonce_field( 'oppen_prislapp' ); ?>
 		<table class="form-table" role="presentation">
 			<tr>
-				<th scope="row"><label for="company">Företaget som säger ja</label></th>
+				<th scope="row"><label for="company">Företaget bakom butiken</label></th>
 				<td><input class="regular-text" id="company" name="company" value="<?php echo esc_attr( $store['company'] ); ?>" placeholder="Butiken Exempel AB"></td>
 			</tr>
 			<tr>
@@ -173,10 +173,10 @@ function oppen_prislapp_show_page(): void {
 				</td>
 			</tr>
 			<tr>
-				<th scope="row">Butikens ja</th>
+				<th scope="row">Dela priserna</th>
 				<td>
-					<label><input type="checkbox" name="yes" value="1" <?php checked( $store['yes'] ); ?>> Företaget säger ja till <a href="<?php echo esc_url( OppenPrislapp::TERMS ); ?>">manifestet</a>, och jag får bestämma det.</label>
-					<p class="description">Vem som helst får då hämta, spara, jämföra och dela priserna, även kommersiellt. Ta bort bocken för att sluta. Priser som redan har hämtats får finnas kvar.</p>
+					<label><input type="checkbox" name="share" value="1" <?php checked( $store['share'] ); ?>> Dela priserna öppet</label>
+					<p class="description">Vem som helst får då hämta, spara, jämföra och dela priserna, även kommersiellt. Ta bort bocken för att sluta. Priser som redan har hämtats får finnas kvar. <a href="<?php echo esc_url( OppenPrislapp::STANDARD ); ?>">Så fungerar det</a>.</p>
 				</td>
 			</tr>
 		</table>

@@ -1,12 +1,12 @@
 import { t } from "../../text.js";
-import { permission } from "./oppen-prislapp.js";
+import { storeFile } from "./oppen-prislapp.js";
 
 const get = (id) => document.getElementById(id);
 
-get("permission-form").addEventListener("submit", (event) => {
+get("store-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const { name, url, company, contact, note, format, prices } = Object.fromEntries(new FormData(event.target));
-  const file = permission({ name, url: new URL(url).origin, company, contact, note }, [{ format, url: prices }]);
+  const file = storeFile({ name, url: new URL(url).origin, company, contact, note }, [{ format, url: prices }]);
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([`${JSON.stringify(file, null, 2)}\n`], { type: "application/json" }));
   link.download = "oppen-prislapp.json";

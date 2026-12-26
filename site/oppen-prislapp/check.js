@@ -1,7 +1,7 @@
 // Checks the two kinds of files in the standard. check(text) returns { kind, errors, advice } with texts in Swedish,
 // and check(text, "en") in English.
-export const VERSION = "0.4";
-export const TERMS = `https://prissignalen.se/oppen-prislapp/manifest-${VERSION}.html`;
+export const VERSION = "0.5";
+export const STANDARD = `https://prissignalen.se/oppen-prislapp/sa-fungerar-det-${VERSION}.html`;
 export const FORMATS = ["product-pages", "price-file", "google-products", "google-local-inventory"];
 
 let english = false;
@@ -69,15 +69,15 @@ function repeats(values) {
   return [...new Set(known.filter((value, i) => known.indexOf(value) !== i))];
 }
 
-function checkPermission(file) {
+function checkStoreFile(file) {
   const errors = [];
   const advice = [];
   if (file.version !== VERSION) errors.push(say(`"version" ska vara "${VERSION}".`, `"version" must be "${VERSION}".`));
   if (!isObject(file.store) || !isText(file.store.name)) errors.push(say(`"store" ska ha butikens namn i "name".`, `"store" needs the store's name in "name".`));
   if (!isObject(file.store) || !isHttps(file.store.url)) errors.push(say(`"store" ska ha butikens adress i "url", och den ska börja med https://.`, `"store" needs the store's address in "url", and it must start with https://.`));
-  if (!isText(file.store?.company)) errors.push(say(`"store" ska ha företaget som säger ja i "company".`, `"store" needs the company behind the store in "company".`));
+  if (!isText(file.store?.company)) errors.push(say(`"store" ska ha företaget bakom butiken i "company".`, `"store" needs the company behind the store in "company".`));
   checkOrgNumber(file.store, "", errors);
-  if (file.terms !== TERMS) errors.push(say(`"terms" ska vara ${TERMS}. Utan den ger filen inget tillstånd.`, `"terms" must be ${TERMS}. Without it, the file gives no permission.`));
+  if (file.standard !== STANDARD) errors.push(say(`"standard" ska vara ${STANDARD}, så att alla ser vad de får göra med priserna.`, `"standard" must be ${STANDARD}, so that everyone sees what they may do with the prices.`));
   if (!["all", "part"].includes(file.covers)) errors.push(say(`"covers" ska vara "all" eller "part".`, `"covers" must be "all" or "part".`));
   if (file.covers === "part" && !isText(file.note)) errors.push(say(`Skriv i "note" vad som saknas, när "covers" är "part".`, `When "covers" is "part", say in "note" what is missing.`));
   if (!isText(file.contact)) advice.push(say(`Lägg till "contact", så att den som hittar ett fel kan höra av sig.`, `Add "contact", so that anyone who finds a mistake can get in touch.`));
@@ -107,7 +107,7 @@ function checkPermission(file) {
   if (formats.includes("google-local-inventory") && !formats.includes("google-products")) {
     errors.push(say(`"google-local-inventory" har inga varunamn. Lägg till "google-products" också.`, `"google-local-inventory" has no product names. Add "google-products" too.`));
   }
-  return { kind: "permission", errors, advice };
+  return { kind: "store", errors, advice };
 }
 
 // A price that needs more than one item. "Max 2 per customer" has only maxValue, and is still a price for one.
@@ -189,7 +189,7 @@ function checkPriceFile(file) {
   const errors = [];
   const advice = [];
   if (!/^https?:\/\/schema\.org\/?$/.test(file["@context"])) errors.push(say(`"@context" ska vara "https://schema.org".`, `"@context" must be "https://schema.org".`));
-  if (file.license !== TERMS) errors.push(say(`"license" ska vara ${TERMS}.`, `"license" must be ${TERMS}.`));
+  if (file.license !== STANDARD) errors.push(say(`"license" ska vara ${STANDARD}.`, `"license" must be ${STANDARD}.`));
   if (!isDate(file.dateModified) || !file.dateModified.includes("T")) errors.push(say(`"dateModified" ska vara tiden då priserna gällde, med tidszon.`, `"dateModified" must be the time when the prices were right, with a time zone.`));
   const products = list(file.dataFeedElement);
   if (!products.length) errors.push(say(`"dataFeedElement" ska vara en lista med varor.`, `"dataFeedElement" must be a list of products.`));
@@ -247,6 +247,6 @@ export function check(text, language = "sv") {
     return { kind: null, errors: [say("Texten är inte giltig JSON. Leta efter ett kommatecken eller citattecken som saknas eller är för mycket.", `The text is not valid JSON. Look for a missing or extra comma or quotation mark.`)], advice: [] };
   }
   if (isType(file, "DataFeed")) return checkPriceFile(file);
-  if (isObject(file)) return checkPermission(file);
+  if (isObject(file)) return checkStoreFile(file);
   return { kind: null, errors: [say("Filen ska börja med { och sluta med }.", `The file must start with { and end with }.`)], advice: [] };
 }

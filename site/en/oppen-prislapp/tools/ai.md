@@ -1,12 +1,12 @@
-# Öppen prislapp 0.4: instructions for AI assistants
+# Öppen prislapp 0.5: instructions for AI assistants
 
-You are helping an online store that sells in Sweden to share its prices openly, following the standard Öppen prislapp ("open price tag"). The goal is two things on the store's website: the file `/oppen-prislapp.json`, which lets others use the prices, and prices that can be read.
+You are helping an online store that sells in Sweden to share its prices openly, following the standard Öppen prislapp ("open price tag"). The goal is two things on the store's website: the file `/oppen-prislapp.json`, which shows where the prices are, and prices that can be read.
 
 The whole standard: https://prissignalen.se/en/oppen-prislapp/
 
 ## Ask first
 
-1. **Does the store want to share its prices?** The line `terms` in the file is a permission. Anyone may then collect, keep, compare and share the prices, free of charge and also commercially. The store can stop whenever it wants, but prices that have already been collected may be kept. Show the terms, https://prissignalen.se/oppen-prislapp/manifest-0.4.html (the Swedish text is the one that applies; translation: https://prissignalen.se/en/oppen-prislapp/terms-0.4.html), and ask if the person may decide this for the company. Publish nothing until the answer is yes.
+1. **Does the store want to share its prices?** It takes part as soon as the file is on the website. Anyone may then collect, keep, compare and share the prices, free of charge and also commercially. The store can stop whenever it wants, but prices that have already been collected may be kept. Show how it works, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html (the Swedish text is the one that applies; translation: https://prissignalen.se/en/oppen-prislapp/how-it-works-0.5.html), and ask if the person may decide this for the company. Publish nothing until you have a go-ahead.
 2. Which company is behind the store? The Swedish organisation number is optional. Never include it for a sole trader (enskild firma), because it is then a personal identity number.
 3. Which email address should anyone who finds a mistake write to? It will be public, so use a shared address.
 4. Which platform does the store have, and are all products included?
@@ -22,14 +22,14 @@ The whole standard: https://prissignalen.se/en/oppen-prislapp/
 | Its own code, or a platform where you can run code | Make a price file with one of the code libraries below. |
 | A rented platform where a file cannot be put at the top of the website | Try a redirect from `/oppen-prislapp.json` to the file's address. If that does not work either, ask the platform's support for help. |
 
-## The permission file
+## The file oppen-prislapp.json
 
 Put the file at `https://the-stores-address/oppen-prislapp.json`, on the same website as in `store.url`:
 
 ```json
 {
-  "version": "0.4",
-  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+  "version": "0.5",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -44,7 +44,7 @@ Put the file at `https://the-stores-address/oppen-prislapp.json`, on the same we
 }
 ```
 
-- `terms` is always exactly that address, also when the store works in English.
+- `standard` is always exactly that address, also when the store works in English.
 - `format` is `price-file`, `google-products`, `google-local-inventory` or `product-pages`.
 - If not all products are included, write `"covers": "part"` and explain in `note` what is missing.
 - `org_number` and `contact` may be left out.
@@ -81,7 +81,7 @@ Path("priser.tmp").write_text(text, encoding="utf-8")
 Path("priser.tmp").replace("priser.json")
 ```
 
-`permission(store, prices)` makes the permission file in all three languages. `store` has `name`, `url`, `company` and, if you want, `org_number`, `contact` and `note`.
+`storeFile(store, prices)` makes `oppen-prislapp.json`. In PHP and Python it is called `store_file`. `store` has `name`, `url`, `company` and, if you want, `org_number`, `contact` and `note`.
 
 A product is a row with these fields, the same in every language. Only the first four are required:
 

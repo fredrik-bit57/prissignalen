@@ -1,13 +1,13 @@
-# Öppen prislapp 0.4: instruktion för AI-assistenter
+# Öppen prislapp 0.5: instruktion för AI-assistenter
 
-Du hjälper en svensk nätbutik att dela sina priser öppet enligt standarden Öppen prislapp. Målet är två saker på butikens webbplats: filen `/oppen-prislapp.json`, som är butikens ja, och priser som går att läsa.
+Du hjälper en svensk nätbutik att dela sina priser öppet enligt standarden Öppen prislapp. Målet är två saker på butikens webbplats: filen `/oppen-prislapp.json`, som visar var priserna finns, och priser som går att läsa.
 
 Hela standarden: https://prissignalen.se/oppen-prislapp/
 
 ## Fråga först
 
-1. **Säger butiken ja?** Raden `terms` i filen är ett tillstånd. Vem som helst får då hämta, spara, jämföra och dela priserna, gratis och även kommersiellt. Butiken kan sluta när den vill, men priser som redan har hämtats får finnas kvar. Visa manifestet, https://prissignalen.se/oppen-prislapp/manifest-0.4.html, och fråga om personen får bestämma detta för företaget. Publicera inget innan svaret är ja.
-2. Vilket företag säger ja? Organisationsnumret är frivilligt. Ta aldrig med det för en enskild firma, för då är det ett personnummer.
+1. **Vill butiken dela sina priser öppet?** Den är med så snart filen ligger på webbplatsen. Vem som helst får då hämta, spara, jämföra och dela priserna, gratis och även kommersiellt. Butiken kan sluta när den vill, men priser som redan har hämtats får finnas kvar. Visa hur det fungerar, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html, och fråga om personen får bestämma detta för företaget. Publicera inget innan du har fått klartecken.
+2. Vilket företag står bakom butiken? Organisationsnumret är frivilligt. Ta aldrig med det för en enskild firma, för då är det ett personnummer.
 3. Vilken e-postadress ska den som hittar ett fel skriva till? Den blir offentlig, så använd en gemensam adress.
 4. Vilken plattform har butiken, och är alla varor med?
 
@@ -22,14 +22,14 @@ Hela standarden: https://prissignalen.se/oppen-prislapp/
 | Egen kod, eller en plattform där ni kan köra kod | Gör en prisfil med ett av kodbiblioteken nedan. |
 | En hyrd plattform där det inte går att lägga en fil högst upp på webbplatsen | Prova en omdirigering från `/oppen-prislapp.json` till filens adress. Går inte det heller, be plattformens support om hjälp. |
 
-## Butikens ja
+## Filen oppen-prislapp.json
 
 Lägg filen på `https://butikens-adress/oppen-prislapp.json`, på samma webbplats som i `store.url`:
 
 ```json
 {
-  "version": "0.4",
-  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+  "version": "0.5",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -44,6 +44,7 @@ Lägg filen på `https://butikens-adress/oppen-prislapp.json`, på samma webbpla
 }
 ```
 
+- `standard` är alltid exakt den adressen.
 - `format` är `price-file`, `google-products`, `google-local-inventory` eller `product-pages`.
 - Är inte alla varor med, skriv `"covers": "part"` och förklara i `note` vad som saknas.
 - `org_number` och `contact` får lämnas bort.
@@ -80,7 +81,7 @@ Path("priser.tmp").write_text(text, encoding="utf-8")
 Path("priser.tmp").replace("priser.json")
 ```
 
-`permission(store, prices)` gör filen med butikens ja i alla tre språken. `store` har `name`, `url`, `company` och om ni vill `org_number`, `contact` och `note`.
+`storeFile(store, prices)` gör `oppen-prislapp.json`. I PHP och Python heter den `store_file`. `store` har `name`, `url`, `company` och om ni vill `org_number`, `contact` och `note`.
 
 En vara är en rad med de här fälten, likadana i alla språk. Bara de fyra första krävs:
 

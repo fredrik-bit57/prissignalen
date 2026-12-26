@@ -1,9 +1,9 @@
-// Öppen prislapp 0.4: builds the two files of the standard. Works in Node and in browsers, no dependencies.
+// Öppen prislapp 0.5: builds the two files of the standard. Works in Node and in browsers, no dependencies.
 // https://prissignalen.se/oppen-prislapp/
 // SPDX-License-Identifier: MIT
 
-export const VERSION = "0.4";
-export const TERMS = "https://prissignalen.se/oppen-prislapp/manifest-0.4.html";
+export const VERSION = "0.5";
+export const STANDARD = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html";
 const UNITS = { GRM: "mass", KGM: "mass", MLT: "volume", CLT: "volume", DLT: "volume", LTR: "volume", MMT: "length", CMT: "length", MTR: "length", MTK: "area", C62: "pieces" };
 const CONDITIONS = { used: "UsedCondition", refurbished: "RefurbishedCondition", damaged: "DamagedCondition" };
 
@@ -19,10 +19,10 @@ export function isBarcode(value) {
   return (10 - (sum % 10)) % 10 === Number(digits.at(-1));
 }
 
-// oppen-prislapp.json. Publishing it is the store's yes to TERMS, so someone who may decide that has to say it first.
+// oppen-prislapp.json. Publishing it lets anyone use the prices, as STANDARD describes.
 // store: name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
 // prices: rows with format and url, and for a shop or an area also shop or area.
-export function permission(store, prices) {
+export function storeFile(store, prices) {
   for (const key of ["name", "url", "company"]) demand(isFilled(store[key]), `store: ${key} is missing`);
   demand(isHttps(store.url), "store: url must start with https://");
   demand(!store.org_number || /^\d{6}-\d{4}$/.test(store.org_number), "store: org_number is written 556000-0000");
@@ -33,7 +33,7 @@ export function permission(store, prices) {
   const { name, url, company, org_number, contact, note } = store;
   return {
     version: VERSION,
-    terms: TERMS,
+    standard: STANDARD,
     store: { name, url, company, ...(org_number && { org_number }) },
     ...(isFilled(contact) && { contact }),
     covers: isFilled(note) ? "part" : "all",
@@ -84,7 +84,7 @@ export function priceFile(products, modified) {
   return {
     "@context": "https://schema.org",
     "@type": "DataFeed",
-    license: TERMS,
+    license: STANDARD,
     dateModified: modified.toISOString().replace(/\.\d+Z$/, "+00:00"),
     dataFeedElement: products,
   };

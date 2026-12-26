@@ -6,12 +6,12 @@
 
 - [Instruktion för AI-assistenter](https://prissignalen.se/oppen-prislapp/verktyg/ai.md): så hjälper du en butik att dela sina priser
 - [Standarden](https://prissignalen.se/oppen-prislapp/): alla fält, regler och exempel
-- [Manifestet](https://prissignalen.se/oppen-prislapp/manifest-0.4.html): det som butiken säger ja till
+- [Så fungerar det](https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html): vad det innebär för butiken och för den som använder priserna
 - [Verktyg](https://prissignalen.se/oppen-prislapp/verktyg/): tillägg och kodbibliotek
 
 ## In English
 
 - [Instructions for AI assistants](https://prissignalen.se/en/oppen-prislapp/tools/ai.md): how to help a store share its prices
 - [The standard](https://prissignalen.se/en/oppen-prislapp/): every field, rule and example
-- [The terms](https://prissignalen.se/en/oppen-prislapp/terms-0.4.html): a translation of what a store that joins allows
+- [How it works](https://prissignalen.se/en/oppen-prislapp/how-it-works-0.5.html): what it means for the store and for those who use the prices, a translation
 - [Tools](https://prissignalen.se/en/oppen-prislapp/tools/): plugin, template and code libraries

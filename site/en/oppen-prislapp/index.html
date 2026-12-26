@@ -13,13 +13,13 @@
     <script type="module" src="../../oppen-prislapp/page.js"></script>
   </head>
   <body>
-    <p class="notice">Draft 0.4. The standard can change before version 1.</p>
+    <p class="notice">Draft 0.5. The standard can change before version 1.</p>
     <header class="top"><a class="brand" href="../">Prissignalen</a><a href="../../oppen-prislapp/" hreflang="sv" lang="sv">Svenska</a></header>
     <main>
       <h1>Öppen prislapp</h1>
       <p class="quiet">Swedish for “open price tag”</p>
       <p class="lead">A store that follows this standard lets anyone read, compare and follow its prices over time. All it takes is a small file on the store’s website.</p>
-      <p>The standard is built on trust. Read <a href="terms-0.4.html">what it means</a>.</p>
+      <p>The standard is built on trust. Read <a href="how-it-works-0.5.html">how it works</a>.</p>
 
       <h2>Stores that have joined</h2>
       <div id="stores"><p>No store has joined yet. The standard is new.</p></div>
@@ -32,9 +32,9 @@
       <p><strong>The easiest way is to start with <a href="tools/">the tools</a>.</strong> There is a plugin for WooCommerce, a template for Shopify, code for developers and ready-made instructions for AI assistants. The rest of this page describes what the files look like.</p>
       <p>Put the file <code>oppen-prislapp.json</code> at the top of the website, for example <code>https://www.butiken.example/oppen-prislapp.json</code>. It says that the prices may be used and where they are. The file only covers the website it is on, and that must be the same website as in <code>url</code> under <code>store</code>. The prices may be at another address.</p>
       <p>The examples are the same as on the Swedish page, so names and products in them are in Swedish.</p>
-      <pre><code id="example-permission">{
-  "version": "0.4",
-  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+      <pre><code id="example-store">{
+  "version": "0.5",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -47,13 +47,13 @@
     { "format": "price-file", "url": "https://www.butiken.example/priser.json" }
   ]
 }</code></pre>
-      <button type="button" data-example="example-permission">Try the example in the checker</button>
+      <button type="button" data-example="example-store">Try the example in the checker</button>
       <table class="fields">
         <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
         <tbody>
-          <tr><th><code>version</code></th><td data-label="Meaning">The version of the standard, now <code>0.4</code>.</td></tr>
+          <tr><th><code>version</code></th><td data-label="Meaning">The version of the standard, now <code>0.5</code>.</td></tr>
           <tr><th><code>store</code></th><td data-label="Meaning">The store’s name, the website’s address in <code>url</code> and the company behind the store in <code>company</code>. The Swedish organisation number is optional. Sole traders should leave it out, because it is their personal identity number.</td></tr>
-          <tr><th><code>terms</code></th><td data-label="Meaning">The address of the terms in Swedish, exactly as in the example. This line is what lets others use the prices. There is <a href="terms-0.4.html">a translation</a> to read.</td></tr>
+          <tr><th><code>standard</code></th><td data-label="Meaning">The address of the Swedish page about how Öppen prislapp works, exactly as in the example. It tells everyone what they may do with the prices. There is <a href="how-it-works-0.5.html">a translation</a> to read.</td></tr>
           <tr><th><code>covers</code></th><td data-label="Meaning"><code>all</code> when every product is included, otherwise <code>part</code>. In that case, say in <code>note</code> what is missing.</td></tr>
           <tr><th><code>contact</code></th><td data-label="Meaning">Where anyone who finds a mistake can write. Use a shared address, not a person’s.</td></tr>
           <tr><th><code>prices</code></th><td data-label="Meaning">Where the prices are. Choose one or more of the ways below.</td></tr>
@@ -66,7 +66,7 @@
       <h3>The file for Google, <code>google-products</code></h3>
       <p>For stores that already have a product file for Google Merchant Center. Prices that differ between shops go in <code>google-local-inventory</code>. First remove any fields that are not for the public, such as <code>cost_of_goods_sold</code>.</p>
       <h3>A price file of your own, <code>price-file</code></h3>
-      <p>Has room for more than Google’s file, such as multibuy offers. The file is JSON with terms from <a href="https://schema.org/DataFeed">schema.org</a>, and may be compressed with gzip.</p>
+      <p>Has room for more than Google’s file, such as multibuy offers. The file is JSON with words from <a href="https://schema.org/DataFeed">schema.org</a>, and may be compressed with gzip.</p>
 
       <h2>Different prices in different shops</h2>
       <p>If each shop has its own prices, make one price file per shop and one row for each file. Use <code>shop</code> for a physical shop or <code>area</code> for home delivery to an area. Everything in the file then applies only there.</p>
@@ -89,14 +89,14 @@
   }
 ]</code></pre>
       <p>A file without <code>shop</code> and <code>area</code> applies everywhere. If the same product is also in a shop’s own file, the shop’s price applies there.</p>
-      <p>In chains where the shops are owned separately, put the shop’s own company in <code>company</code>, and preferably <code>org_number</code>, under <code>shop</code>. That company is then the one that shares the prices of that shop. The chain can handle the files for everyone, but only includes the shops that have agreed. Without <code>company</code>, the company under <code>store</code> applies.</p>
+      <p>In chains where the shops are owned separately, put the shop’s own company in <code>company</code>, and preferably <code>org_number</code>, under <code>shop</code>. That company is then the one that shares the prices of that shop. The chain can handle the files for everyone, but only includes the shops that want to take part. Without <code>company</code>, the company under <code>store</code> applies.</p>
 
       <h2>Example of a price file</h2>
       <p>The products and prices are made up. The milk (<span lang="sv">mellanmjölk</span>) costs 24.90 kr. Members pay 21.90 kr for one week, and two cost 45 kr. The soft drink (<span lang="sv">läsk</span>) costs 19.90 kr plus a 2 kr deposit. Next week it costs 14.90 kr, at most two per customer.</p>
       <pre><code id="example-prices">{
   "@context": "https://schema.org",
   "@type": "DataFeed",
-  "license": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+  "license": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
   "dateModified": "2026-12-28T06:00:00+01:00",
   "dataFeedElement": [
     {
@@ -232,8 +232,8 @@ openssl pkey -in privat.pem -pubout -out publik.pem</code></pre>
 openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
       <p>Add two fields to <code>oppen-prislapp.json</code>. The key is the line between BEGIN and END in <code>publik.pem</code>.</p>
       <pre><code id="example-signed">{
-  "version": "0.4",
-  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+  "version": "0.5",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -257,7 +257,7 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
 
       <h2 id="check">Check the file</h2>
       <form id="check-form">
-        <label for="file">Paste the permission file or the price file</label>
+        <label for="file">Paste <code>oppen-prislapp.json</code> or the price file</label>
         <textarea id="file" spellcheck="false" autocomplete="off"></textarea>
         <p class="quiet">The text stays in your browser. The checker does not read Google’s files or product pages, and it does not test whether a signature is correct.</p>
         <p><button class="main">Check</button></p>

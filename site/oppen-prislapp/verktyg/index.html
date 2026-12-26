@@ -17,14 +17,14 @@
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/tools/" hreflang="en" lang="en">English</a></header>
     <main>
       <h1>Verktyg för butiker</h1>
-      <p class="lead">Välj det som passar er butik. Allt är gratis, och inget delas förrän ni säger ja till <a href="../manifest-0.4.html">manifestet</a>.</p>
+      <p class="lead">Välj det som passar er butik. Allt är gratis, och inget delas förrän ni slår på det. Läs <a href="../sa-fungerar-det-0.5.html">vad det innebär</a>.</p>
 
       <h2 id="woocommerce">WooCommerce</h2>
       <p>Ett tillägg som sköter allt. Priserna uppdateras en gång i timmen.</p>
       <ol>
         <li><a href="oppen-prislapp-woocommerce.zip" download>Hämta tillägget</a>.</li>
         <li>Gå till Tillägg, Lägg till nytt, Ladda upp tillägg i WordPress. Välj filen och aktivera.</li>
-        <li>Gå till WooCommerce, Öppen prislapp. Fyll i företaget och kryssa i butikens ja.</li>
+        <li>Gå till WooCommerce, Öppen prislapp. Fyll i företaget, kryssa i <strong>Dela priserna öppet</strong> och spara.</li>
       </ol>
       <p class="quiet">Testat med WordPress 6.5 till 7.2 och WooCommerce 9.2 till 11.4. Jämförpris, pant, medlemspriser och flerköp är inte med ännu.</p>
 
@@ -32,7 +32,7 @@
       <p>En mall som läggs in i temat. Det behövs ingen app.</p>
       <ol>
         <li>Öppna <a href="page.oppen-prislapp.liquid" download>mallen</a>. Gå till Webbutik, Teman, Redigera kod. Lägg till en ny mall av typen <code>page</code> i formatet <code>liquid</code> med namnet <code>oppen-prislapp</code>, och klistra in innehållet.</li>
-        <li>Fyll i företaget överst i mallen. Ändra <code>ja</code> till <code>true</code> när företaget säger ja.</li>
+        <li>Fyll i företaget överst i mallen. Ändra <code>dela_priser</code> till <code>true</code> för att börja dela.</li>
         <li>Lägg till två sidor med mallen, med namnen <code>oppen-prislapp</code> och <code>oppen-prislapp-priser</code>.</li>
         <li>Lägg till en URL-omdirigering från <code>/oppen-prislapp.json</code> till <code>/pages/oppen-prislapp</code>.</li>
       </ol>
@@ -42,12 +42,12 @@
       <p>Magento, PrestaShop, OpenCart och liknande har ofta redan det som behövs: märkta produktsidor eller en produktfil till Google. Då räcker det med filen <a href="#fil">här nedanför</a>. Lägg den högst upp på webbplatsen.</p>
       <p>Hyr ni butiken av till exempel Abicart, Quickbutik eller Wikinggruppen, fråga supporten om filen kan läggas där, eller om adressen kan omdirigeras. Hör gärna av er till <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a> om det tar stopp.</p>
 
-      <h2 id="fil">Gör filen med butikens ja</h2>
+      <h2 id="fil">Gör filen <code>oppen-prislapp.json</code></h2>
       <p>För butiker som redan har priserna på en öppen adress. Tillägget och mallen ovan gör filen själva.</p>
-      <form id="permission-form">
+      <form id="store-form">
         <p><label for="name">Butikens namn</label><input id="name" name="name" required /></p>
         <p><label for="url">Webbplatsens adress</label><input id="url" name="url" type="url" placeholder="https://www.butiken.example" pattern="https://.+" required /></p>
-        <p><label for="company">Företaget som säger ja</label><input id="company" name="company" required /></p>
+        <p><label for="company">Företaget bakom butiken</label><input id="company" name="company" required /></p>
         <p><label for="contact">E-post för frågor om priser</label><input id="contact" name="contact" type="email" /><span class="quiet">Frivilligt. Adressen blir offentlig, så använd en gemensam.</span></p>
         <p><label for="format">Var finns priserna?</label>
           <select id="format" name="format">
@@ -57,7 +57,7 @@
           </select></p>
         <p><label for="prices">Adressen dit</label><input id="prices" name="prices" type="url" placeholder="https://www.butiken.example/sitemap.xml" pattern="https://.+" required /><span class="quiet">För produktsidor är det adressen till sidkartan.</span></p>
         <p><label for="note">Saknas några varor? Skriv vilka</label><input id="note" name="note" /></p>
-        <p><label class="tick"><input type="checkbox" name="yes" required /> Företaget säger ja till <a href="../manifest-0.4.html">manifestet</a>, och jag får bestämma det.</label></p>
+        <p>När filen ligger på webbplatsen får vem som helst hämta, spara, jämföra och dela priserna, även kommersiellt. Läs <a href="../sa-fungerar-det-0.5.html">hur det fungerar</a>.</p>
         <p><button class="main">Hämta filen</button></p>
         <p class="quiet">Uppgifterna stannar i din webbläsare.</p>
       </form>

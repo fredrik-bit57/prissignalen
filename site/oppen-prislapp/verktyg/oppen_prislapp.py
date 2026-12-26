@@ -1,4 +1,4 @@
-"""Öppen prislapp 0.4: builds the two files of the standard. Python 3.10 or newer, no dependencies.
+"""Öppen prislapp 0.5: builds the two files of the standard. Python 3.10 or newer, no dependencies.
 
 https://prissignalen.se/oppen-prislapp/
 SPDX-License-Identifier: MIT
@@ -9,8 +9,8 @@ from collections.abc import Iterable
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
-VERSION = "0.4"
-TERMS = "https://prissignalen.se/oppen-prislapp/manifest-0.4.html"
+VERSION = "0.5"
+STANDARD = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html"
 _UNITS = {
     "GRM": "mass", "KGM": "mass", "MLT": "volume", "CLT": "volume", "DLT": "volume", "LTR": "volume",
     "MMT": "length", "CMT": "length", "MTR": "length", "MTK": "area", "C62": "pieces",
@@ -43,8 +43,8 @@ def is_barcode(value) -> bool:
     return (10 - total % 10) % 10 == int(digits[-1])
 
 
-def permission(store: dict, prices: list[dict]) -> dict:
-    """oppen-prislapp.json. Publishing it is the store's yes to TERMS, so someone who may decide that has to say it first.
+def store_file(store: dict, prices: list[dict]) -> dict:
+    """oppen-prislapp.json. Publishing it lets anyone use the prices, as STANDARD describes.
 
     store: name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
     prices: rows with format and url, and for a shop or an area also shop or area.
@@ -59,7 +59,7 @@ def permission(store: dict, prices: list[dict]) -> dict:
     _demand(prices, "prices: at least one row is needed")
     for row in prices:
         _demand(_filled(row.get("format")) and _https(row.get("url")), "prices: each row needs format and an https url")
-    file = {"version": VERSION, "terms": TERMS, "store": {key: store[key] for key in ("name", "url", "company")}}
+    file = {"version": VERSION, "standard": STANDARD, "store": {key: store[key] for key in ("name", "url", "company")}}
     if number:
         file["store"]["org_number"] = number
     if _filled(store.get("contact")):
@@ -112,7 +112,7 @@ def price_file(products: Iterable[dict], modified: datetime) -> dict:
     return {
         "@context": "https://schema.org",
         "@type": "DataFeed",
-        "license": TERMS,
+        "license": STANDARD,
         "dateModified": modified.isoformat(timespec="seconds"),
         "dataFeedElement": products,
     }

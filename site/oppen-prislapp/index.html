@@ -13,26 +13,26 @@
     <script type="module" src="page.js"></script>
   </head>
   <body>
-    <p class="notice">Utkast 0.4. Standarden kan ändras innan version 1.</p>
+    <p class="notice">Utkast 0.5. Standarden kan ändras innan version 1.</p>
     <header class="top"><a class="brand" href="../">Prissignalen</a><a href="../en/oppen-prislapp/" hreflang="en" lang="en">English</a></header>
     <main>
       <h1>Öppen prislapp</h1>
       <p class="lead">En butik som följer standarden låter vem som helst läsa, jämföra och följa butikens priser över tid. Det kräver en liten fil på butikens webbplats.</p>
-      <p>Standarden bygger på tillit. Läs <a href="manifest-0.4.html">manifestet</a>.</p>
+      <p>Standarden bygger på tillit. Läs <a href="sa-fungerar-det-0.5.html">hur den fungerar</a>.</p>
 
       <h2>Butiker som är med</h2>
       <div id="stores"><p>Ingen butik är med ännu. Standarden är ny.</p></div>
 
       <h2>Varför den behövs</h2>
-      <p>Sätten att beskriva priser finns redan. Många butiker märker upp sina sidor med schema.org eller skickar en produktfil till Google. Det som saknas är ett tydligt ja: får andra hämta priserna, spara dem och visa hur de ändras?</p>
+      <p>Sätten att beskriva priser finns redan. Många butiker märker upp sina sidor med schema.org eller skickar en produktfil till Google. Det som saknas är ett tydligt svar: får andra hämta priserna, spara dem och visa hur de ändras?</p>
       <p>Öppen prislapp lägger till det svaret och använder i övrigt de format som redan finns.</p>
 
       <h2>Så gör butiken</h2>
       <p><strong>Enklast är att börja med <a href="verktyg/">verktygen</a>.</strong> Där finns ett tillägg till WooCommerce, en mall till Shopify, kod för utvecklare och en färdig instruktion till AI-assistenter. Resten av sidan beskriver hur filerna ser ut.</p>
       <p>Lägg filen <code>oppen-prislapp.json</code> högst upp på webbplatsen, till exempel <code>https://www.butiken.example/oppen-prislapp.json</code>. Den säger att priserna får användas och var de finns. Filen gäller bara den webbplats som den ligger på, och det ska vara samma webbplats som i <code>url</code> under <code>store</code>. Priserna får ligga på en annan adress.</p>
-      <pre><code id="example-permission">{
-  "version": "0.4",
-  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+      <pre><code id="example-store">{
+  "version": "0.5",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -45,13 +45,13 @@
     { "format": "price-file", "url": "https://www.butiken.example/priser.json" }
   ]
 }</code></pre>
-      <button type="button" data-example="example-permission">Prova exemplet i kontrollen</button>
+      <button type="button" data-example="example-store">Prova exemplet i kontrollen</button>
       <table class="fields">
         <thead><tr><th>Fält</th><th>Betydelse</th></tr></thead>
         <tbody>
-          <tr><th><code>version</code></th><td data-label="Betydelse">Standardens version, nu <code>0.4</code>.</td></tr>
-          <tr><th><code>store</code></th><td data-label="Betydelse">Butikens namn, webbplatsens adress i <code>url</code> och företaget som säger ja i <code>company</code>. Organisationsnumret är frivilligt. Enskilda firmor ska lämna bort det, eftersom det är ett personnummer.</td></tr>
-          <tr><th><code>terms</code></th><td data-label="Betydelse">Adressen till <a href="manifest-0.4.html">manifestet</a>. Den raden är butikens ja.</td></tr>
+          <tr><th><code>version</code></th><td data-label="Betydelse">Standardens version, nu <code>0.5</code>.</td></tr>
+          <tr><th><code>store</code></th><td data-label="Betydelse">Butikens namn, webbplatsens adress i <code>url</code> och företaget bakom butiken i <code>company</code>. Organisationsnumret är frivilligt. Enskilda firmor ska lämna bort det, eftersom det är ett personnummer.</td></tr>
+          <tr><th><code>standard</code></th><td data-label="Betydelse">Adressen till <a href="sa-fungerar-det-0.5.html">Så fungerar Öppen prislapp</a>, precis som i exemplet. Där ser alla vad de får göra med priserna.</td></tr>
           <tr><th><code>covers</code></th><td data-label="Betydelse"><code>all</code> när alla varor är med, annars <code>part</code>. Skriv då i <code>note</code> vad som saknas.</td></tr>
           <tr><th><code>contact</code></th><td data-label="Betydelse">Dit den som hittar ett fel kan skriva. Använd en gemensam adress, inte en persons.</td></tr>
           <tr><th><code>prices</code></th><td data-label="Betydelse">Var priserna finns. Välj ett eller flera av sätten nedan.</td></tr>
@@ -87,14 +87,14 @@
   }
 ]</code></pre>
       <p>En fil utan <code>shop</code> och <code>area</code> gäller överallt. Finns samma vara också i butikens egen fil, gäller butikens pris där.</p>
-      <p>I kedjor där butikerna ägs var för sig skriver ni butikens eget företag i <code>company</code>, och gärna <code>org_number</code>, under <code>shop</code>. Då är det företaget som säger ja för den butiken. Kedjan kan sköta filerna åt alla, men tar bara med de butiker som har sagt ja. Utan <code>company</code> gäller företaget under <code>store</code>.</p>
+      <p>I kedjor där butikerna ägs var för sig skriver ni butikens eget företag i <code>company</code>, och gärna <code>org_number</code>, under <code>shop</code>. Då är det företaget som delar den butikens priser. Kedjan kan sköta filerna åt alla, men tar bara med de butiker som vill vara med. Utan <code>company</code> gäller företaget under <code>store</code>.</p>
 
       <h2>Exempel på en prisfil</h2>
       <p>Varorna och priserna är påhittade. Mjölken kostar 24,90 kr. Medlemmar betalar 21,90 kr under en vecka, och två kostar 45 kr. Läsken kostar 19,90 kr plus 2 kr i pant. Nästa vecka kostar den 14,90 kr, högst två per kund.</p>
       <pre><code id="example-prices">{
   "@context": "https://schema.org",
   "@type": "DataFeed",
-  "license": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+  "license": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
   "dateModified": "2026-12-28T06:00:00+01:00",
   "dataFeedElement": [
     {
@@ -230,8 +230,8 @@ openssl pkey -in privat.pem -pubout -out publik.pem</code></pre>
 openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
       <p>Lägg till två fält i <code>oppen-prislapp.json</code>. Nyckeln är raden mellan BEGIN och END i <code>publik.pem</code>.</p>
       <pre><code id="example-signed">{
-  "version": "0.4",
-  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+  "version": "0.5",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -255,7 +255,7 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
 
       <h2 id="check">Kontrollera filen</h2>
       <form id="check-form">
-        <label for="file">Klistra in tillståndsfilen eller prisfilen</label>
+        <label for="file">Klistra in <code>oppen-prislapp.json</code> eller prisfilen</label>
         <textarea id="file" spellcheck="false" autocomplete="off"></textarea>
         <p class="quiet">Texten stannar i din webbläsare. Kontrollen läser inte Googles filer eller produktsidor, och den prövar inte om en signatur stämmer.</p>
         <p><button class="main">Kontrollera</button></p>

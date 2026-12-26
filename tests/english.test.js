@@ -51,7 +51,7 @@ test("the examples, fields and form are the same in both languages", () => {
 });
 
 test("every link and file on the English pages is there", () => {
-  for (const page of [...PAIRS.map(([, english]) => english), "en/oppen-prislapp/terms-0.4.html"].filter((name) => name.endsWith(".html"))) {
+  for (const page of [...PAIRS.map(([, english]) => english), "en/oppen-prislapp/how-it-works-0.5.html"].filter((name) => name.endsWith(".html"))) {
     const text = read(page);
     assert.match(text, /<html lang="en">/);
     for (const [, address] of text.matchAll(/(?:href|src)=["']([^"'#]+)/g)) {

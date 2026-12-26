@@ -33,11 +33,11 @@ The site is in Swedish, with an English version under `site/en/`. The code is sh
 
 - Names of categories, food descriptions and places come from the API in Swedish. Their English names are in `site/english.js`. A name that is missing there is shown in Swedish, so add one when a category or a description is new. Exact products keep the name their store uses.
 - The other pages are separate files, so change both when a text changes: `site/oppen-prislapp/` and `site/en/oppen-prislapp/`. `tests/english.test.js` checks that the examples, table rows and forms are the same.
-- The file of a store always links to the Swedish terms. `site/en/oppen-prislapp/terms-0.4.html` is a translation and says so.
+- The file of a store always links to the Swedish page about how it works. `site/en/oppen-prislapp/how-it-works-0.5.html` is a translation and says so.
 
 ## Öppen prislapp
 
-`site/oppen-prislapp/` is the developer page for an open standard that lets stores share their prices, with its terms and a file checker. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. The terms are a manifesto. A published version is never changed; a new one gets a new file.
+`site/oppen-prislapp/` is the developer page for an open standard that lets stores share their prices, with a page about how it works and a file checker. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. What taking part means is in `sa-fungerar-det-0.5.html`. The substance of a published version is never changed; a new one gets a new file.
 
 ### Tools for stores
 

@@ -17,7 +17,7 @@
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/verktyg/" hreflang="sv" lang="sv">Svenska</a></header>
     <main>
       <h1>Tools for stores</h1>
-      <p class="lead">Choose what suits your store. Everything is free, and nothing is shared until you turn it on. Read <a href="../terms-0.4.html">what sharing means</a>.</p>
+      <p class="lead">Choose what suits your store. Everything is free, and nothing is shared until you turn it on. Read <a href="../how-it-works-0.5.html">what sharing means</a>.</p>
       <p>The tools are made for stores that sell in Sweden, with prices in Swedish kronor. The plugin and the template have their texts in Swedish.</p>
 
       <h2 id="woocommerce">WooCommerce</h2>
@@ -25,7 +25,7 @@
       <ol>
         <li><a href="../../../oppen-prislapp/verktyg/oppen-prislapp-woocommerce.zip" download>Download the plugin</a>.</li>
         <li>In WordPress, go to Plugins, Add New Plugin, Upload Plugin. Choose the file and activate it.</li>
-        <li>Go to WooCommerce, Öppen prislapp. Fill in the company, tick the box that turns on sharing and press <span lang="sv">Spara</span> (save).</li>
+        <li>Go to WooCommerce, Öppen prislapp. Fill in the company, tick <strong lang="sv">Dela priserna öppet</strong> (share the prices openly) and press <span lang="sv">Spara</span> (save).</li>
       </ol>
       <p class="quiet">Tested with WordPress 6.5 to 7.2 and WooCommerce 9.2 to 11.4. Unit prices, deposits, member prices and multibuy offers are not included yet.</p>
 
@@ -33,7 +33,7 @@
       <p>A template that is added to the theme. No app is needed.</p>
       <ol>
         <li>Open <a href="../../../oppen-prislapp/verktyg/page.oppen-prislapp.liquid" download>the template</a>. Go to Online Store, Themes, Edit code. Add a new template of the type <code>page</code> in the format <code>liquid</code> with the name <code>oppen-prislapp</code>, and paste the contents.</li>
-        <li>Fill in the company in <code>foretag</code> at the top of the template, and a shared email address in <code>kontakt</code> if you want to. Change <code>ja</code> (yes) to <code>true</code> to start sharing.</li>
+        <li>Fill in the company in <code>foretag</code> at the top of the template, and a shared email address in <code>kontakt</code> if you want to. Change <code>dela_priser</code> (share prices) to <code>true</code> to start sharing.</li>
         <li>Add two pages that use the template, with the names <code>oppen-prislapp</code> and <code>oppen-prislapp-priser</code>.</li>
         <li>Add a URL redirect from <code>/oppen-prislapp.json</code> to <code>/pages/oppen-prislapp</code>.</li>
       </ol>
@@ -43,9 +43,9 @@
       <p>Magento, PrestaShop, OpenCart and similar platforms often already have what is needed: product pages with markup, or a product file for Google. Then <a href="#file">the file below</a> is enough. Put it at the top of the website.</p>
       <p>If you rent the store from, for example, Abicart, Quickbutik or Wikinggruppen, ask their support if the file can be put there, or if the address can be redirected. Write to <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a> if you get stuck.</p>
 
-      <h2 id="file">Make the permission file</h2>
+      <h2 id="file">Make the file <code>oppen-prislapp.json</code></h2>
       <p>For stores that already have their prices at an open address. The plugin and the template above make the file themselves.</p>
-      <form id="permission-form">
+      <form id="store-form">
         <p><label for="name">The store’s name</label><input id="name" name="name" required /></p>
         <p><label for="url">The website’s address</label><input id="url" name="url" type="url" placeholder="https://www.butiken.example" pattern="https://.+" required /></p>
         <p><label for="company">The company behind the store</label><input id="company" name="company" required /></p>
@@ -58,7 +58,7 @@
           </select></p>
         <p><label for="prices">The address of the prices</label><input id="prices" name="prices" type="url" placeholder="https://www.butiken.example/sitemap.xml" pattern="https://.+" required /><span class="quiet">For product pages, this is the address of the sitemap.</span></p>
         <p><label for="note">Are any products missing? Say which</label><input id="note" name="note" /></p>
-        <p><label class="tick"><input type="checkbox" name="yes" required /> The company shares its prices on <a href="../terms-0.4.html">these terms</a>, and I may decide this.</label></p>
+        <p>Once the file is on the website, anyone may collect, keep, compare and share the prices, also commercially. Read <a href="../how-it-works-0.5.html">how it works</a>.</p>
         <p><button class="main">Download the file</button></p>
         <p class="quiet">What you write stays in your browser.</p>
       </form>

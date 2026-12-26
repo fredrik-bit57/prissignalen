@@ -1,32 +1,32 @@
 {%- layout none -%}
 {%- comment -%}
-  Öppen prislapp 0.4 för Shopify. https://prissignalen.se/oppen-prislapp/verktyg/
+  Öppen prislapp 0.5 för Shopify. https://prissignalen.se/oppen-prislapp/verktyg/
   SPDX-License-Identifier: MIT
 
-  1. Fyll i raderna nedan. Ändra ja till true när företaget säger ja till manifestet:
-     https://prissignalen.se/oppen-prislapp/manifest-0.4.html
+  1. Fyll i raderna nedan. Ändra dela_priser till true för att dela priserna öppet.
+     Så fungerar det: https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html
      Vem som helst får då hämta, spara, jämföra och dela priserna, även kommersiellt.
   2. Lägg till två sidor med den här mallen: "oppen-prislapp" och "oppen-prislapp-priser".
   3. Lägg till en omdirigering från /oppen-prislapp.json till /pages/oppen-prislapp
 
   Lämna organisationsnumret tomt om du har enskild firma, för då är det ditt personnummer.
 {%- endcomment -%}
-{%- assign ja = false -%}
+{%- assign dela_priser = false -%}
 {%- assign foretag = "" -%}
 {%- assign organisationsnummer = "" -%}
 {%- assign kontakt = "" -%}
 {%- comment -%} Skriv här om något saknas i priserna, till exempel "Varor på beställning är inte med." {%- endcomment -%}
 {%- assign saknas = "" -%}
 
-{%- assign manifest = "https://prissignalen.se/oppen-prislapp/manifest-0.4.html" -%}
+{%- assign standard = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html" -%}
 {%- assign per_page = 50 -%}
-{%- if ja != true or foretag == blank -%}
-  {"error": "Butiken har inte sagt ja till Öppen prislapp."}
+{%- if dela_priser != true or foretag == blank -%}
+  {"error": "Butiken delar inte sina priser just nu."}
 {%- elsif page.handle == "oppen-prislapp" -%}
   {%- assign pages = collections.all.all_products_count | divided_by: 50.0 | ceil | at_least: 1 -%}
   {
-    "version": "0.4",
-    "terms": {{ manifest | json }},
+    "version": "0.5",
+    "standard": {{ standard | json }},
     "store": {
       "name": {{ shop.name | json }},
       "url": {{ shop.secure_url | json }},
@@ -49,7 +49,7 @@
   {
     "@context": "https://schema.org",
     "@type": "DataFeed",
-    "license": {{ manifest | json }},
+    "license": {{ standard | json }},
     "dateModified": "{{ "now" | date: "%Y-%m-%dT%H:%M:%S" }}{{ hours }}:{{ minutes }}",
     "dataFeedElement": [
     {%- assign comma = "" -%}

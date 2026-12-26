@@ -39,12 +39,12 @@ const PHP = `require $argv[1] . 'OppenPrislapp.php';
 $in = json_decode(stream_get_contents(STDIN), true);
 $try = function ($make) { try { $make(); return 'accepted'; } catch (InvalidArgumentException $e) { return $e->getMessage(); } };
 echo json_encode([
-  'permission' => OppenPrislapp::permission($in['store'], $in['rows']),
-  'part' => OppenPrislapp::permission($in['store'] + ['note' => 'Möbler saknas.'], $in['rows']),
+  'store' => OppenPrislapp::store_file($in['store'], $in['rows']),
+  'part' => OppenPrislapp::store_file($in['store'] + ['note' => 'Möbler saknas.'], $in['rows']),
   'prices' => OppenPrislapp::price_file(array_map(['OppenPrislapp', 'product'], $in['products']), new DateTimeImmutable('2026-12-28T06:00:00+00:00')),
   'twice' => $try(fn() => OppenPrislapp::price_file(array_fill(0, 2, OppenPrislapp::product($in['products'][0])), new DateTimeImmutable())),
   'wrong' => array_map(fn($p) => $try(fn() => OppenPrislapp::product($p)), $in['wrong']),
-  'wrong_stores' => array_map(fn($s) => $try(fn() => OppenPrislapp::permission($s, $in['rows'])), $in['wrong_stores']),
+  'wrong_stores' => array_map(fn($s) => $try(fn() => OppenPrislapp::store_file($s, $in['rows'])), $in['wrong_stores']),
 ]);`;
 
 const PYTHON = `import json, sys
@@ -60,26 +60,26 @@ def attempt(make, *args):
         return str(error)
     return "accepted"
 print(json.dumps({
-    "permission": op.permission(given["store"], given["rows"]),
-    "part": op.permission(given["store"] | {"note": "Möbler saknas."}, given["rows"]),
+    "store": op.store_file(given["store"], given["rows"]),
+    "part": op.store_file(given["store"] | {"note": "Möbler saknas."}, given["rows"]),
     "prices": op.price_file(map(op.product, given["products"]), datetime.fromisoformat("2026-12-28T06:00:00+00:00")),
     "twice": attempt(op.price_file, [op.product(given["products"][0])] * 2, datetime.fromisoformat("2026-12-28T06:00:00+00:00")),
     "wrong": [attempt(op.product, p) for p in given["wrong"]],
-    "wrong_stores": [attempt(op.permission, s, given["rows"]) for s in given["wrong_stores"]],
+    "wrong_stores": [attempt(op.store_file, s, given["rows"]) for s in given["wrong_stores"]],
 }))`;
 
 const attempt = (make) => { try { make(); return "accepted"; } catch (error) { return error.message; } };
 const expected = {
-  permission: js.permission(STORE, ROWS),
-  part: js.permission({ ...STORE, note: "Möbler saknas." }, ROWS),
+  store: js.storeFile(STORE, ROWS),
+  part: js.storeFile({ ...STORE, note: "Möbler saknas." }, ROWS),
   prices: js.priceFile(PRODUCTS.map(js.product), new Date("2026-12-28T06:00:00Z")),
   twice: attempt(() => js.priceFile([js.product(simple), js.product(simple)], new Date())),
   wrong: WRONG.map((p) => attempt(() => js.product(p))),
-  wrong_stores: WRONG_STORES.map((store) => attempt(() => js.permission(store, ROWS))),
+  wrong_stores: WRONG_STORES.map((store) => attempt(() => js.storeFile(store, ROWS))),
 };
 
 test("the files from the JavaScript library follow the standard", () => {
-  for (const name of ["permission", "part", "prices"]) assert.deepEqual(check(JSON.stringify(expected[name])).errors, [], name);
+  for (const name of ["store", "part", "prices"]) assert.deepEqual(check(JSON.stringify(expected[name])).errors, [], name);
 });
 
 test("mistakes are refused, with the product they are about", () => {
@@ -100,6 +100,6 @@ for (const [language, command, args] of [["PHP", "php", ["-r", PHP]], ["Python",
 
 test("the instruction for AI assistants has a correct example, and names every field", () => {
   const text = readFileSync(`${tools}ai.md`, "utf8");
-  assert.deepEqual(check(text.match(/```json\n([^]*?)```/)[1]), { kind: "permission", errors: [], advice: [] });
+  assert.deepEqual(check(text.match(/```json\n([^]*?)```/)[1]), { kind: "store", errors: [], advice: [] });
   for (const field of new Set(PRODUCTS.flatMap(Object.keys))) assert.ok(text.includes(`\`${field}\``), field);
 });

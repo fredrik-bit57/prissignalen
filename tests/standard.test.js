@@ -6,7 +6,7 @@ import { check, isBarcode } from "../site/oppen-prislapp/check.js";
 
 const read = (name) => readFileSync(new URL(`../site/oppen-prislapp/${name}`, import.meta.url), "utf8");
 const example = (id) => read("index.html").match(new RegExp(`<code id="${id}">([^]*?)</code>`))[1];
-const permission = (change) => JSON.stringify({ ...JSON.parse(example("example-permission")), ...change });
+const storeFile = (change) => JSON.stringify({ ...JSON.parse(example("example-store")), ...change });
 const prices = (change) => {
   const file = JSON.parse(example("example-prices"));
   change(file.dataFeedElement[0], file);
@@ -19,23 +19,23 @@ const oneError = (text, expected) => {
 };
 
 test("the examples on the page follow the standard", () => {
-  assert.deepEqual(check(example("example-permission")), { kind: "permission", errors: [], advice: [] });
+  assert.deepEqual(check(example("example-store")), { kind: "store", errors: [], advice: [] });
   assert.deepEqual(check(example("example-prices")), { kind: "prices", errors: [], advice: [] });
 });
 
-test("a permission file must link to the terms and say where the prices are", () => {
-  oneError(permission({ terms: undefined }), /terms/);
-  oneError(permission({ prices: [] }), /prices/);
-  oneError(permission({ prices: [{ format: "csv", url: "https://a.example/p" }] }), /format/);
-  oneError(permission({ prices: [null] }), /rad 1/);
-  oneError(permission({ covers: "part" }), /note/);
-  oneError(permission({ prices: [{ format: "google-local-inventory", url: "https://a.example/p" }] }), /google-products/);
+test("the file of a store must link to the standard and say where the prices are", () => {
+  oneError(storeFile({ standard: undefined }), /"standard"/);
+  oneError(storeFile({ prices: [] }), /prices/);
+  oneError(storeFile({ prices: [{ format: "csv", url: "https://a.example/p" }] }), /format/);
+  oneError(storeFile({ prices: [null] }), /rad 1/);
+  oneError(storeFile({ covers: "part" }), /note/);
+  oneError(storeFile({ prices: [{ format: "google-local-inventory", url: "https://a.example/p" }] }), /google-products/);
 });
 
 test("signing is optional, and needs a public key and a price file", () => {
   const signed = example("example-signed");
   const change = (edit) => { const file = JSON.parse(signed); edit(file); return JSON.stringify(file); };
-  assert.deepEqual(check(signed), { kind: "permission", errors: [], advice: [] });
+  assert.deepEqual(check(signed), { kind: "store", errors: [], advice: [] });
   const [key] = JSON.parse(signed).signing_keys;
   assert.equal(createPublicKey({ key: Buffer.from(key, "base64"), format: "der", type: "spki" }).asymmetricKeyType, "ed25519");
   oneError(change((file) => { delete file.signing_keys; }), /signing_keys/);
@@ -87,29 +87,29 @@ test("deposit, loose weight and condition are checked", () => {
 
 test("shops and delivery areas can have their own files", () => {
   const shops = JSON.parse(`{${example("example-shops")}}`).prices;
-  assert.deepEqual(check(permission({ prices: shops })), { kind: "permission", errors: [], advice: [] });
-  oneError(permission({ prices: [{ ...shops[1], area: "Lund" }] }), /inte båda/);
-  oneError(permission({ prices: [{ ...shops[1], shop: { code: "017" } }] }), /"name"/);
-  oneError(permission({ prices: [shops[0], shops[0]] }), /flera rader/);
-  oneError(permission({ prices: [shops[1], { ...shops[1], url: "https://a.example/2" }] }), /017/);
-  oneError(permission({ prices: [{ ...shops[1], format: "product-pages" }] }), /bara för "price-file"/);
+  assert.deepEqual(check(storeFile({ prices: shops })), { kind: "store", errors: [], advice: [] });
+  oneError(storeFile({ prices: [{ ...shops[1], area: "Lund" }] }), /inte båda/);
+  oneError(storeFile({ prices: [{ ...shops[1], shop: { code: "017" } }] }), /"name"/);
+  oneError(storeFile({ prices: [shops[0], shops[0]] }), /flera rader/);
+  oneError(storeFile({ prices: [shops[1], { ...shops[1], url: "https://a.example/2" }] }), /017/);
+  oneError(storeFile({ prices: [{ ...shops[1], format: "product-pages" }] }), /bara för "price-file"/);
 });
 
 test("a shop in a chain can have its own company", () => {
   const shop = { code: "017", name: "Butiken Lund" };
-  const row = (change) => permission({ prices: [{ format: "price-file", url: "https://a.example/017.json", shop: { ...shop, ...change } }] });
+  const row = (change) => storeFile({ prices: [{ format: "price-file", url: "https://a.example/017.json", shop: { ...shop, ...change } }] });
   assert.deepEqual(check(row({})).errors, []);
   assert.deepEqual(check(row({ company: "Lunds Exempelhandel AB", org_number: "559999-9999" })).errors, []);
   oneError(row({ company: "" }), /company/);
   oneError(row({ org_number: "559999" }), /rad 1.*org_number/);
 });
 
-test("the company that says yes is named", () => {
-  const { store } = JSON.parse(example("example-permission"));
-  oneError(permission({ store: { ...store, company: undefined } }), /company/);
-  oneError(permission({ store: { ...store, org_number: "5599999999" } }), /org_number/);
-  oneError(permission({ store: { ...store, org_number: "850101-1234" } }), /personnummer/);
-  assert.deepEqual(check(permission({ store: { ...store, org_number: undefined } })).errors, []);
+test("the company behind the store is named", () => {
+  const { store } = JSON.parse(example("example-store"));
+  oneError(storeFile({ store: { ...store, company: undefined } }), /company/);
+  oneError(storeFile({ store: { ...store, org_number: "5599999999" } }), /org_number/);
+  oneError(storeFile({ store: { ...store, org_number: "850101-1234" } }), /personnummer/);
+  assert.deepEqual(check(storeFile({ store: { ...store, org_number: undefined } })).errors, []);
 });
 
 test("prices, dates and barcodes are checked", () => {
@@ -121,10 +121,10 @@ test("prices, dates and barcodes are checked", () => {
   assert.equal(isBarcode("4006381333931"), true);
 });
 
-test("the terms must be the published manifesto", () => {
-  oneError(permission({ terms: "https://a.example/villkor" }), /manifest-0\.4/);
-  oneError(prices((p, file) => { file.license = "https://a.example/villkor"; }), /manifest-0\.4/);
-  assert.ok(read("manifest-0.4.html").includes("Butikens ja"));
+test("the standard must be the published page", () => {
+  oneError(storeFile({ standard: "https://a.example/villkor" }), /sa-fungerar-det-0\.5/);
+  oneError(prices((p, file) => { file.license = "https://a.example/villkor"; }), /sa-fungerar-det-0\.5/);
+  assert.ok(read("sa-fungerar-det-0.5.html").includes("Vem som helst får hämta, spara, jämföra och dela priserna"));
 });
 
 test("quantities can be used to work out a price", () => {

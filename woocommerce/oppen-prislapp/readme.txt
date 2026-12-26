@@ -4,15 +4,15 @@ Tags: woocommerce, price, feed, schema.org, sweden
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Delar butikens priser öppet enligt standarden Öppen prislapp. Inget delas förrän du säger ja.
+Delar butikens priser öppet enligt standarden Öppen prislapp. Inget delas förrän du slår på det.
 
 == Description ==
 
-Tillägget lägger två filer på webbplatsen: butikens ja, och en prisfil som uppdateras en gång i timmen.
+Tillägget lägger två filer på webbplatsen: en som visar var priserna finns, och en prisfil som uppdateras en gång i timmen.
 
 * Priserna är i kronor med moms, också när butiken skriver in dem utan.
 * En rea delas när den har börjat, inte före.
@@ -28,9 +28,12 @@ Standarden: https://prissignalen.se/oppen-prislapp/
 
 1. Ladda upp zip-filen under Tillägg, Lägg till nytt, Ladda upp tillägg. Aktivera tillägget.
 2. Gå till WooCommerce, Öppen prislapp.
-3. Fyll i företaget och kryssa i butikens ja.
+3. Fyll i företaget, kryssa i Dela priserna öppet och spara.
 
 == Changelog ==
+
+= 0.2.0 =
+* Följer Öppen prislapp 0.5. Har du delat priser med en äldre version behöver du slå på det igen.
 
 = 0.1.1 =
 * Priser avrundas som i butiken.

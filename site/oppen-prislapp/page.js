@@ -16,7 +16,7 @@ async function showStores() {
 get("check-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const { kind, errors, advice } = check(get("file").value, ENGLISH ? "en" : "sv");
-  const name = kind === "prices" ? t("Prisfilen", "The price file") : t("Tillståndsfilen", "The permission file");
+  const name = kind === "prices" ? t("Prisfilen", "The price file") : "oppen-prislapp.json";
   const title = errors.length ? t(`${errors.length} fel att rätta`, `${errors.length} ${errors.length === 1 ? "mistake" : "mistakes"} to fix`) : `${name} ${t("följer standarden", "follows the standard")}`;
   const shown = errors.slice(0, 50);
   get("result").replaceChildren(

@@ -1,6 +1,6 @@
 <?php
 /**
- * Öppen prislapp 0.4: builds the two files of the standard. PHP 7.4 or newer, no dependencies.
+ * Öppen prislapp 0.5: builds the two files of the standard. PHP 7.4 or newer, no dependencies.
  * https://prissignalen.se/oppen-prislapp/
  *
  * SPDX-License-Identifier: MIT
@@ -9,18 +9,18 @@
 if ( ! class_exists( 'OppenPrislapp' ) ) {
 
 final class OppenPrislapp {
-	const VERSION = '0.4';
-	const TERMS = 'https://prissignalen.se/oppen-prislapp/manifest-0.4.html';
+	const VERSION = '0.5';
+	const STANDARD = 'https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html';
 	const UNITS = array( 'GRM' => 'mass', 'KGM' => 'mass', 'MLT' => 'volume', 'CLT' => 'volume', 'DLT' => 'volume', 'LTR' => 'volume', 'MMT' => 'length', 'CMT' => 'length', 'MTR' => 'length', 'MTK' => 'area', 'C62' => 'pieces' );
 	const CONDITIONS = array( 'used' => 'UsedCondition', 'refurbished' => 'RefurbishedCondition', 'damaged' => 'DamagedCondition' );
 
 	/**
-	 * oppen-prislapp.json. Publishing it is the store's yes to TERMS, so someone who may decide that has to say it first.
+	 * oppen-prislapp.json. Publishing it lets anyone use the prices, as STANDARD describes.
 	 *
 	 * @param array $store  name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
 	 * @param array $prices Rows with format and url, and for a shop or an area also shop or area.
 	 */
-	public static function permission( array $store, array $prices ): array {
+	public static function store_file( array $store, array $prices ): array {
 		foreach ( array( 'name', 'url', 'company' ) as $key ) {
 			self::demand( self::filled( $store, $key ), "store: $key is missing" );
 		}
@@ -33,9 +33,9 @@ final class OppenPrislapp {
 			self::demand( self::filled( $row, 'format' ) && self::is_https( $row['url'] ?? '' ), 'prices: each row needs format and an https url' );
 		}
 		$file = array(
-			'version' => self::VERSION,
-			'terms'   => self::TERMS,
-			'store'   => array( 'name' => $store['name'], 'url' => $store['url'], 'company' => $store['company'] ),
+			'version'  => self::VERSION,
+			'standard' => self::STANDARD,
+			'store'    => array( 'name' => $store['name'], 'url' => $store['url'], 'company' => $store['company'] ),
 		);
 		if ( '' !== $number ) {
 			$file['store']['org_number'] = $number;
@@ -106,7 +106,7 @@ final class OppenPrislapp {
 		return array(
 			'@context'        => 'https://schema.org',
 			'@type'           => 'DataFeed',
-			'license'         => self::TERMS,
+			'license'         => self::STANDARD,
 			'dateModified'    => $modified->format( 'Y-m-d\TH:i:sP' ),
 			'dataFeedElement' => array_values( $products ),
 		);
