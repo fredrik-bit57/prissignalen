@@ -2,7 +2,7 @@
 // and check(text, "en") in English.
 export const VERSION = "0.5";
 export const STANDARD = `https://prissignalen.se/oppen-prislapp/sa-fungerar-det-${VERSION}.html`;
-export const FORMATS = ["product-pages", "price-file", "google-products", "google-local-inventory"];
+export const FORMATS = ["price-file", "google-products", "google-local-inventory", "product-pages"];
 
 let english = false;
 const say = (inSwedish, inEnglish) => (english ? inEnglish : inSwedish);
@@ -206,10 +206,11 @@ function checkPriceFile(file) {
     if (!isText(product.sku)) errors.push(say(`${where}: "sku", ert eget artikelnummer, saknas.`, `${where}: "sku", your own article number, is missing.`));
     else if (skus.has(product.sku)) repeated.add(product.sku);
     else skus.add(product.sku);
-    if (product.gtin === undefined) withoutBarcode += 1;
+    const loose = list(product.additionalProperty).some((extra) => extra?.propertyID === "losvikt");
+    // What is weighed in the shop has no barcode that is the same everywhere.
+    if (product.gtin === undefined) withoutBarcode += loose ? 0 : 1;
     else if (!isBarcode(product.gtin)) errors.push(say(`${where}: "gtin" är inte en giltig streckkod.`, `${where}: "gtin" is not a valid barcode.`));
     checkExtras(product, where, errors);
-    const loose = list(product.additionalProperty).some((extra) => extra?.propertyID === "losvikt");
     const offers = list(product.offers);
     if (!offers.length) errors.push(say(`${where}: "offers" saknas.`, `${where}: "offers" is missing.`));
     offers.forEach((offer, j) => {

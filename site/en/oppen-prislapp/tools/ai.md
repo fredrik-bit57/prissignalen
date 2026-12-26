@@ -13,6 +13,8 @@ The whole standard: https://prissignalen.se/en/oppen-prislapp/
 
 ## Choose a way
 
+The price file, `price-file`, is the standard's own, complete format. A product file for Google or product pages with markup are shortcuts: less work, but without room for things like multibuy offers and deposits.
+
 | The store has | Do this |
 |---|---|
 | WooCommerce | Install the plugin: https://prissignalen.se/oppen-prislapp/verktyg/oppen-prislapp-woocommerce.zip. Its texts are in Swedish. Write no code of your own. |

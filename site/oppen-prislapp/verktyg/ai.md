@@ -13,6 +13,8 @@ Hela standarden: https://prissignalen.se/oppen-prislapp/
 
 ## Välj väg
 
+Prisfilen, `price-file`, är standardens eget och fullständiga format. En produktfil till Google eller märkta produktsidor är genvägar: mindre arbete, men utan plats för till exempel flerköp och pant.
+
 | Butiken har | Gör så här |
 |---|---|
 | WooCommerce | Installera tillägget: https://prissignalen.se/oppen-prislapp/verktyg/oppen-prislapp-woocommerce.zip. Skriv ingen egen kod. |
