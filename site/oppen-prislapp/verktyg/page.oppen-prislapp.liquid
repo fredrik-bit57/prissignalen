@@ -31,6 +31,8 @@
 {%- assign per_page = 50 -%}
 {%- if dela_priser != true or foretag == blank -%}
   {"error": "Butiken delar inte sina priser just nu."}
+{%- elsif cart.taxes_included == false or cart.currency.iso_code != "SEK" -%}
+  {"error": "Priserna i butiken visas utan moms eller i en annan valuta än svenska kronor, så de kan inte delas."}
 {%- elsif page.handle == "oppen-prislapp" -%}
   {%- assign pages = collections.all.all_products_count | divided_by: 50.0 | ceil | at_least: 1 -%}
   {
@@ -138,8 +140,7 @@
               "priceSpecification": [{
                 "@type": "UnitPriceSpecification",
                 "price": {{ variant.price | divided_by: 100.0 }},
-                "priceCurrency": {{ cart.currency.iso_code | json }},
-                "valueAddedTaxIncluded": {{ cart.taxes_included | json }}
+                "priceCurrency": "SEK"
                 {%- if unit != "" -%}, "referenceQuantity": {
                   "@type": "QuantitativeValue", "value": {{ size.quantity_value | json }}, "unitCode": "{{ unit }}",
                   "valueReference": {"@type": "QuantitativeValue", "value": {{ size.reference_value | json }}, "unitCode": "{{ per }}"}
