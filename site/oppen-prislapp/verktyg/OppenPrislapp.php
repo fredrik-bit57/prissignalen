@@ -1,0 +1,200 @@
+<?php
+/**
+ * Öppen prislapp 0.4: builds the two files of the standard. PHP 7.4 or newer, no dependencies.
+ * https://prissignalen.se/oppen-prislapp/
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+if ( ! class_exists( 'OppenPrislapp' ) ) {
+
+final class OppenPrislapp {
+	const VERSION = '0.4';
+	const TERMS = 'https://prissignalen.se/oppen-prislapp/manifest-0.4.html';
+	const CONDITIONS = array( 'used' => 'UsedCondition', 'refurbished' => 'RefurbishedCondition', 'damaged' => 'DamagedCondition' );
+
+	/**
+	 * oppen-prislapp.json. Publishing it is the store's yes to TERMS, so someone who may decide that has to say it first.
+	 *
+	 * @param array $store  name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
+	 * @param array $prices Rows with format and url, and for a shop or an area also shop or area.
+	 */
+	public static function permission( array $store, array $prices ): array {
+		foreach ( array( 'name', 'url', 'company' ) as $key ) {
+			self::demand( self::filled( $store, $key ), "store: $key is missing" );
+		}
+		self::demand( self::is_https( $store['url'] ), 'store: url must start with https://' );
+		$number = $store['org_number'] ?? '';
+		self::demand( '' === $number || preg_match( '/^\d{6}-\d{4}$/D', $number ), 'store: org_number is written 556000-0000' );
+		self::demand( (bool) $prices, 'prices: at least one row is needed' );
+		foreach ( $prices as $row ) {
+			self::demand( self::filled( $row, 'format' ) && self::is_https( $row['url'] ?? '' ), 'prices: each row needs format and an https url' );
+		}
+		$file = array(
+			'version' => self::VERSION,
+			'terms'   => self::TERMS,
+			'store'   => array( 'name' => $store['name'], 'url' => $store['url'], 'company' => $store['company'] ),
+		);
+		if ( '' !== $number ) {
+			$file['store']['org_number'] = $number;
+		}
+		if ( self::filled( $store, 'contact' ) ) {
+			$file['contact'] = $store['contact'];
+		}
+		$file['covers'] = self::filled( $store, 'note' ) ? 'part' : 'all';
+		if ( 'part' === $file['covers'] ) {
+			$file['note'] = $store['note'];
+		}
+		$file['prices'] = array_values( $prices );
+		return $file;
+	}
+
+	/** One product in the price file. The fields are described at https://prissignalen.se/oppen-prislapp/verktyg/ai.md */
+	public static function product( array $p ): array {
+		$sku = isset( $p['sku'] ) ? trim( (string) $p['sku'] ) : '';
+		self::demand( '' !== $sku, 'sku is missing' );
+		self::demand( self::filled( $p, 'name' ), "$sku: name is missing" );
+		self::demand( self::is_https( $p['url'] ?? '' ), "$sku: url must start with https://" );
+		$product = array( '@type' => 'Product', 'sku' => $sku, 'name' => $p['name'] );
+		if ( isset( $p['gtin'] ) ) {
+			self::demand( self::is_barcode( $p['gtin'] ), "$sku: gtin is not a valid barcode" );
+			$product['gtin'] = (string) $p['gtin'];
+		}
+		if ( isset( $p['mpn'] ) ) {
+			$product['mpn'] = (string) $p['mpn'];
+		}
+		if ( isset( $p['brand'] ) ) {
+			$product['brand'] = array( '@type' => 'Brand', 'name' => $p['brand'] );
+		}
+		if ( isset( $p['deposit'] ) ) {
+			$product['additionalProperty'] = array(
+				array( '@type' => 'PropertyValue', 'propertyID' => 'pant', 'value' => self::amount( $p['deposit'], "$sku: deposit" ), 'unitText' => 'SEK' ),
+			);
+		}
+
+		$offer = array( '@type' => 'Offer', 'url' => $p['url'] );
+		if ( isset( $p['in_stock'] ) ) {
+			$offer['availability'] = 'https://schema.org/' . ( $p['in_stock'] ? 'InStock' : 'OutOfStock' );
+		}
+		if ( isset( $p['condition'] ) ) {
+			self::demand( isset( self::CONDITIONS[ $p['condition'] ] ), "$sku: condition is used, refurbished or damaged" );
+			$offer['itemCondition'] = 'https://schema.org/' . self::CONDITIONS[ $p['condition'] ];
+		}
+		$offer['priceSpecification'] = self::prices( $p, $sku );
+		$product['offers'] = array( $offer );
+		return $product;
+	}
+
+	/**
+	 * The price file.
+	 *
+	 * @param array[]           $products From product().
+	 * @param DateTimeInterface $modified When the prices were right.
+	 */
+	public static function price_file( array $products, DateTimeInterface $modified ): array {
+		self::demand( (bool) $products, 'there are no products' );
+		return array(
+			'@context'        => 'https://schema.org',
+			'@type'           => 'DataFeed',
+			'license'         => self::TERMS,
+			'dateModified'    => $modified->format( 'Y-m-d\TH:i:sP' ),
+			'dataFeedElement' => array_values( $products ),
+		);
+	}
+
+	public static function is_barcode( $value ): bool {
+		$digits = (string) $value;
+		if ( ! preg_match( '/^(\d{8}|\d{12}|\d{13}|\d{14})$/D', $digits ) ) {
+			return false;
+		}
+		$sum = 0;
+		foreach ( str_split( strrev( substr( $digits, 0, -1 ) ) ) as $i => $digit ) {
+			$sum += (int) $digit * ( $i % 2 ? 1 : 3 );
+		}
+		return ( 10 - $sum % 10 ) % 10 === (int) substr( $digits, -1 );
+	}
+
+	private static function prices( array $p, string $sku ): array {
+		$prices = array( self::price( $p['price'] ?? null, "$sku: price" ) );
+		if ( isset( $p['pack'] ) ) {
+			$pack = $p['pack'];
+			self::demand( ( $pack['amount'] ?? 0 ) > 0 && self::filled( $pack, 'unit' ), "$sku: pack needs amount and unit" );
+			$prices[0]['referenceQuantity'] = self::quantity( $pack['amount'], $pack['unit'] ) + array(
+				'valueReference' => self::quantity( $pack['per_amount'] ?? 1, $pack['per_unit'] ?? $pack['unit'] ),
+			);
+		}
+		if ( isset( $p['campaign'] ) ) {
+			$campaign = $p['campaign'];
+			$dates = self::dates( $campaign, "$sku: campaign" );
+			self::demand( (bool) $dates, "$sku: a campaign needs from or through. Without dates, give the lower price as price" );
+			$prices[] = self::price( $campaign['price'] ?? null, "$sku: campaign" ) + $dates;
+			if ( isset( $campaign['lowest_30_days'] ) ) {
+				$prices[] = self::price( $campaign['lowest_30_days'], "$sku: lowest_30_days" ) + array( 'priceType' => 'https://schema.org/StrikethroughPrice' ) + $dates;
+			}
+		}
+		if ( isset( $p['regular_price'] ) ) {
+			$prices[] = self::price( $p['regular_price'], "$sku: regular_price" ) + array( 'priceType' => 'https://schema.org/RegularPrice' );
+		}
+		if ( isset( $p['member'] ) ) {
+			$member = $p['member'];
+			self::demand( self::filled( $member, 'name' ) && self::filled( $member, 'requirement' ), "$sku: member needs name and requirement" );
+			$prices[] = self::price( $member['price'] ?? null, "$sku: member" ) + array(
+				'validForMemberTier' => array( '@type' => 'MemberProgramTier', 'name' => $member['name'], 'hasTierRequirement' => $member['requirement'] ),
+			) + self::dates( $member, "$sku: member" );
+		}
+		if ( isset( $p['multibuy'] ) ) {
+			$multibuy = $p['multibuy'];
+			$count = $multibuy['count'] ?? 0;
+			self::demand( is_int( $count ) && $count > 1, "$sku: multibuy needs a count of at least 2" );
+			$prices[] = self::price( $multibuy['price'] ?? null, "$sku: multibuy" ) + array(
+				'eligibleQuantity'  => array( '@type' => 'QuantitativeValue', 'minValue' => $count, 'unitCode' => 'C62' ),
+				'referenceQuantity' => self::quantity( $count, 'C62' ),
+			) + self::dates( $multibuy, "$sku: multibuy" );
+		}
+		return $prices;
+	}
+
+	private static function price( $value, string $where ): array {
+		return array( '@type' => 'UnitPriceSpecification', 'price' => self::amount( $value, $where ), 'priceCurrency' => 'SEK' );
+	}
+
+	/** Kronor as text with two decimals, because text cannot turn 24.90 into 24.899999. */
+	private static function amount( $value, string $where ): string {
+		self::demand( ( is_int( $value ) || is_float( $value ) || is_string( $value ) ) && preg_match( '/^\d+(\.\d+)?$/D', (string) $value ), "$where is not a number such as 24.90" );
+		$text = number_format( (float) $value, 2, '.', '' );
+		self::demand( (float) $text > 0, "$where must be more than zero" );
+		return $text;
+	}
+
+	private static function quantity( $amount, string $unit ): array {
+		return array( '@type' => 'QuantitativeValue', 'value' => $amount, 'unitCode' => $unit );
+	}
+
+	private static function dates( array $given, string $where ): array {
+		$dates = array();
+		foreach ( array( 'from' => 'validFrom', 'through' => 'validThrough' ) as $key => $name ) {
+			if ( isset( $given[ $key ] ) ) {
+				$pattern = '/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2}))?$/D';
+				self::demand( is_string( $given[ $key ] ) && preg_match( $pattern, $given[ $key ] ), "$where: $key is a date, or a time with a time zone" );
+				$dates[ $name ] = $given[ $key ];
+			}
+		}
+		return $dates;
+	}
+
+	private static function filled( array $from, string $key ): bool {
+		return isset( $from[ $key ] ) && is_string( $from[ $key ] ) && '' !== trim( $from[ $key ] );
+	}
+
+	private static function is_https( $url ): bool {
+		return is_string( $url ) && 0 === strpos( $url, 'https://' ) && strlen( $url ) > 8;
+	}
+
+	private static function demand( $holds, string $problem ): void {
+		if ( ! $holds ) {
+			throw new InvalidArgumentException( $problem );
+		}
+	}
+}
+
+}

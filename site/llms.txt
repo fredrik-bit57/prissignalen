@@ -1,0 +1,10 @@
+# Prissignalen
+
+> Svensk webbplats som visar priser över tid, utan reklam. Prissignalen har också tagit fram Öppen prislapp, en öppen standard för butiker som vill dela sina priser.
+
+## Öppen prislapp
+
+- [Instruktion för AI-assistenter](https://prissignalen.se/oppen-prislapp/verktyg/ai.md): så hjälper du en butik att dela sina priser
+- [Standarden](https://prissignalen.se/oppen-prislapp/): alla fält, regler och exempel
+- [Manifestet](https://prissignalen.se/oppen-prislapp/manifest-0.4.html): det som butiken säger ja till
+- [Verktyg](https://prissignalen.se/oppen-prislapp/verktyg/): tillägg och kodbibliotek

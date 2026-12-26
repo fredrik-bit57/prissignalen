@@ -32,6 +32,7 @@ jobs:
       group: pages
     steps:
       - uses: actions/checkout@v6
+      - run: woocommerce/build.sh
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

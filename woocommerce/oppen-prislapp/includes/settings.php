@@ -1,0 +1,163 @@
+<?php
+/**
+ * The page under WooCommerce where the store says yes, or stops.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+const OPPEN_PRISLAPP_PAGE = 'oppen-prislapp';
+
+add_action(
+	'admin_menu',
+	function () {
+		add_submenu_page( 'woocommerce', 'Öppen prislapp', 'Öppen prislapp', 'manage_woocommerce', OPPEN_PRISLAPP_PAGE, 'oppen_prislapp_show_page' );
+	},
+	60
+);
+
+add_filter(
+	'plugin_action_links_oppen-prislapp/oppen-prislapp.php',
+	fn( $links ) => array_merge( array( '<a href="' . esc_url( oppen_prislapp_page_url() ) . '">Inställningar</a>' ), $links )
+);
+
+function oppen_prislapp_page_url(): string {
+	return admin_url( 'admin.php?page=' . OPPEN_PRISLAPP_PAGE );
+}
+
+/** What is wrong with the answers on the page, in words for the store. */
+function oppen_prislapp_mistakes( array $store ): array {
+	$mistakes = array();
+	if ( ! $store['yes'] ) {
+		return $mistakes;
+	}
+	if ( '' === $store['company'] ) {
+		$mistakes[] = 'Skriv företaget som säger ja.';
+	}
+	if ( '' !== $store['org_number'] && ! preg_match( '/^\d{6}-\d{4}$/D', $store['org_number'] ) ) {
+		$mistakes[] = 'Skriv organisationsnumret som 556000-0000, eller lämna fältet tomt.';
+	}
+	return $mistakes;
+}
+
+add_action(
+	'admin_post_oppen_prislapp',
+	function () {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( 'Du får inte ändra butikens inställningar.', '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'oppen_prislapp' );
+		$given = fn( $name ) => sanitize_text_field( wp_unslash( $_POST[ $name ] ?? '' ) );
+		$store = array(
+			'yes'        => '1' === $given( 'yes' ),
+			'company'    => $given( 'company' ),
+			'org_number' => $given( 'org_number' ),
+			'contact'    => sanitize_email( $given( 'contact' ) ),
+		);
+		// With a mistake in it, the rest is still kept, but nothing is shared.
+		$store['yes'] = $store['yes'] && ! oppen_prislapp_mistakes( $store );
+		update_option( 'oppen_prislapp_store', $store );
+		if ( $store['yes'] ) {
+			oppen_prislapp_start();
+		} else {
+			oppen_prislapp_stop();
+		}
+		$mistake = '1' === $given( 'yes' ) && ! $store['yes'];
+		wp_safe_redirect( add_query_arg( $mistake ? 'mistake' : 'saved', '1', oppen_prislapp_page_url() ) );
+		exit;
+	}
+);
+
+/** Asks for the file like a visitor would, because a web server or a security plugin can stop it on the way. */
+function oppen_prislapp_reaches_visitors(): bool {
+	$answer = wp_remote_get( add_query_arg( 'kontroll', time(), home_url( OPPEN_PRISLAPP_PERMISSION ) ), array( 'timeout' => 10 ) );
+	$file   = json_decode( wp_remote_retrieve_body( $answer ), true );
+	return 200 === wp_remote_retrieve_response_code( $answer ) && OppenPrislapp::TERMS === ( $file['terms'] ?? '' );
+}
+
+function oppen_prislapp_notice( string $kind, string $text ): void {
+	printf( '<div class="notice notice-%s"><p>%s</p></div>', esc_attr( $kind ), esc_html( $text ) );
+}
+
+function oppen_prislapp_show_status(): void {
+	$result = get_option( 'oppen_prislapp_result' );
+	if ( ! $result || ! is_readable( oppen_prislapp_path( 'priser.json' ) ) ) {
+		oppen_prislapp_notice( 'info', 'Prisfilen skrivs för första gången. Ladda om sidan om en stund.' );
+		return;
+	}
+	$reached = oppen_prislapp_reaches_visitors();
+	if ( ! $reached ) {
+		oppen_prislapp_notice(
+			'warning',
+			'Filen gick inte att läsa från webbplatsen. Kontrollera att permalänkar är påslagna under Inställningar, och att inget säkerhetstillägg stoppar ' . OPPEN_PRISLAPP_PERMISSION . '.'
+		);
+	}
+	$mail = 'mailto:hej@prissignalen.se?subject=' . rawurlencode( 'Ny butik med Öppen prislapp' ) . '&body=' . rawurlencode( home_url( OPPEN_PRISLAPP_PERMISSION ) );
+	?>
+	<h2><?php echo esc_html( $reached ? 'Priserna delas' : 'Prisfilen är klar' ); ?></h2>
+	<p>
+		<?php echo esc_html( sprintf( '%d priser är med, senast uppdaterade %s. Filen uppdateras en gång i timmen.', $result['count'], wp_date( 'j F H:i', $result['time'] ) ) ); ?>
+		<?php echo esc_html( $result['left'] ? sprintf( '%d varor är inte med, för att de saknar ett fast pris eller är av en sort som inte stöds.', $result['left'] ) : '' ); ?>
+	</p>
+	<p>
+		<a href="<?php echo esc_url( home_url( OPPEN_PRISLAPP_PERMISSION ) ); ?>">Butikens ja</a> ·
+		<a href="<?php echo esc_url( home_url( OPPEN_PRISLAPP_PRICES ) ); ?>">Prisfilen</a>
+	</p>
+	<p><a class="button" href="<?php echo esc_url( $mail ); ?>">Mejla Prissignalen för att komma med på listan</a></p>
+	<?php
+}
+
+function oppen_prislapp_show_page(): void {
+	$store     = oppen_prislapp_store();
+	$obstacles = oppen_prislapp_obstacles();
+	echo '<div class="wrap"><h1>Öppen prislapp</h1>';
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	if ( isset( $_GET['mistake'] ) ) {
+		foreach ( oppen_prislapp_mistakes( array( 'yes' => true ) + $store ) as $mistake ) {
+			oppen_prislapp_notice( 'error', $mistake );
+		}
+	} elseif ( isset( $_GET['saved'] ) ) {
+		oppen_prislapp_notice( 'success', $store['yes'] ? 'Sparat.' : 'Sparat. Butikens priser delas inte.' );
+	}
+	// phpcs:enable
+	foreach ( $obstacles as $obstacle ) {
+		oppen_prislapp_notice( 'error', $obstacle . ' Priserna kan inte delas förrän det är ändrat.' );
+	}
+	if ( oppen_prislapp_is_on() ) {
+		oppen_prislapp_show_status();
+	}
+	?>
+	<p>Med Öppen prislapp får vem som helst läsa, jämföra och följa butikens priser. Tillägget delar varornas namn, artikelnummer, streckkod, pris, lagerstatus och adress. Kommande reor delas inte förrän de har börjat.</p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="oppen_prislapp">
+		<?php wp_nonce_field( 'oppen_prislapp' ); ?>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><label for="company">Företaget som säger ja</label></th>
+				<td><input class="regular-text" id="company" name="company" value="<?php echo esc_attr( $store['company'] ); ?>" placeholder="Butiken Exempel AB"></td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="org_number">Organisationsnummer</label></th>
+				<td>
+					<input id="org_number" name="org_number" value="<?php echo esc_attr( $store['org_number'] ); ?>" placeholder="559999-9999">
+					<p class="description">Frivilligt. Har du enskild firma, lämna tomt. Numret är då ditt personnummer, och filen kan läsas av alla.</p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="contact">E-post för frågor om priser</label></th>
+				<td>
+					<input class="regular-text" type="email" id="contact" name="contact" value="<?php echo esc_attr( $store['contact'] ); ?>">
+					<p class="description">Adressen blir offentlig. Använd en gemensam adress, inte en persons.</p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row">Butikens ja</th>
+				<td>
+					<label><input type="checkbox" name="yes" value="1" <?php checked( $store['yes'] ); ?>> Företaget säger ja till <a href="<?php echo esc_url( OppenPrislapp::TERMS ); ?>">manifestet</a>, och jag får bestämma det.</label>
+					<p class="description">Vem som helst får då hämta, spara, jämföra och dela priserna, även kommersiellt. Ta bort bocken för att sluta. Priser som redan har hämtats får finnas kvar.</p>
+				</td>
+			</tr>
+		</table>
+		<?php submit_button( 'Spara' ); ?>
+	</form></div>
+	<?php
+}

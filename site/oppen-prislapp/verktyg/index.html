@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verktyg för butiker, Öppen prislapp</title>
+    <meta name="description" content="Tillägg, mallar och kod för butiker som vill dela sina priser med Öppen prislapp." />
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../page.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <p class="notice">Verktygen är nya och har inte använts i någon riktig butik ännu.</p>
+    <header><a class="brand" href="../">Öppen prislapp</a></header>
+    <main>
+      <h1>Verktyg för butiker</h1>
+      <p class="lead">Välj det som passar er butik. Allt är gratis, och inget delas förrän ni säger ja till <a href="../manifest-0.4.html">manifestet</a>.</p>
+
+      <h2 id="woocommerce">WooCommerce</h2>
+      <p>Ett tillägg som sköter allt. Priserna uppdateras en gång i timmen.</p>
+      <ol>
+        <li><a href="oppen-prislapp-woocommerce.zip" download>Hämta tillägget</a>.</li>
+        <li>Gå till Tillägg, Lägg till nytt, Ladda upp tillägg i WordPress. Välj filen och aktivera.</li>
+        <li>Gå till WooCommerce, Öppen prislapp. Fyll i företaget och kryssa i butikens ja.</li>
+      </ol>
+      <p class="quiet">Testat med WordPress 7.2 och WooCommerce 11. Jämförpris, pant, medlemspriser och flerköp är inte med ännu.</p>
+
+      <h2 id="shopify">Shopify</h2>
+      <p>En mall som läggs in i temat. Det behövs ingen app.</p>
+      <ol>
+        <li>Öppna <a href="page.oppen-prislapp.liquid" download>mallen</a>. Gå till Webbutik, Teman, Redigera kod. Lägg till en ny mall av typen <code>page</code> i formatet <code>liquid</code> med namnet <code>oppen-prislapp</code>, och klistra in innehållet.</li>
+        <li>Fyll i företaget överst i mallen. Ändra <code>ja</code> till <code>true</code> när företaget säger ja.</li>
+        <li>Lägg till två sidor med mallen, med namnen <code>oppen-prislapp</code> och <code>oppen-prislapp-priser</code>.</li>
+        <li>Lägg till en URL-omdirigering från <code>/oppen-prislapp.json</code> till <code>/pages/oppen-prislapp</code>.</li>
+      </ol>
+      <p class="quiet">Mallen är testad med påhittade varor, men inte i en riktig Shopify-butik. Byter ni tema behöver den läggas in igen. Jämförelsepriset i Shopify är inte med, eftersom det inte säger vad varan har kostat.</p>
+
+      <h2 id="andra">Andra plattformar</h2>
+      <p>Magento, PrestaShop, OpenCart och liknande har ofta redan det som behövs: märkta produktsidor eller en produktfil till Google. Då räcker det med filen <a href="#fil">här nedanför</a>. Lägg den högst upp på webbplatsen.</p>
+      <p>Hyr ni butiken av till exempel Abicart, Quickbutik eller Wikinggruppen, fråga supporten om filen kan läggas där, eller om adressen kan omdirigeras. Hör gärna av er till <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a> om det tar stopp.</p>
+
+      <h2 id="fil">Gör filen med butikens ja</h2>
+      <p>För butiker som redan har priserna på en öppen adress. Tillägget och mallen ovan gör filen själva.</p>
+      <form id="permission-form">
+        <p><label for="name">Butikens namn</label><input id="name" name="name" required /></p>
+        <p><label for="url">Webbplatsens adress</label><input id="url" name="url" type="url" placeholder="https://www.butiken.example" pattern="https://.+" required /></p>
+        <p><label for="company">Företaget som säger ja</label><input id="company" name="company" required /></p>
+        <p><label for="contact">E-post för frågor om priser</label><input id="contact" name="contact" type="email" /><span class="quiet">Frivilligt. Adressen blir offentlig, så använd en gemensam.</span></p>
+        <p><label for="format">Var finns priserna?</label>
+          <select id="format" name="format">
+            <option value="product-pages">På produktsidorna, med schema.org-märkning</option>
+            <option value="google-products">I en produktfil till Google</option>
+            <option value="price-file">I en egen prisfil</option>
+          </select></p>
+        <p><label for="prices">Adressen dit</label><input id="prices" name="prices" type="url" placeholder="https://www.butiken.example/sitemap.xml" pattern="https://.+" required /><span class="quiet">För produktsidor är det adressen till sidkartan.</span></p>
+        <p><label for="note">Saknas några varor? Skriv vilka</label><input id="note" name="note" /></p>
+        <p><label class="tick"><input type="checkbox" name="yes" required /> Företaget säger ja till <a href="../manifest-0.4.html">manifestet</a>, och jag får bestämma det.</label></p>
+        <p><button class="main">Hämta filen</button></p>
+        <p class="quiet">Uppgifterna stannar i din webbläsare.</p>
+      </form>
+      <p id="made" role="status"></p>
+
+      <h2 id="ai">Låt en AI-assistent göra det</h2>
+      <p>Kopiera instruktionen och klistra in den i ert AI-verktyg, tillsammans med vilken plattform ni har. Den säger vad assistenten ska fråga er om, vad den ska bygga och hur den kontrollerar resultatet.</p>
+      <p><button type="button" class="main" id="copy">Kopiera instruktionen</button> <span id="copied" role="status"></span></p>
+      <p>Assistenter som kan läsa webben kan få adressen i stället: <a href="ai.md">prissignalen.se/oppen-prislapp/verktyg/ai.md</a></p>
+
+      <h2 id="kod">Kod för utvecklare</h2>
+      <p>Varje bibliotek är en fil utan beroenden. De tar samma fält, ger samma filer och säger ifrån om något är fel. Fälten beskrivs i <a href="ai.md">instruktionen</a>, som går lika bra att läsa för människor.</p>
+      <table class="fields">
+        <thead><tr><th>Språk</th><th>Fil</th></tr></thead>
+        <tbody>
+          <tr><th>PHP 7.4 eller senare</th><td data-label="Fil"><a href="OppenPrislapp.php" download>OppenPrislapp.php</a></td></tr>
+          <tr><th>JavaScript, Node och webbläsare</th><td data-label="Fil"><a href="oppen-prislapp.js" download>oppen-prislapp.js</a></td></tr>
+          <tr><th>Python 3.10 eller senare</th><td data-label="Fil"><a href="oppen_prislapp.py" download>oppen_prislapp.py</a></td></tr>
+        </tbody>
+      </table>
+      <p>Källkoden finns <a href="https://github.com/fredrik-bit57/prissignalen">på GitHub</a>. Biblioteken och mallen har <a href="LICENSE.txt">MIT-licens</a>, och tillägget till WooCommerce har GPL.</p>
+
+      <h2>När det är klart</h2>
+      <p><a href="../#check">Kontrollera filen</a> och mejla adressen till <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a>, så lägger vi till butiken på listan.</p>
+    </main>
+    <footer><p>Saknar ni ett verktyg? Skriv till <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a>.</p></footer>
+  </body>
+</html>

@@ -1,0 +1,126 @@
+# Öppen prislapp 0.4: instruktion för AI-assistenter
+
+Du hjälper en svensk nätbutik att dela sina priser öppet enligt standarden Öppen prislapp. Målet är två saker på butikens webbplats: filen `/oppen-prislapp.json`, som är butikens ja, och priser som går att läsa.
+
+Hela standarden: https://prissignalen.se/oppen-prislapp/
+
+## Fråga först
+
+1. **Säger butiken ja?** Raden `terms` i filen är ett tillstånd. Vem som helst får då hämta, spara, jämföra och dela priserna, gratis och även kommersiellt. Butiken kan sluta när den vill, men priser som redan har hämtats får finnas kvar. Visa manifestet, https://prissignalen.se/oppen-prislapp/manifest-0.4.html, och fråga om personen får bestämma detta för företaget. Publicera inget innan svaret är ja.
+2. Vilket företag säger ja? Organisationsnumret är frivilligt. Ta aldrig med det för en enskild firma, för då är det ett personnummer.
+3. Vilken e-postadress ska den som hittar ett fel skriva till? Den blir offentlig, så använd en gemensam adress.
+4. Vilken plattform har butiken, och är alla varor med?
+
+## Välj väg
+
+| Butiken har | Gör så här |
+|---|---|
+| WooCommerce | Installera tillägget: https://prissignalen.se/oppen-prislapp/verktyg/oppen-prislapp-woocommerce.zip. Skriv ingen egen kod. |
+| Shopify | Använd mallen: https://prissignalen.se/oppen-prislapp/verktyg/page.oppen-prislapp.liquid. Stegen står överst i den. |
+| En produktfil till Google på en öppen adress | Lägg bara till `oppen-prislapp.json` med formatet `google-products`. Kontrollera först att filen inte har `cost_of_goods_sold` eller annat som inte är för alla. |
+| Produktsidor med schema.org-märkning, `Product` med `Offer` och pris i källkoden | Lägg bara till filen med formatet `product-pages` och adressen till sidkartan. Prissignalen läser högst 300 varor per butik på det sättet, så en prisfil är bättre för större butiker. |
+| Egen kod, eller en plattform där ni kan köra kod | Gör en prisfil med ett av kodbiblioteken nedan. |
+| En hyrd plattform där det inte går att lägga en fil högst upp på webbplatsen | Prova en omdirigering från `/oppen-prislapp.json` till filens adress. Går inte det heller, be plattformens support om hjälp. |
+
+## Butikens ja
+
+Lägg filen på `https://butikens-adress/oppen-prislapp.json`, på samma webbplats som i `store.url`:
+
+```json
+{
+  "version": "0.4",
+  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+  "store": {
+    "name": "Butiken",
+    "url": "https://www.butiken.example",
+    "company": "Butiken Exempel AB",
+    "org_number": "559999-9999"
+  },
+  "contact": "priser@butiken.example",
+  "covers": "all",
+  "prices": [
+    { "format": "price-file", "url": "https://www.butiken.example/priser.json" }
+  ]
+}
+```
+
+- `format` är `price-file`, `google-products`, `google-local-inventory` eller `product-pages`.
+- Är inte alla varor med, skriv `"covers": "part"` och förklara i `note` vad som saknas.
+- `org_number` och `contact` får lämnas bort.
+
+## Prisfilen, med ett kodbibliotek
+
+Varje bibliotek är en enda fil utan beroenden. Hämta den till projektet, och skriv inte om den:
+
+- PHP 7.4 eller senare: https://prissignalen.se/oppen-prislapp/verktyg/OppenPrislapp.php
+- JavaScript, Node och webbläsare: https://prissignalen.se/oppen-prislapp/verktyg/oppen-prislapp.js
+- Python 3.10 eller senare: https://prissignalen.se/oppen-prislapp/verktyg/oppen_prislapp.py
+
+```php
+require 'OppenPrislapp.php';
+$products = array_map(['OppenPrislapp', 'product'], $rows);
+file_put_contents('priser.json', json_encode(OppenPrislapp::price_file($products, new DateTimeImmutable())));
+```
+
+```js
+import { product, priceFile } from "./oppen-prislapp.js";
+await writeFile("priser.json", JSON.stringify(priceFile(rows.map(product), new Date())));
+```
+
+```python
+import json
+from datetime import datetime, timezone
+import oppen_prislapp as op
+text = json.dumps(op.price_file(map(op.product, rows), datetime.now(timezone.utc)), ensure_ascii=False)
+```
+
+`permission(store, prices)` gör filen med butikens ja i alla tre språken. `store` har `name`, `url`, `company` och om ni vill `org_number`, `contact` och `note`.
+
+En vara är en rad med de här fälten, likadana i alla språk. Bara de fyra första krävs:
+
+| Fält | Betydelse |
+|---|---|
+| `sku` | Butikens eget artikelnummer. Varje variant är en egen vara med eget nummer. |
+| `name` | Varans namn. Ta med varianten, som "Tröja, röd, M". |
+| `url` | Varans sida, med https. |
+| `price` | Priset som alla betalar, i kronor med moms och utan pant. Ett tal eller en text som `"24.90"`. |
+| `gtin` | Streckkoden. Biblioteket säger ifrån om kontrollsiffran är fel. Lämna då bort den. |
+| `mpn`, `brand` | Tillverkarens artikelnummer, och varumärket. |
+| `in_stock` | `true` eller `false`. |
+| `campaign` | Ett lägre pris under en tid: `{ price, from, through, lowest_30_days }`. `price` på varan är då priset utan kampanj. Minst ett av datumen behövs. `lowest_30_days` är det lägsta priset de senaste 30 dagarna före sänkningen. |
+| `regular_price` | Ordinarie pris, när varan är nedsatt utan datum. `price` är då det nedsatta priset. |
+| `member` | Medlemspris: `{ price, name, requirement, from, through }`. `requirement` säger vad som krävs, som "Gratis". |
+| `multibuy` | Flerköp: `{ count, price, from, through }`. Två för 45 kr är `{ count: 2, price: 45 }`. |
+| `pack` | Förpackningen, för jämförpris: `{ amount: 500, unit: "GRM", per_unit: "KGM" }`. Koder: KGM, GRM, LTR, MLT, MTR, C62 (styck). |
+| `deposit` | Pant i kronor. |
+| `condition` | `used`, `refurbished` eller `damaged`. Lämna bort för nya varor. |
+
+Datum är `2026-12-28`, och gäller hela dagen svensk tid, eller en tid med tidszon som `2026-12-28T08:00:00+01:00`.
+
+Biblioteken klarar inte lösvikt eller olika priser i olika butiker. Läs om det på standardens sida.
+
+## Vanliga fel
+
+- **Moms.** Många system sparar priser utan moms. Räkna om till det pris kunden ser, med rätt momssats för varan.
+- **Fel kund.** Läs priserna som en besökare som inte är inloggad. Personliga priser och företagspriser ska inte med.
+- **Kommande kampanjer.** Ta bara med dem om butiken vill visa dem i förväg.
+- **Gissningar.** Vet du inte ett värde, lämna bort fältet. Skriv aldrig noll. En vara utan pris ska inte vara med.
+- **För mycket data.** Inga inköpspriser, lagersaldon, kunder eller ordrar.
+- **Gammal fil.** Skriv om filen minst varje dag, helst varje timme. Skriv till en tillfällig fil och byt namn, så att ingen läser en halv fil.
+- **Blockering.** Filerna ska gå att hämta utan inloggning. Se till att `robots.txt`, brandväggar och botskydd släpper igenom dem.
+
+## Kontrollera innan du säger att det är klart
+
+Kör standardens egen kontroll på båda filerna. Den behöver Node:
+
+```sh
+curl -sO https://prissignalen.se/oppen-prislapp/check.js && mv check.js check.mjs
+curl -sL https://www.butiken.example/oppen-prislapp.json -o fil.json
+node --input-type=module -e 'import { check } from "./check.mjs"; import { readFileSync } from "node:fs"; console.log(check(readFileSync("fil.json", "utf8")));'
+```
+
+`errors` ska vara tom. Utan Node: klistra in filen på https://prissignalen.se/oppen-prislapp/#check
+
+Jämför sedan minst fem varor i filen med priserna på webbplatsen: en vanlig, en nedsatt, en med varianter, en som är slut och en med annan momssats om det finns.
+
+Säg till sist åt butiken att mejla adressen till sin `oppen-prislapp.json` till hej@prissignalen.se, för att komma med på listan. Skicka inte mejlet åt dem utan att fråga.

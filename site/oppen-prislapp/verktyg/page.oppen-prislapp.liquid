@@ -1,0 +1,135 @@
+{%- layout none -%}
+{%- comment -%}
+  Öppen prislapp 0.4 för Shopify. https://prissignalen.se/oppen-prislapp/verktyg/
+  SPDX-License-Identifier: MIT
+
+  1. Fyll i raderna nedan. Ändra ja till true när företaget säger ja till manifestet:
+     https://prissignalen.se/oppen-prislapp/manifest-0.4.html
+     Vem som helst får då hämta, spara, jämföra och dela priserna, även kommersiellt.
+  2. Lägg till två sidor med den här mallen: "oppen-prislapp" och "oppen-prislapp-priser".
+  3. Lägg till en omdirigering från /oppen-prislapp.json till /pages/oppen-prislapp
+
+  Lämna organisationsnumret tomt om du har enskild firma, för då är det ditt personnummer.
+{%- endcomment -%}
+{%- assign ja = false -%}
+{%- assign foretag = "" -%}
+{%- assign organisationsnummer = "" -%}
+{%- assign kontakt = "" -%}
+{%- comment -%} Skriv här om något saknas i priserna, till exempel "Varor på beställning är inte med." {%- endcomment -%}
+{%- assign saknas = "" -%}
+
+{%- assign manifest = "https://prissignalen.se/oppen-prislapp/manifest-0.4.html" -%}
+{%- assign per_page = 250 -%}
+{%- if ja != true or foretag == blank -%}
+  {"error": "Butiken har inte sagt ja till Öppen prislapp."}
+{%- elsif page.handle == "oppen-prislapp" -%}
+  {%- assign pages = collections.all.all_products_count | divided_by: 250.0 | ceil | at_least: 1 -%}
+  {
+    "version": "0.4",
+    "terms": {{ manifest | json }},
+    "store": {
+      "name": {{ shop.name | json }},
+      "url": {{ shop.secure_url | json }},
+      "company": {{ foretag | json }}
+      {%- if organisationsnummer != blank -%}, "org_number": {{ organisationsnummer | json }}{%- endif -%}
+    },
+    {% if kontakt != blank -%}"contact": {{ kontakt | json }},{%- endif %}
+    {% if saknas != blank -%}"covers": "part", "note": {{ saknas | json }},{%- else -%}"covers": "all",{%- endif %}
+    "prices": [
+      {%- for number in (1..pages) -%}
+        {"format": "price-file", "url": {{ shop.secure_url | append: "/pages/oppen-prislapp-priser?page=" | append: number | json }}}
+        {%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    ]
+  }
+{%- else -%}
+  {%- assign zone = "now" | date: "%z" -%}
+  {%- assign hours = zone | slice: 0, 3 -%}
+  {%- assign minutes = zone | slice: 3, 2 -%}
+  {
+    "@context": "https://schema.org",
+    "@type": "DataFeed",
+    "license": {{ manifest | json }},
+    "dateModified": "{{ "now" | date: "%Y-%m-%dT%H:%M:%S" }}{{ hours }}:{{ minutes }}",
+    "dataFeedElement": [
+    {%- assign comma = "" -%}
+    {%- paginate collections.all.products by per_page -%}
+      {%- for product in collections.all.products -%}
+        {%- if product.gift_card? -%}{%- continue -%}{%- endif -%}
+        {%- for variant in product.variants -%}
+          {%- if variant.price <= 0 -%}{%- continue -%}{%- endif -%}
+          {%- assign name = product.title -%}
+          {%- unless product.has_only_default_variant -%}{%- assign name = name | append: " - " | append: variant.title -%}{%- endunless -%}
+          {%- assign sku = variant.sku | default: variant.id | append: "" -%}
+
+          {%- comment -%} Bara streckkoder med rätt kontrollsiffra tas med. {%- endcomment -%}
+          {%- assign gtin = variant.barcode | append: "" | strip -%}
+          {%- assign other = gtin | remove: "0" | remove: "1" | remove: "2" | remove: "3" | remove: "4" | remove: "5" | remove: "6" | remove: "7" | remove: "8" | remove: "9" -%}
+          {%- assign sum = 0 -%}
+          {%- if other == "" and gtin.size == 8 or gtin.size == 12 or gtin.size == 13 or gtin.size == 14 -%}
+            {%- for i in (1..gtin.size) -%}
+              {%- assign from_end = gtin.size | minus: i -%}
+              {%- assign weight = from_end | modulo: 2 | times: 2 | plus: 1 -%}
+              {%- assign index = i | minus: 1 -%}
+              {%- assign digit = gtin | slice: index | plus: 0 | times: weight -%}
+              {%- assign sum = sum | plus: digit -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- assign rest = sum | modulo: 10 -%}
+
+          {%- assign unit = "" -%}
+          {%- if variant.unit_price_measurement -%}
+            {%- assign size = variant.unit_price_measurement -%}
+            {%- case size.quantity_unit -%}
+              {%- when "g" -%}{%- assign unit = "GRM" -%}
+              {%- when "kg" -%}{%- assign unit = "KGM" -%}
+              {%- when "ml" -%}{%- assign unit = "MLT" -%}
+              {%- when "cl" -%}{%- assign unit = "CLT" -%}
+              {%- when "l" -%}{%- assign unit = "LTR" -%}
+              {%- when "cm" -%}{%- assign unit = "CMT" -%}
+              {%- when "m" -%}{%- assign unit = "MTR" -%}
+              {%- when "m2" -%}{%- assign unit = "MTK" -%}
+            {%- endcase -%}
+            {%- assign per = "" -%}
+            {%- case size.reference_unit -%}
+              {%- when "g" -%}{%- assign per = "GRM" -%}
+              {%- when "kg" -%}{%- assign per = "KGM" -%}
+              {%- when "ml" -%}{%- assign per = "MLT" -%}
+              {%- when "cl" -%}{%- assign per = "CLT" -%}
+              {%- when "l" -%}{%- assign per = "LTR" -%}
+              {%- when "cm" -%}{%- assign per = "CMT" -%}
+              {%- when "m" -%}{%- assign per = "MTR" -%}
+              {%- when "m2" -%}{%- assign per = "MTK" -%}
+            {%- endcase -%}
+            {%- if per == "" -%}{%- assign unit = "" -%}{%- endif -%}
+          {%- endif -%}
+          {{ comma }}
+          {
+            "@type": "Product",
+            "sku": {{ sku | json }},
+            "name": {{ name | json }},
+            {% if product.vendor != blank -%}"brand": {"@type": "Brand", "name": {{ product.vendor | json }}},{%- endif %}
+            {% if sum > 0 and rest == 0 and other == "" -%}"gtin": {{ gtin | json }},{%- endif %}
+            "offers": [{
+              "@type": "Offer",
+              "url": {{ shop.secure_url | append: variant.url | json }},
+              "availability": "https://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+              "priceSpecification": [{
+                "@type": "UnitPriceSpecification",
+                "price": {{ variant.price | divided_by: 100.0 }},
+                "priceCurrency": {{ cart.currency.iso_code | json }},
+                "valueAddedTaxIncluded": {{ cart.taxes_included | json }}
+                {%- if unit != "" -%}, "referenceQuantity": {
+                  "@type": "QuantitativeValue", "value": {{ size.quantity_value | json }}, "unitCode": "{{ unit }}",
+                  "valueReference": {"@type": "QuantitativeValue", "value": {{ size.reference_value | json }}, "unitCode": "{{ per }}"}
+                }{%- endif -%}
+              }]
+            }]
+          }
+          {%- assign comma = "," -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endpaginate -%}
+    ]
+  }
+{%- endif -%}
