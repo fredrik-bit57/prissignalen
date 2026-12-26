@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { check } from "../site/oppen-prislapp/check.js";
 
@@ -17,6 +17,12 @@ const PAIRS = [
   ["oppen-prislapp/index.html", "en/oppen-prislapp/index.html"],
   ["oppen-prislapp/verktyg/index.html", "en/oppen-prislapp/tools/index.html"],
   ["oppen-prislapp/verktyg/ai.md", "en/oppen-prislapp/tools/ai.md"],
+  ["oppen-prislapp/kategorier.html", "en/oppen-prislapp/categories.html"],
+  // The additions have the same number in both languages.
+  ...readdirSync(file("oppen-prislapp/utokningar/")).map((name) => [
+    `oppen-prislapp/utokningar/${name}`,
+    `en/oppen-prislapp/additions/${readdirSync(file("en/oppen-prislapp/additions/")).find((other) => parseInt(other, 10) === parseInt(name, 10))}`,
+  ]),
 ];
 
 test("prices, dates and notes are in English", () => {

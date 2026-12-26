@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Utökning 4: Jämförpris, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Utkast. Utökningen är frivillig.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/4-unit-price.html" hreflang="en" lang="en">English</a></header>
+    <main>
+      <p class="quiet"><a href="../#utokningar">Utökning 4</a></p>
+      <h1>Jämförpris</h1>
+      <p class="lead">Priset per kilo, liter eller styck.</p>
+      <p>Ange förpackningens mängd i <code>referenceQuantity</code>, och i <code>valueReference</code> den mängd som jämförpriset avser. Den som läser filen räknar ut priset. Här är det en förpackning på 1,5 liter, med jämförpris per liter:</p>
+      <pre><code>"priceSpecification": [
+  {
+    "@type": "UnitPriceSpecification",
+    "price": 24.90,
+    "priceCurrency": "SEK",
+    "referenceQuantity": {
+      "@type": "QuantitativeValue", "value": 1.5, "unitCode": "LTR",
+      "valueReference": { "@type": "QuantitativeValue", "value": 1, "unitCode": "LTR" }
+    }
+  }
+]</code></pre>
+      <p>Mängder skrivs med FN:s koder i <code>unitCode</code>: <code>KGM</code> för kilo, <code>GRM</code> gram, <code>LTR</code> liter, <code>DLT</code> deciliter, <code>CLT</code> centiliter, <code>MLT</code> milliliter, <code>MTR</code> meter, <code>MTK</code> kvadratmeter och <code>C62</code> styck.</p>
+      <p>Fältet ändrar inte vad priset gäller. Säljs varan i lösvikt används <a href="6-losvikt.html">utökning 6</a> i stället.</p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Utökning 2: Medlemspris, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Utkast. Utökningen är frivillig.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/2-member-price.html" hreflang="en" lang="en">English</a></header>
+    <main>
+      <p class="quiet"><a href="../#utokningar">Utökning 2</a></p>
+      <h1>Medlemspris</h1>
+      <p class="lead">Ett lägre pris för den som är medlem.</p>
+      <p>Lägg till ett pris med <code>validForMemberTier</code>. Skriv i <code>hasTierRequirement</code> vad som krävs, som ”Gratis” eller ”299 kr per år”. Priset får ha datum.</p>
+      <pre><code>"priceSpecification": [
+  { "@type": "UnitPriceSpecification", "price": 24.90, "priceCurrency": "SEK" },
+  {
+    "@type": "UnitPriceSpecification",
+    "price": 21.90,
+    "priceCurrency": "SEK",
+    "validForMemberTier": { "@type": "MemberProgramTier", "name": "Medlem", "hasTierRequirement": "Gratis" }
+  }
+]</code></pre>
+      <p>Personliga priser ska inte vara med.</p>
+    </main>
+  </body>
+</html>

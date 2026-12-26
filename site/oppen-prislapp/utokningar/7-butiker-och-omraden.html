@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Utökning 7: Olika priser i olika butiker, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Utkast. Utökningen är frivillig.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/7-shops-and-areas.html" hreflang="en" lang="en">English</a></header>
+    <main>
+      <p class="quiet"><a href="../#utokningar">Utökning 7</a></p>
+      <h1>Olika priser i olika butiker</h1>
+      <p class="lead">För kedjor och butiker där priset beror på var kunden handlar.</p>
+      <p>Om varje butik har egna priser gör ni en prisfil per butik och lägger till en rad för varje fil. Ange <code>shop</code> för en fysisk butik eller <code>area</code> för hemleverans till ett område. Allt i filen gäller då bara där.</p>
+      <pre><code id="example-shops">"prices": [
+  { "format": "price-file", "url": "https://www.butiken.example/priser.json" },
+  {
+    "format": "price-file",
+    "url": "https://www.butiken.example/priser/017.json",
+    "shop": {
+      "code": "017",
+      "name": "Butiken Lund",
+      "address": "Exempelgatan 1, Lund",
+      "company": "Lunds Exempelhandel AB"
+    }
+  },
+  {
+    "format": "price-file",
+    "url": "https://www.butiken.example/priser/hem-malmo.json",
+    "area": "Malmö"
+  }
+]</code></pre>
+      <p>En fil utan <code>shop</code> och <code>area</code> gäller överallt. Om samma vara också finns i en butiks egen fil gäller butikens pris där.</p>
+      <p>I kedjor där butikerna ägs var för sig skriver ni butikens eget företag i <code>company</code>, och gärna <code>org_number</code>, under <code>shop</code>. Då är det företaget som delar den butikens priser. Kedjan kan sköta filerna åt alla, men tar bara med de butiker som vill ansluta sig. Utan <code>company</code> gäller företaget under <code>store</code>.</p>
+      <p>En tjänst som inte använder utökningen hoppar över filerna med <code>shop</code> och <code>area</code>.</p>
+    </main>
+  </body>
+</html>

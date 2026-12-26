@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Utökning 6: Lösvikt och metervara, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Utkast. Utökningen är frivillig.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/6-sold-by-weight.html" hreflang="en" lang="en">English</a></header>
+    <main>
+      <p class="quiet"><a href="../#utokningar">Utökning 6</a></p>
+      <h1>Lösvikt och metervara</h1>
+      <p class="lead">För varor som säljs efter vikt, volym eller längd, som ost, frukt eller tyg.</p>
+      <p>Ange <code>unitCode</code> i varje pris på varan: <code>KGM</code> när priset gäller ett kilo, <code>LTR</code> en liter och <code>MTR</code> en meter. I exemplet kostar osten 129 kr per kilo, och en vecka i januari 109 kr:</p>
+      <pre><code>"priceSpecification": [
+  {
+    "@type": "UnitPriceSpecification",
+    "price": 129,
+    "priceCurrency": "SEK",
+    "unitCode": "KGM"
+  },
+  {
+    "@type": "UnitPriceSpecification",
+    "price": 109,
+    "priceCurrency": "SEK",
+    "unitCode": "KGM",
+    "validFrom": "2027-01-04",
+    "validThrough": "2027-01-10"
+  }
+]</code></pre>
+      <p>Alla priser på varan ska ha samma <code>unitCode</code>. En tjänst som inte använder utökningen hoppar över priserna, och visar därför aldrig kilopriset som om det gällde en hel vara.</p>
+    </main>
+  </body>
+</html>

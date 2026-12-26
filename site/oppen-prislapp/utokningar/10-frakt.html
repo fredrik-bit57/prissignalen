@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Utökning 10: Frakt, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Utkast. Utökningen är frivillig.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/10-shipping.html" hreflang="en" lang="en">English</a></header>
+    <main>
+      <p class="quiet"><a href="../#utokningar">Utökning 10</a></p>
+      <h1>Frakt</h1>
+      <p class="lead">Vad det kostar att få varan hemskickad.</p>
+      <p>Ange frakten i erbjudandet, i kronor, om den är densamma för alla kunder:</p>
+      <pre><code id="example-shipping">"shippingDetails": {
+  "@type": "OfferShippingDetails",
+  "shippingRate": { "@type": "MonetaryAmount", "value": 49, "currency": "SEK" }
+}</code></pre>
+      <p>Beror frakten på vad kunden köper eller var kunden bor, utelämna fältet.</p>
+    </main>
+  </body>
+</html>

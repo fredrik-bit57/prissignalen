@@ -32,8 +32,8 @@ const PRODUCTS = [
   { ...simple, sku: "3", price: 14, regular_price: 20, deposit: 2, in_stock: false, condition: "used", pack: { amount: 500, unit: "GRM", per_unit: "KGM" } },
   // Prices with VAT added often end in half an öre, and databases have empty texts.
   { ...simple, sku: "4", price: 12.525, gtin: "", mpn: "", brand: null, campaign: { price: "1.005", from: "2026-12-28", through: "" } },
-  { sku: "5", name: "Ost", url: "https://www.butiken.example/5", price: 129, price_for: { unit: "KGM" }, campaign: { price: 99, from: "2026-12-28", lowest_30_days: 119 }, member: { price: 89, name: "Medlem", requirement: "Gratis" } },
-  { ...simple, sku: "6", price: 14.9, price_for: { amount: 100, unit: "GRM" }, deposit: 1, categories: ["godis", "Plockgodis"], google_category: 4748 },
+  { sku: "5", name: "Ost", url: "https://www.butiken.example/5", price: 129, price_per: "KGM", campaign: { price: 99, from: "2026-12-28", lowest_30_days: 119 }, member: { price: 89, name: "Medlem", requirement: "Gratis" } },
+  { ...simple, sku: "6", price: 14.9, price_per: "MTR", deposit: 1, categories: ["godis", "Plockgodis"], google_category: 4748 },
   { ...simple, sku: "7", google_category: 418 },
 ];
 const WRONG = [
@@ -45,8 +45,8 @@ const WRONG = [
   { ...simple, pack: { amount: 500, unit: "GRM", per_unit: "LTR" } }, { ...simple, regular_price: 5 }, { ...simple, campaign: { price: 10, from: "2026-12-28" } },
   { ...simple, campaign: { price: 5, from: "2026-02-31" } }, { ...simple, campaign: { price: 5, from: "2026-12-31", through: "2026-12-01" } },
   { ...simple, categories: "mat" }, { ...simple, categories: [""] }, { ...simple, google_category: "418" },
-  { ...simple, price_for: {} }, { ...simple, price_for: { unit: "C62" } }, { ...simple, price_for: { amount: "1", unit: "KGM" } },
-  { ...simple, price_for: { unit: "KGM" }, pack: { amount: 1, unit: "KGM" } }, { ...simple, price_for: { unit: "KGM" }, multibuy: { count: 2, price: 15 } },
+  { ...simple, price_per: "C62" }, { ...simple, price_per: "kg" }, { ...simple, price_per: true },
+  { ...simple, price_per: "KGM", pack: { amount: 1, unit: "KGM" } }, { ...simple, price_per: "KGM", multibuy: { count: 2, price: 15 } },
 ];
 const WRONG_STORES = [{ ...STORE, company: "" }, { ...STORE, url: "http://a.example" }, { ...STORE, org_number: "5599999999" }, { ...STORE, org_number: "850101-1234" }];
 

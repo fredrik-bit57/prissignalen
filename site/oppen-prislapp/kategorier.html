@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kategorilistan, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Listan växer. Föreslå gärna fler kategorier.</p>
+    <header class="top"><a class="brand" href="./">Öppen prislapp</a><a href="../en/oppen-prislapp/categories.html" hreflang="en" lang="en">English</a></header>
+    <main>
+      <h1>Kategorilistan</h1>
+      <p class="lead">Koderna som butiker och tjänster kan använda för att säga vad en vara är. Hur de används står i <a href="utokningar/8-kategorier.html">utökning 8</a>.</p>
+      <p>Nya kategorier kan läggas till när som helst, utan en ny version av standarden. En kod tas aldrig bort och får aldrig en ny betydelse. Namnet kan ändras.</p>
+      <p>Saknas en kategori? Föreslå den <a href="https://github.com/fredrik-bit57/prissignalen/issues/new">på GitHub</a> eller mejla <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a>. Listan finns också som fil: <a href="kategorier.json">kategorier.json</a>.</p>
+      <table class="fields" id="category-list">
+        <thead><tr><th>Kod</th><th>Svenska</th><th>Engelska</th><th>Ingår i</th></tr></thead>
+        <tbody>
+          <tr><th><code>mat</code></th><td data-label="Svenska" lang="sv">Mat</td><td data-label="Engelska" lang="en">Food</td><td data-label="Ingår i">–</td></tr>
+          <tr><th><code>mejeri</code></th><td data-label="Svenska" lang="sv">Mejeri</td><td data-label="Engelska" lang="en">Dairy</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>mjolk</code></th><td data-label="Svenska" lang="sv">Mjölk</td><td data-label="Engelska" lang="en">Milk</td><td data-label="Ingår i"><code>mejeri</code></td></tr>
+          <tr><th><code>yoghurt</code></th><td data-label="Svenska" lang="sv">Yoghurt och fil</td><td data-label="Engelska" lang="en">Yoghurt and soured milk</td><td data-label="Ingår i"><code>mejeri</code></td></tr>
+          <tr><th><code>ost</code></th><td data-label="Svenska" lang="sv">Ost</td><td data-label="Engelska" lang="en">Cheese</td><td data-label="Ingår i"><code>mejeri</code></td></tr>
+          <tr><th><code>smor</code></th><td data-label="Svenska" lang="sv">Smör</td><td data-label="Engelska" lang="en">Butter</td><td data-label="Ingår i"><code>mejeri</code></td></tr>
+          <tr><th><code>agg</code></th><td data-label="Svenska" lang="sv">Ägg</td><td data-label="Engelska" lang="en">Eggs</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>kott</code></th><td data-label="Svenska" lang="sv">Kött och chark</td><td data-label="Engelska" lang="en">Meat and cold cuts</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>fisk</code></th><td data-label="Svenska" lang="sv">Fisk</td><td data-label="Engelska" lang="en">Fish</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>frukt-gront</code></th><td data-label="Svenska" lang="sv">Frukt och grönt</td><td data-label="Engelska" lang="en">Fruit and vegetables</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>brod</code></th><td data-label="Svenska" lang="sv">Bröd</td><td data-label="Engelska" lang="en">Bread</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>pasta</code></th><td data-label="Svenska" lang="sv">Pasta</td><td data-label="Engelska" lang="en">Pasta</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>ris</code></th><td data-label="Svenska" lang="sv">Ris</td><td data-label="Engelska" lang="en">Rice</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>flingor</code></th><td data-label="Svenska" lang="sv">Flingor och gryn</td><td data-label="Engelska" lang="en">Cereals and oats</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>fardigmat</code></th><td data-label="Svenska" lang="sv">Färdigmat</td><td data-label="Engelska" lang="en">Ready meals</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>saser</code></th><td data-label="Svenska" lang="sv">Såser</td><td data-label="Engelska" lang="en">Sauces</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>skafferi</code></th><td data-label="Svenska" lang="sv">Skafferi</td><td data-label="Engelska" lang="en">Pantry</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>godis</code></th><td data-label="Svenska" lang="sv">Godis och snacks</td><td data-label="Engelska" lang="en">Sweets and snacks</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>barnmat</code></th><td data-label="Svenska" lang="sv">Barnmat</td><td data-label="Engelska" lang="en">Baby food</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>dryck</code></th><td data-label="Svenska" lang="sv">Dryck</td><td data-label="Engelska" lang="en">Drinks</td><td data-label="Ingår i"><code>mat</code></td></tr>
+          <tr><th><code>kaffe</code></th><td data-label="Svenska" lang="sv">Kaffe</td><td data-label="Engelska" lang="en">Coffee</td><td data-label="Ingår i"><code>dryck</code></td></tr>
+          <tr><th><code>te</code></th><td data-label="Svenska" lang="sv">Te</td><td data-label="Engelska" lang="en">Tea</td><td data-label="Ingår i"><code>dryck</code></td></tr>
+          <tr><th><code>hygien</code></th><td data-label="Svenska" lang="sv">Hygien och skönhet</td><td data-label="Engelska" lang="en">Personal care and beauty</td><td data-label="Ingår i">–</td></tr>
+          <tr><th><code>stad</code></th><td data-label="Svenska" lang="sv">Städ och tvätt</td><td data-label="Engelska" lang="en">Cleaning and laundry</td><td data-label="Ingår i">–</td></tr>
+          <tr><th><code>djur</code></th><td data-label="Svenska" lang="sv">Djurmat och djurtillbehör</td><td data-label="Engelska" lang="en">Pet food and supplies</td><td data-label="Ingår i">–</td></tr>
+          <tr><th><code>elektronik</code></th><td data-label="Svenska" lang="sv">Elektronik</td><td data-label="Engelska" lang="en">Electronics</td><td data-label="Ingår i">–</td></tr>
+          <tr><th><code>tv</code></th><td data-label="Svenska" lang="sv">TV</td><td data-label="Engelska" lang="en">TV</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>horlurar</code></th><td data-label="Svenska" lang="sv">Hörlurar</td><td data-label="Engelska" lang="en">Headphones</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>hogtalare</code></th><td data-label="Svenska" lang="sv">Högtalare</td><td data-label="Engelska" lang="en">Speakers</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>mobil</code></th><td data-label="Svenska" lang="sv">Mobil</td><td data-label="Engelska" lang="en">Mobile phones</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>smartklocka</code></th><td data-label="Svenska" lang="sv">Smartklocka</td><td data-label="Engelska" lang="en">Smartwatches</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>surfplatta</code></th><td data-label="Svenska" lang="sv">Surfplatta</td><td data-label="Engelska" lang="en">Tablets</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>lasplatta</code></th><td data-label="Svenska" lang="sv">Läsplatta</td><td data-label="Engelska" lang="en">E-readers</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>dator</code></th><td data-label="Svenska" lang="sv">Dator</td><td data-label="Engelska" lang="en">Computers</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>datordelar</code></th><td data-label="Svenska" lang="sv">Datordelar</td><td data-label="Engelska" lang="en">Computer parts</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>bildskarm</code></th><td data-label="Svenska" lang="sv">Bildskärm</td><td data-label="Engelska" lang="en">Monitors</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>tangentbord</code></th><td data-label="Svenska" lang="sv">Tangentbord</td><td data-label="Engelska" lang="en">Keyboards</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>datormus</code></th><td data-label="Svenska" lang="sv">Datormus</td><td data-label="Engelska" lang="en">Computer mice</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>skrivare</code></th><td data-label="Svenska" lang="sv">Skrivare</td><td data-label="Engelska" lang="en">Printers</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>natverk</code></th><td data-label="Svenska" lang="sv">Nätverk</td><td data-label="Engelska" lang="en">Networking</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>kamera</code></th><td data-label="Svenska" lang="sv">Kamera</td><td data-label="Engelska" lang="en">Cameras</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>spel</code></th><td data-label="Svenska" lang="sv">Spel</td><td data-label="Engelska" lang="en">Gaming</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>laddare</code></th><td data-label="Svenska" lang="sv">Laddare</td><td data-label="Engelska" lang="en">Chargers</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>kablar</code></th><td data-label="Svenska" lang="sv">Kablar och adaptrar</td><td data-label="Engelska" lang="en">Cables and adapters</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>belysning</code></th><td data-label="Svenska" lang="sv">Belysning</td><td data-label="Engelska" lang="en">Lighting</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>vitvaror</code></th><td data-label="Svenska" lang="sv">Vitvaror</td><td data-label="Engelska" lang="en">Large appliances</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>koksapparater</code></th><td data-label="Svenska" lang="sv">Köksapparater</td><td data-label="Engelska" lang="en">Kitchen appliances</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+          <tr><th><code>dammsugare</code></th><td data-label="Svenska" lang="sv">Dammsugare</td><td data-label="Engelska" lang="en">Vacuum cleaners</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

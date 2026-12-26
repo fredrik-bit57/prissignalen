@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Addition 10: Shipping, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Draft. The addition is optional.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/10-frakt.html" hreflang="sv" lang="sv">Svenska</a></header>
+    <main>
+      <p class="quiet"><a href="../#additions">Addition 10</a></p>
+      <h1>Shipping</h1>
+      <p class="lead">What it costs to have the product delivered.</p>
+      <p>Give the shipping fee in the offer, in kronor, if it is the same for all customers:</p>
+      <pre><code id="example-shipping">"shippingDetails": {
+  "@type": "OfferShippingDetails",
+  "shippingRate": { "@type": "MonetaryAmount", "value": 49, "currency": "SEK" }
+}</code></pre>
+      <p>If the fee depends on what the customer buys or where the customer lives, leave the field out.</p>
+    </main>
+  </body>
+</html>

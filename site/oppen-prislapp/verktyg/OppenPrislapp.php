@@ -13,6 +13,8 @@ final class OppenPrislapp {
 	const STANDARD = 'https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html';
 	const GOOGLE_CATEGORIES = 'https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt';
 	const UNITS = array( 'GRM' => 'mass', 'KGM' => 'mass', 'MLT' => 'volume', 'CLT' => 'volume', 'DLT' => 'volume', 'LTR' => 'volume', 'MMT' => 'length', 'CMT' => 'length', 'MTR' => 'length', 'MTK' => 'area', 'C62' => 'pieces' );
+	// Sold by weight, volume or length: every price is for one kilo, one litre or one metre, and not for one item.
+	const PRICE_PER = array( 'KGM', 'LTR', 'MTR' );
 	const CONDITIONS = array( 'used' => 'UsedCondition', 'refurbished' => 'RefurbishedCondition', 'damaged' => 'DamagedCondition' );
 
 	/**
@@ -98,9 +100,6 @@ final class OppenPrislapp {
 		}
 		if ( isset( $p['deposit'] ) ) {
 			$product['additionalProperty'][] = array( '@type' => 'PropertyValue', 'propertyID' => 'pant', 'value' => self::amount( $p['deposit'], "$sku: deposit" ), 'unitText' => 'SEK' );
-		}
-		if ( isset( $p['price_for'] ) ) {
-			$product['additionalProperty'][] = array( '@type' => 'PropertyValue', 'propertyID' => 'losvikt', 'value' => true );
 		}
 
 		$offer = array( '@type' => 'Offer', 'url' => $p['url'] );
@@ -200,15 +199,11 @@ final class OppenPrislapp {
 				'referenceQuantity' => self::quantity( $count, 'C62' ),
 			) + self::dates( $multibuy, "$sku: multibuy" );
 		}
-		if ( isset( $p['price_for'] ) ) {
-			// Sold by weight: every price is for the same quantity, and not for one item.
-			$size = $p['price_for']['amount'] ?? 1;
-			$unit = $p['price_for']['unit'] ?? '';
-			self::demand( ! isset( $p['pack'] ) && ! isset( $p['multibuy'] ), "$sku: price_for cannot be used together with pack or multibuy" );
-			self::demand( ( is_int( $size ) || is_float( $size ) ) && $size > 0, "$sku: the amount in price_for is a number above zero" );
-			self::demand( in_array( self::UNITS[ $unit ] ?? '', array( 'mass', 'volume' ), true ), "$sku: the unit in price_for is a weight or a volume, such as KGM" );
+		if ( isset( $p['price_per'] ) ) {
+			self::demand( ! isset( $p['pack'] ) && ! isset( $p['multibuy'] ), "$sku: price_per cannot be used together with pack or multibuy" );
+			self::demand( in_array( $p['price_per'], self::PRICE_PER, true ), "$sku: price_per is " . implode( ', ', self::PRICE_PER ) );
 			foreach ( $prices as $i => $price ) {
-				$prices[ $i ]['referenceQuantity'] = self::quantity( $size, $unit );
+				$prices[ $i ]['unitCode'] = $p['price_per'];
 			}
 		}
 		return $prices;

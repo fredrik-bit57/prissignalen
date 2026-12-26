@@ -37,11 +37,19 @@ The site is in Swedish, with an English version under `site/en/`. The code is sh
 
 ## Öppen prislapp
 
-`site/oppen-prislapp/` is the developer page for an open, common standard that lets all stores share their prices in the same way, with a page about how it works and a file checker. The price file (`price-file`) is the standard's own, complete format; Google's files and product pages are shortcuts. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. What taking part means is in `sa-fungerar-det-0.5.html`. The substance of a published version is never changed; a new one gets a new file.
+`site/oppen-prislapp/` is the developer page for an open, common standard that lets all stores share their prices in the same way, with a page about how it works and a file checker. The price file (`price-file`) is the standard's own format; Google's files and product pages are shortcuts. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. What taking part means is in `sa-fungerar-det-0.5.html`. The substance of a published version is never changed; a new one gets a new file.
+
+### Base and additions
+
+The page itself is the base: `oppen-prislapp.json` and a price file with product, price and dates. Keep it short and stable. Everything else is a numbered, optional addition with a page of its own in `utokningar/`, and in English in `en/oppen-prislapp/additions/`. The table on the page says whether an addition is a draft and whether Prissignalen uses it.
+
+- Anyone can suggest an addition as an issue here. It is a draft until at least one store and one service use it. After that it is not changed in a way that gives older files another meaning. A number is never used again.
+- A field that puts a condition on a price goes in the price itself, or in the row under `prices` when it is about the whole file. Services skip a price or a row with a field they do not know, so a new addition cannot make their prices wrong.
+- For a new one: write both pages, add a row to both tables, add its fields to `check.js`, and to `PRICE_FIELDS` or `ROW_FIELDS` in `prissignalen-collection` when our reader uses it.
 
 ### Categories
 
-`site/oppen-prislapp/kategorier.json` is the official list. A code is never removed or renamed. For a new one, also add it to `check.js`, the tables on both pages, both `ai.md`, `site/english.js` and `processor/tags.toml` in `prissignalen-api`. `tests/standard.test.js` checks everything but the last.
+`site/oppen-prislapp/kategorier.json` is the official list, shown on `kategorier.html` and `en/oppen-prislapp/categories.html`. How categories work is addition 8, but the list is separate and grows without a new addition or version. A code is never removed and never gets a new meaning. For a new one, also add it to `check.js`, the tables on both of those pages, both `ai.md`, `site/english.js` and `processor/tags.toml` in `prissignalen-api`. `tests/standard.test.js` checks everything but the last.
 
 ### Trying before joining
 

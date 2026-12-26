@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Addition 8: Categories, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Draft. The addition is optional.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/8-kategorier.html" hreflang="sv" lang="sv">Svenska</a></header>
+    <main>
+      <p class="quiet"><a href="../#additions">Addition 8</a></p>
+      <h1>Categories</h1>
+      <p class="lead">Makes products easier to find. A large store can also divide its prices by category.</p>
+      <p>The codes are in <a href="../categories.html">the list of categories</a>. It is separate from the version of the standard, so that new categories can be added at any time.</p>
+      <p>Put the product’s codes in <code>category</code>. Choose the category that fits best. A product in <code>mjolk</code> (milk) also counts as <code>mejeri</code> (dairy) and <code>mat</code> (food), so those can be left out.</p>
+      <pre><code id="example-categories">"category": [
+  "mjolk",
+  "Lokala varor",
+  {
+    "@type": "CategoryCode",
+    "codeValue": "418",
+    "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt"
+  }
+]</code></pre>
+      <p>The store can add categories of its own as plain text, such as “Lokala varor” (local products) in the example. Not every service uses them. Stores that already have Google’s categories can include the number as in the example, where 418 is Google’s number for milk.</p>
+      <h2>One price file per category</h2>
+      <p>For most stores, a single price file is easiest. A store that divides its products between several files can say in <code>categories</code> which categories each file has. A service can then fetch only what it needs. Only codes from the list are used here. A file without <code>categories</code> can have anything in it. Each product should only be in one of these files.</p>
+      <pre><code id="example-split">"prices": [
+  { "format": "price-file", "url": "https://www.butiken.example/priser/mat.json", "categories": ["mat"] },
+  { "format": "price-file", "url": "https://www.butiken.example/priser/hem.json", "categories": ["stad", "hygien"] },
+  { "format": "price-file", "url": "https://www.butiken.example/priser/ovrigt.json" }
+]</code></pre>
+    </main>
+  </body>
+</html>

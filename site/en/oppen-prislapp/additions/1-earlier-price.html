@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Addition 1: Earlier price and regular price, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Draft. The addition is optional.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/1-tidigare-pris.html" hreflang="sv" lang="sv">Svenska</a></header>
+    <main>
+      <p class="quiet"><a href="../#additions">Addition 1</a></p>
+      <h1>Earlier price and regular price</h1>
+      <p class="lead">Shows what a reduced product cost before.</p>
+      <p>Add a price with <code>priceType</code>. It says what the product cost, and is not what the customer pays today. In the example, the soft drink costs 19.90 kr, and 14.90 kr for one week in January.</p>
+      <pre><code>"priceSpecification": [
+  { "@type": "UnitPriceSpecification", "price": 19.90, "priceCurrency": "SEK" },
+  {
+    "@type": "UnitPriceSpecification",
+    "price": 14.90,
+    "priceCurrency": "SEK",
+    "validFrom": "2027-01-04",
+    "validThrough": "2027-01-10"
+  },
+  {
+    "@type": "UnitPriceSpecification",
+    "price": 18.90,
+    "priceCurrency": "SEK",
+    "priceType": "https://schema.org/StrikethroughPrice",
+    "validFrom": "2027-01-04",
+    "validThrough": "2027-01-10"
+  }
+]</code></pre>
+      <p><code>https://schema.org/StrikethroughPrice</code> is the lowest price in the 30 days before the reduction. Give it the same dates as the campaign.</p>
+      <p><code>https://schema.org/RegularPrice</code> is the regular price, if it is a different one.</p>
+    </main>
+  </body>
+</html>

@@ -25,11 +25,12 @@
 
       <h2>Varför standarden behövs</h2>
       <p>Det finns redan sätt att beskriva priser. Många butiker märker upp sina sidor med schema.org eller skickar en produktfil till Google. Det som saknas är ett tydligt svar: får andra hämta priserna, spara dem och visa hur de ändras?</p>
-      <p>Öppen prislapp ger det svaret och har ett eget, fullständigt format för priserna, som bygger på schema.org. Butiker som redan har priserna i ett annat format kan använda det. Målet är också en gemensam standard, så att alla butiker kan dela sina priser på samma sätt.</p>
+      <p>Öppen prislapp ger det svaret och har ett eget format för priserna, som bygger på schema.org. Målet är också en gemensam standard, så att alla butiker kan dela sina priser på samma sätt.</p>
 
       <h2>Så ansluter sig en butik</h2>
       <p><strong>Det enklaste är att börja med <a href="verktyg/">våra färdiga verktyg</a>.</strong> Där finns ett tillägg till WooCommerce, en mall till Shopify, kod för utvecklare och en färdig instruktion till AI-assistenter. Resten av sidan beskriver hur filerna ser ut.</p>
-      <p>Standarden består av två filer. <code>oppen-prislapp.json</code> är liten och visar var priserna finns. <a href="#prisfilen">Prisfilen</a> innehåller alla varor och priser. Den som redan har priserna i en produktfil till Google eller i märkta produktsidor kan <a href="#genvagar">hänvisa till dem i stället</a>.</p>
+      <p>Standarden har en kort <strong>bas</strong> och valfria <strong>utökningar</strong>. Basen är två filer: <code>oppen-prislapp.json</code>, som visar var priserna finns, och <a href="#prisfilen">prisfilen</a>, med varor och priser. Mer behövs inte för att ansluta sig. Vill butiken dela mer, till exempel medlemspriser eller flerköp, finns det en <a href="#utokningar">utökning</a> för det.</p>
+      <p>Har ni redan priserna i en produktfil till Google eller i märkta produktsidor? Då kan ni <a href="utokningar/12-google-fil.html">hänvisa till Googles fil</a> eller <a href="utokningar/13-produktsidor.html">till produktsidorna</a> i stället för att göra en prisfil.</p>
 
       <h2>Filen <code>oppen-prislapp.json</code></h2>
       <p>Lägg filen <code>oppen-prislapp.json</code> i webbplatsens rotkatalog, så att den får en adress som <code>https://www.butiken.example/oppen-prislapp.json</code>. Filen visar att priserna får användas och var de finns. Den gäller bara den webbplats som den ligger på, och det ska vara samma webbplats som i <code>url</code> under <code>store</code>. Priserna får ligga på en annan adress.</p>
@@ -57,16 +58,99 @@
           <tr><th><code>standard</code></th><td data-label="Betydelse">Adressen till <a href="sa-fungerar-det-0.5.html">Så fungerar Öppen prislapp</a>, precis som i exemplet. Där ser alla vad de får göra med priserna.</td></tr>
           <tr><th><code>covers</code></th><td data-label="Betydelse"><code>all</code> när alla varor är med, annars <code>part</code>. Skriv då i <code>note</code> vad som saknas.</td></tr>
           <tr><th><code>contact</code></th><td data-label="Betydelse">Frivilligt. E-postadress för den som hittar ett fel. Använd en gemensam adress, inte en persons.</td></tr>
-          <tr><th><code>prices</code></th><td data-label="Betydelse">Var priserna finns: en rad med <code>format</code> och <code>url</code> för varje fil. Formatet är <code>price-file</code> för <a href="#prisfilen">prisfilen</a>. De andra formaten finns under <a href="#genvagar">Genvägar</a>.</td></tr>
+          <tr><th><code>prices</code></th><td data-label="Betydelse">Var priserna finns: en rad för varje prisfil, med <code>format</code>, som är <code>price-file</code>, och filens adress i <code>url</code>.</td></tr>
         </tbody>
       </table>
 
       <h2 id="prisfilen">Prisfilen</h2>
-      <p>Prisfilen är standardens eget format för varor och priser, <code>price-file</code>. Den har plats för allt som en prislapp i butiken visar: kampanjer, medlemspriser, flerköp, jämförpris, pant och lösvikt. Det går att läsa filen utan att känna till något annat format.</p>
-      <p>Filen är i JSON-format med teckenkodningen UTF-8 och använder begrepp från <a href="https://schema.org/DataFeed">schema.org</a>. Den får ha vilket namn och vilken https-adress som helst, och den får vara packad med gzip. En fil med 15 000 varor är ungefär 9 MB, och under 1 MB när den är packad. Varorna får också delas upp på flera prisfiler, med en rad för varje fil i <code>prices</code>.</p>
-      <h3>Exempel</h3>
-      <p>Varorna och priserna är påhittade. Mjölken kostar 24,90 kr. Medlemmar betalar 21,90 kr under en vecka, och två kostar 45 kr. Läsken kostar 19,90 kr plus 2 kr i pant. Nästa vecka kostar den 14,90 kr, högst två per kund. Osten säljs i lösvikt och kostar 129 kr per kilo.</p>
-      <pre><code id="example-prices">{
+      <p>Prisfilen innehåller varor och priser. Den är i JSON-format med teckenkodningen UTF-8 och använder begrepp från <a href="https://schema.org/DataFeed">schema.org</a>. Den får ha vilken https-adress som helst.</p>
+      <p>Varan och priserna i exemplet är påhittade. Mjölken kostar 24,90 kr, och en vecka i januari 19,90 kr.</p>
+      <pre><code id="example-base">{
+  "@context": "https://schema.org",
+  "@type": "DataFeed",
+  "license": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
+  "dateModified": "2026-12-28T06:00:00+01:00",
+  "dataFeedElement": [
+    {
+      "@type": "Product",
+      "sku": "10482",
+      "gtin": "7312345678909",
+      "name": "Mellanmjölk 1,5 l",
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://www.butiken.example/mellanmjolk-10482",
+          "availability": "https://schema.org/InStock",
+          "priceSpecification": [
+            { "@type": "UnitPriceSpecification", "price": 24.90, "priceCurrency": "SEK" },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": 19.90,
+              "priceCurrency": "SEK",
+              "validFrom": "2027-01-04",
+              "validThrough": "2027-01-10"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre>
+      <button type="button" data-example="example-base">Prova exemplet i kontrollen</button>
+      <table class="fields">
+        <thead><tr><th>Fält</th><th>Betydelse</th></tr></thead>
+        <tbody>
+          <tr><th><code>license</code></th><td data-label="Betydelse">Krävs. Samma adress som i <code>standard</code> i <code>oppen-prislapp.json</code>.</td></tr>
+          <tr><th><code>dateModified</code></th><td data-label="Betydelse">Krävs. Tidpunkten då priserna gällde, med tidszon. Uppdatera den varje dag, även när inga priser har ändrats. Då syns det att priserna fortfarande gäller.</td></tr>
+          <tr><th><code>sku</code></th><td data-label="Betydelse">Krävs. Butikens eget artikelnummer. Varje variant, som en storlek eller färg, är en egen vara med eget nummer.</td></tr>
+          <tr><th><code>name</code></th><td data-label="Betydelse">Krävs. Varans namn, med variant och storlek.</td></tr>
+          <tr><th><code>url</code></th><td data-label="Betydelse">Krävs. Adressen till varans sida, med https.</td></tr>
+          <tr><th><code>price</code></th><td data-label="Betydelse">Krävs. Priset som alla betalar för en vara, i kronor med moms. Punkt som decimaltecken och högst två decimaler. <code>priceCurrency</code> är <code>SEK</code>.</td></tr>
+          <tr><th><code>validFrom</code>, <code>validThrough</code></th><td data-label="Betydelse">För kampanjer: första och sista dagen, svensk tid. Det går också att ange tider med tidszon. Ett pris med datum har företräde framför ett pris utan datum, och två sådana priser får inte gälla samtidigt.</td></tr>
+          <tr><th><code>gtin</code></th><td data-label="Betydelse">Streckkoden, med 8, 12, 13 eller 14 siffror. Med den går varan säkert att jämföra mellan butiker, så ta med den om ni kan.</td></tr>
+          <tr><th><code>brand</code>, <code>mpn</code></th><td data-label="Betydelse">Varumärket, som <code>{ "@type": "Brand", "name": "Exempelmejeriet" }</code>, och tillverkarens artikelnummer.</td></tr>
+          <tr><th><code>availability</code></th><td data-label="Betydelse"><code>https://schema.org/InStock</code> när varan finns i lager, annars <code>https://schema.org/OutOfStock</code>.</td></tr>
+        </tbody>
+      </table>
+      <p>Utelämna uppgifter som ni inte känner till, i stället för att skriva noll.</p>
+      <p>En fil med 15 000 varor är ungefär 9 MB, och under 1 MB när den är packad med gzip. Den får vara packad. Varorna får också delas upp på flera filer.</p>
+
+      <h2 id="utokningar">Utökningar</h2>
+      <p>Varje utökning är frivillig, både för butiker och för dem som läser priserna. En butik kan börja med basen och lägga till det som passar senare.</p>
+      <table class="fields additions">
+        <thead><tr><th>Nummer</th><th>Utökning</th><th>Läge</th><th>Används av Prissignalen</th></tr></thead>
+        <tbody>
+          <tr><th>1</th><td data-label="Utökning"><a href="utokningar/1-tidigare-pris.html">Tidigare pris och ordinarie pris</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Nej, vi visar de priser vi själva har läst</td></tr>
+          <tr><th>2</th><td data-label="Utökning"><a href="utokningar/2-medlemspris.html">Medlemspris</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Ja</td></tr>
+          <tr><th>3</th><td data-label="Utökning"><a href="utokningar/3-flerkop.html">Flerköp och högsta antal</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Ja, men inte flerköp bara för medlemmar</td></tr>
+          <tr><th>4</th><td data-label="Utökning"><a href="utokningar/4-jamforpris.html">Jämförpris</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Ja</td></tr>
+          <tr><th>5</th><td data-label="Utökning"><a href="utokningar/5-pant.html">Pant</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Ja</td></tr>
+          <tr><th>6</th><td data-label="Utökning"><a href="utokningar/6-losvikt.html">Lösvikt och metervara</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Ja</td></tr>
+          <tr><th>7</th><td data-label="Utökning"><a href="utokningar/7-butiker-och-omraden.html">Olika priser i olika butiker</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Ja</td></tr>
+          <tr><th>8</th><td data-label="Utökning"><a id="kategorier" href="utokningar/8-kategorier.html">Kategorier</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Ja, men inte Googles nummer</td></tr>
+          <tr><th>9</th><td data-label="Utökning"><a href="utokningar/9-skick.html">Begagnade, renoverade och skadade varor</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Nej, vi hoppar över dem</td></tr>
+          <tr><th>10</th><td data-label="Utökning"><a href="utokningar/10-frakt.html">Frakt</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Nej, vi visar priser utan frakt</td></tr>
+          <tr><th>11</th><td data-label="Utökning"><a href="utokningar/11-signerad-prisfil.html">Signerad prisfil</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Ja</td></tr>
+          <tr><th>12</th><td data-label="Utökning"><a id="genvagar" href="utokningar/12-google-fil.html">Produktfilen till Google</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Ja</td></tr>
+          <tr><th>13</th><td data-label="Utökning"><a href="utokningar/13-produktsidor.html">Märkta produktsidor</a></td><td data-label="Läge">Utkast</td><td data-label="Används av Prissignalen">Ja, högst 300 varor per butik</td></tr>
+        </tbody>
+      </table>
+      <p>Ett utkast kan ändras. En utökning är antagen när minst en butik och en tjänst använder den. Därefter ändras den inte så att äldre filer får en annan betydelse. Ett nummer används aldrig igen.</p>
+      <h3 id="okanda-falt">Så hanteras det som är okänt</h3>
+      <p>En ny utökning ska aldrig göra priserna fel för den som inte känner till den. Därför följer alla som läser filerna tre regler:</p>
+      <ul>
+        <li>Ett okänt fält i ett <strong>pris</strong> betyder att priset har ett villkor. Hoppa över det priset. Finns inget annat pris, hoppa över varan.</li>
+        <li>Ett okänt fält eller ett okänt format i en <strong>rad under <code>prices</code></strong> betyder att filen gäller något särskilt. Hoppa över den raden.</li>
+        <li>Ett okänt fält <strong>någon annanstans</strong> är bara mer information. Hoppa över fältet och läs resten.</li>
+      </ul>
+      <p>Tre fält från utökningarna räknas därför som kända av alla, eftersom de inte ändrar vad priset gäller: <code>referenceQuantity</code> i ett pris utan andra villkor, och <code>signature</code> och <code>categories</code> i en rad. I basen är alla varor nya. Ett erbjudande där <code>itemCondition</code> är något annat än <code>https://schema.org/NewCondition</code> hoppas över av den som inte använder utökning 9.</p>
+      <h3>Föreslå en utökning</h3>
+      <p>Vem som helst kan föreslå en utökning <a href="https://github.com/fredrik-bit57/prissignalen/issues/new">på GitHub</a>. Beskriv vad den är till för och visa ett exempel. Ett villkor för priset ska ligga i själva priset eller i raden under <code>prices</code>, så att reglerna ovan fungerar. Vi håller utökningarna få, så att tjänsterna hinner stödja dem.</p>
+      <h3>Exempel med flera utökningar</h3>
+      <details>
+        <summary>Visa exemplet</summary>
+        <p>Mjölken kostar 24,90 kr. Medlemmar betalar 21,90 kr under en vecka, och två kostar 45 kr. Läsken kostar 19,90 kr plus 2 kr i pant. Nästa vecka kostar den 14,90 kr, högst två per kund. Osten säljs i lösvikt och kostar 129 kr per kilo.</p>
+        <pre><code id="example-prices">{
   "@context": "https://schema.org",
   "@type": "DataFeed",
   "license": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
@@ -152,9 +236,6 @@
       "@type": "Product",
       "sku": "30417",
       "name": "Herrgårdsost, lösvikt",
-      "additionalProperty": [
-        { "@type": "PropertyValue", "propertyID": "losvikt", "value": true }
-      ],
       "offers": [
         {
           "@type": "Offer",
@@ -165,7 +246,7 @@
               "@type": "UnitPriceSpecification",
               "price": 129,
               "priceCurrency": "SEK",
-              "referenceQuantity": { "@type": "QuantitativeValue", "value": 1, "unitCode": "KGM" }
+              "unitCode": "KGM"
             }
           ]
         }
@@ -173,193 +254,8 @@
     }
   ]
 }</code></pre>
-      <button type="button" data-example="example-prices">Prova exemplet i kontrollen</button>
-      <h3>Överst i filen</h3>
-      <table class="fields">
-        <thead><tr><th>Fält</th><th>Betydelse</th></tr></thead>
-        <tbody>
-          <tr><th><code>@context</code>, <code>@type</code></th><td data-label="Betydelse">Krävs. Alltid <code>https://schema.org</code> och <code>DataFeed</code>.</td></tr>
-          <tr><th><code>license</code></th><td data-label="Betydelse">Krävs. Samma adress som i <code>standard</code> i <code>oppen-prislapp.json</code>.</td></tr>
-          <tr><th><code>dateModified</code></th><td data-label="Betydelse">Krävs. Tidpunkten då priserna gällde, med tidszon. Uppdatera den varje dag, även när inga priser har ändrats. Då syns det att priserna fortfarande gäller.</td></tr>
-          <tr><th><code>dataFeedElement</code></th><td data-label="Betydelse">Krävs. Listan med varor.</td></tr>
-        </tbody>
-      </table>
-      <h3>Varan, <code>Product</code></h3>
-      <table class="fields">
-        <thead><tr><th>Fält</th><th>Betydelse</th></tr></thead>
-        <tbody>
-          <tr><th><code>sku</code></th><td data-label="Betydelse">Krävs. Butikens eget artikelnummer. Varje variant, som en storlek eller färg, är en egen vara med eget nummer.</td></tr>
-          <tr><th><code>name</code></th><td data-label="Betydelse">Krävs. Varans namn, med variant och storlek.</td></tr>
-          <tr><th><code>offers</code></th><td data-label="Betydelse">Krävs. Erbjudandet, med priserna. Oftast ett per vara.</td></tr>
-          <tr><th><code>gtin</code></th><td data-label="Betydelse">Streckkoden, med 8, 12, 13 eller 14 siffror. Med den går varan säkert att jämföra mellan butiker, så ta med den om ni kan.</td></tr>
-          <tr><th><code>brand</code></th><td data-label="Betydelse">Varumärket, i <code>name</code>.</td></tr>
-          <tr><th><code>mpn</code></th><td data-label="Betydelse">Tillverkarens artikelnummer.</td></tr>
-          <tr><th><code>category</code></th><td data-label="Betydelse">Varans <a href="#kategorier">kategorier</a>.</td></tr>
-          <tr><th><code>additionalProperty</code> med <code>pant</code></th><td data-label="Betydelse">Pant i kronor för hela förpackningen, som för läsken i exemplet.</td></tr>
-          <tr><th><code>additionalProperty</code> med <code>losvikt</code></th><td data-label="Betydelse">För varor som säljs i lösvikt, som osten i exemplet. <code>value</code> är <code>true</code>, och <code>price</code> gäller mängden i <code>referenceQuantity</code>.</td></tr>
-        </tbody>
-      </table>
-      <h3>Erbjudandet, <code>Offer</code></h3>
-      <table class="fields">
-        <thead><tr><th>Fält</th><th>Betydelse</th></tr></thead>
-        <tbody>
-          <tr><th><code>url</code></th><td data-label="Betydelse">Krävs. Adressen till varans sida, med https.</td></tr>
-          <tr><th><code>priceSpecification</code></th><td data-label="Betydelse">Krävs. Listan med priser.</td></tr>
-          <tr><th><code>availability</code></th><td data-label="Betydelse"><code>https://schema.org/InStock</code> när varan finns i lager, annars <code>https://schema.org/OutOfStock</code>.</td></tr>
-          <tr><th><code>itemCondition</code></th><td data-label="Betydelse"><code>https://schema.org/UsedCondition</code> för begagnat, <code>RefurbishedCondition</code> för renoverat och <code>DamagedCondition</code> för skadat. Utan fältet är varan ny. Begagnade, renoverade och skadade varor ska ha egna artikelnummer.</td></tr>
-          <tr><th><code>shippingDetails</code></th><td data-label="Betydelse">Frakten i kronor, om den är densamma för alla kunder. Se nedan.</td></tr>
-        </tbody>
-      </table>
-      <p>Så här skrivs frakten:</p>
-      <pre><code id="example-shipping">"shippingDetails": {
-  "@type": "OfferShippingDetails",
-  "shippingRate": { "@type": "MonetaryAmount", "value": 49, "currency": "SEK" }
-}</code></pre>
-      <h3>Priset, <code>UnitPriceSpecification</code></h3>
-      <table class="fields">
-        <thead><tr><th>Pris</th><th>Så här anges det</th></tr></thead>
-        <tbody>
-          <tr><th>Pris för alla, krävs</th><td data-label="Så här anges det"><code>price</code> och <code>priceCurrency</code>, som är <code>SEK</code>. Punkt som decimaltecken och högst två decimaler.</td></tr>
-          <tr><th>Kampanjpris</th><td data-label="Så här anges det">Ytterligare ett pris med <code>validFrom</code>, <code>validThrough</code> eller båda.</td></tr>
-          <tr><th>Tidigare pris vid en prissänkning, det lägsta de senaste 30 dagarna</th><td data-label="Så här anges det">Ytterligare ett pris med <code>priceType</code> <code>https://schema.org/StrikethroughPrice</code> och samma datum som kampanjen.</td></tr>
-          <tr><th>Ordinarie pris, om det är ett annat</th><td data-label="Så här anges det">Ytterligare ett pris med <code>priceType</code> <code>https://schema.org/RegularPrice</code>.</td></tr>
-          <tr><th>Medlemspris</th><td data-label="Så här anges det">Ytterligare ett pris med <code>validForMemberTier</code>. Skriv i <code>hasTierRequirement</code> vad som krävs, som ”Gratis” eller ”299 kr per år”.</td></tr>
-          <tr><th>Flerköp, som två för 45 kr</th><td data-label="Så här anges det">Ytterligare ett pris med antalet i <code>eligibleQuantity</code>, <code>minValue</code>. <code>price</code> är summan för antalet i <code>referenceQuantity</code>.</td></tr>
-          <tr><th>Högst ett visst antal per kund</th><td data-label="Så här anges det"><code>eligibleQuantity</code> med bara <code>maxValue</code>.</td></tr>
-          <tr><th>Jämförpris</th><td data-label="Så här anges det"><code>referenceQuantity</code>: förpackningens mängd, och i <code>valueReference</code> den mängd som jämförpriset avser.</td></tr>
-        </tbody>
-      </table>
-      <p>Alla priser är i kronor med moms, men utan pant. Utelämna uppgifter som ni inte känner till, i stället för att skriva noll.</p>
-      <p>Varje erbjudande har minst ett pris som gäller alla, oftast utan datum. Kommande och pågående kampanjer läggs till som egna priser med datum. Ett pris med datum har företräde framför ett pris utan datum. Två kampanjpriser för alla får inte gälla samtidigt.</p>
-      <p>Datum gäller från början av första dagen till slutet av sista dagen, svensk tid. Det går också att ange en tid med tidszon. Mängder skrivs med FN:s koder i <code>unitCode</code>: <code>KGM</code> för kilo, <code>GRM</code> gram, <code>LTR</code> liter, <code>DLT</code> deciliter, <code>CLT</code> centiliter, <code>MLT</code> milliliter, <code>MTR</code> meter, <code>MTK</code> kvadratmeter och <code>C62</code> styck.</p>
-      <p>Filen får innehålla andra fält från schema.org. Den som läser filen hoppar över fält som den inte känner till.</p>
-
-      <h2 id="kategorier">Kategorier</h2>
-      <p>Kategorier är frivilliga. De gör varorna lättare att hitta, och en stor butik kan dela upp sina priser efter dem. Standarden har en lista med 48 kategorier. Varje kategori har en kod som aldrig ändras, även om namnet gör det. Fler kan läggas till, men ingen tas bort.</p>
-      <details>
-        <summary>Visa listan</summary>
-        <table class="fields" id="category-list">
-          <thead><tr><th>Kod</th><th>Svenska</th><th>Engelska</th><th>Ingår i</th></tr></thead>
-          <tbody>
-            <tr><th><code>mat</code></th><td data-label="Svenska" lang="sv">Mat</td><td data-label="Engelska" lang="en">Food</td><td data-label="Ingår i">–</td></tr>
-            <tr><th><code>mejeri</code></th><td data-label="Svenska" lang="sv">Mejeri</td><td data-label="Engelska" lang="en">Dairy</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>mjolk</code></th><td data-label="Svenska" lang="sv">Mjölk</td><td data-label="Engelska" lang="en">Milk</td><td data-label="Ingår i"><code>mejeri</code></td></tr>
-            <tr><th><code>yoghurt</code></th><td data-label="Svenska" lang="sv">Yoghurt och fil</td><td data-label="Engelska" lang="en">Yoghurt and soured milk</td><td data-label="Ingår i"><code>mejeri</code></td></tr>
-            <tr><th><code>ost</code></th><td data-label="Svenska" lang="sv">Ost</td><td data-label="Engelska" lang="en">Cheese</td><td data-label="Ingår i"><code>mejeri</code></td></tr>
-            <tr><th><code>smor</code></th><td data-label="Svenska" lang="sv">Smör</td><td data-label="Engelska" lang="en">Butter</td><td data-label="Ingår i"><code>mejeri</code></td></tr>
-            <tr><th><code>agg</code></th><td data-label="Svenska" lang="sv">Ägg</td><td data-label="Engelska" lang="en">Eggs</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>kott</code></th><td data-label="Svenska" lang="sv">Kött och chark</td><td data-label="Engelska" lang="en">Meat and cold cuts</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>fisk</code></th><td data-label="Svenska" lang="sv">Fisk</td><td data-label="Engelska" lang="en">Fish</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>frukt-gront</code></th><td data-label="Svenska" lang="sv">Frukt och grönt</td><td data-label="Engelska" lang="en">Fruit and vegetables</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>brod</code></th><td data-label="Svenska" lang="sv">Bröd</td><td data-label="Engelska" lang="en">Bread</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>pasta</code></th><td data-label="Svenska" lang="sv">Pasta</td><td data-label="Engelska" lang="en">Pasta</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>ris</code></th><td data-label="Svenska" lang="sv">Ris</td><td data-label="Engelska" lang="en">Rice</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>flingor</code></th><td data-label="Svenska" lang="sv">Flingor och gryn</td><td data-label="Engelska" lang="en">Cereals and oats</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>fardigmat</code></th><td data-label="Svenska" lang="sv">Färdigmat</td><td data-label="Engelska" lang="en">Ready meals</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>saser</code></th><td data-label="Svenska" lang="sv">Såser</td><td data-label="Engelska" lang="en">Sauces</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>skafferi</code></th><td data-label="Svenska" lang="sv">Skafferi</td><td data-label="Engelska" lang="en">Pantry</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>godis</code></th><td data-label="Svenska" lang="sv">Godis och snacks</td><td data-label="Engelska" lang="en">Sweets and snacks</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>barnmat</code></th><td data-label="Svenska" lang="sv">Barnmat</td><td data-label="Engelska" lang="en">Baby food</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>dryck</code></th><td data-label="Svenska" lang="sv">Dryck</td><td data-label="Engelska" lang="en">Drinks</td><td data-label="Ingår i"><code>mat</code></td></tr>
-            <tr><th><code>kaffe</code></th><td data-label="Svenska" lang="sv">Kaffe</td><td data-label="Engelska" lang="en">Coffee</td><td data-label="Ingår i"><code>dryck</code></td></tr>
-            <tr><th><code>te</code></th><td data-label="Svenska" lang="sv">Te</td><td data-label="Engelska" lang="en">Tea</td><td data-label="Ingår i"><code>dryck</code></td></tr>
-            <tr><th><code>hygien</code></th><td data-label="Svenska" lang="sv">Hygien och skönhet</td><td data-label="Engelska" lang="en">Personal care and beauty</td><td data-label="Ingår i">–</td></tr>
-            <tr><th><code>stad</code></th><td data-label="Svenska" lang="sv">Städ och tvätt</td><td data-label="Engelska" lang="en">Cleaning and laundry</td><td data-label="Ingår i">–</td></tr>
-            <tr><th><code>djur</code></th><td data-label="Svenska" lang="sv">Djurmat och djurtillbehör</td><td data-label="Engelska" lang="en">Pet food and supplies</td><td data-label="Ingår i">–</td></tr>
-            <tr><th><code>elektronik</code></th><td data-label="Svenska" lang="sv">Elektronik</td><td data-label="Engelska" lang="en">Electronics</td><td data-label="Ingår i">–</td></tr>
-            <tr><th><code>tv</code></th><td data-label="Svenska" lang="sv">TV</td><td data-label="Engelska" lang="en">TV</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>horlurar</code></th><td data-label="Svenska" lang="sv">Hörlurar</td><td data-label="Engelska" lang="en">Headphones</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>hogtalare</code></th><td data-label="Svenska" lang="sv">Högtalare</td><td data-label="Engelska" lang="en">Speakers</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>mobil</code></th><td data-label="Svenska" lang="sv">Mobil</td><td data-label="Engelska" lang="en">Mobile phones</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>smartklocka</code></th><td data-label="Svenska" lang="sv">Smartklocka</td><td data-label="Engelska" lang="en">Smartwatches</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>surfplatta</code></th><td data-label="Svenska" lang="sv">Surfplatta</td><td data-label="Engelska" lang="en">Tablets</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>lasplatta</code></th><td data-label="Svenska" lang="sv">Läsplatta</td><td data-label="Engelska" lang="en">E-readers</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>dator</code></th><td data-label="Svenska" lang="sv">Dator</td><td data-label="Engelska" lang="en">Computers</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>datordelar</code></th><td data-label="Svenska" lang="sv">Datordelar</td><td data-label="Engelska" lang="en">Computer parts</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>bildskarm</code></th><td data-label="Svenska" lang="sv">Bildskärm</td><td data-label="Engelska" lang="en">Monitors</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>tangentbord</code></th><td data-label="Svenska" lang="sv">Tangentbord</td><td data-label="Engelska" lang="en">Keyboards</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>datormus</code></th><td data-label="Svenska" lang="sv">Datormus</td><td data-label="Engelska" lang="en">Computer mice</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>skrivare</code></th><td data-label="Svenska" lang="sv">Skrivare</td><td data-label="Engelska" lang="en">Printers</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>natverk</code></th><td data-label="Svenska" lang="sv">Nätverk</td><td data-label="Engelska" lang="en">Networking</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>kamera</code></th><td data-label="Svenska" lang="sv">Kamera</td><td data-label="Engelska" lang="en">Cameras</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>spel</code></th><td data-label="Svenska" lang="sv">Spel</td><td data-label="Engelska" lang="en">Gaming</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>laddare</code></th><td data-label="Svenska" lang="sv">Laddare</td><td data-label="Engelska" lang="en">Chargers</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>kablar</code></th><td data-label="Svenska" lang="sv">Kablar och adaptrar</td><td data-label="Engelska" lang="en">Cables and adapters</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>belysning</code></th><td data-label="Svenska" lang="sv">Belysning</td><td data-label="Engelska" lang="en">Lighting</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>vitvaror</code></th><td data-label="Svenska" lang="sv">Vitvaror</td><td data-label="Engelska" lang="en">Large appliances</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>koksapparater</code></th><td data-label="Svenska" lang="sv">Köksapparater</td><td data-label="Engelska" lang="en">Kitchen appliances</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-            <tr><th><code>dammsugare</code></th><td data-label="Svenska" lang="sv">Dammsugare</td><td data-label="Engelska" lang="en">Vacuum cleaners</td><td data-label="Ingår i"><code>elektronik</code></td></tr>
-          </tbody>
-        </table>
+        <button type="button" data-example="example-prices">Prova exemplet i kontrollen</button>
       </details>
-      <p>Listan finns också som fil: <a href="kategorier.json">kategorier.json</a>.</p>
-      <h3>Varans kategorier</h3>
-      <p>Skriv varans koder i <code>category</code>. Välj den kategori som passar bäst. En vara i <code>mjolk</code> räknas också till <code>mejeri</code> och <code>mat</code>, så de behöver inte skrivas ut.</p>
-      <pre><code id="example-categories">"category": [
-  "mjolk",
-  "Lokala varor",
-  {
-    "@type": "CategoryCode",
-    "codeValue": "418",
-    "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt"
-  }
-]</code></pre>
-      <p>Butiken kan lägga till egna kategorier som vanlig text, som ”Lokala varor” i exemplet. Det är inte säkert att alla tjänster använder dem. Den som redan har Googles kategorier kan ta med numret så som i exemplet, där 418 är Googles nummer för mjölk.</p>
-      <h3>En prisfil per kategori</h3>
-      <p>För de flesta butiker är en enda prisfil enklast. Den som delar upp varorna på flera filer kan ange i <code>categories</code> vilka kategorier varje fil innehåller. Då kan en tjänst hämta bara det den behöver. Här används bara koder från listan. En fil utan <code>categories</code> kan innehålla vad som helst. Varje vara ska bara finnas i en av de här filerna.</p>
-      <pre><code id="example-split">"prices": [
-  { "format": "price-file", "url": "https://www.butiken.example/priser/mat.json", "categories": ["mat"] },
-  { "format": "price-file", "url": "https://www.butiken.example/priser/hem.json", "categories": ["stad", "hygien"] },
-  { "format": "price-file", "url": "https://www.butiken.example/priser/ovrigt.json" }
-]</code></pre>
-
-      <h2>Olika priser i olika butiker</h2>
-      <p>Om varje butik har egna priser gör ni en prisfil per butik och lägger till en rad för varje fil. Ange <code>shop</code> för en fysisk butik eller <code>area</code> för hemleverans till ett område. Allt i filen gäller då bara där.</p>
-      <pre><code id="example-shops">"prices": [
-  { "format": "price-file", "url": "https://www.butiken.example/priser.json" },
-  {
-    "format": "price-file",
-    "url": "https://www.butiken.example/priser/017.json",
-    "shop": {
-      "code": "017",
-      "name": "Butiken Lund",
-      "address": "Exempelgatan 1, Lund",
-      "company": "Lunds Exempelhandel AB"
-    }
-  },
-  {
-    "format": "price-file",
-    "url": "https://www.butiken.example/priser/hem-malmo.json",
-    "area": "Malmö"
-  }
-]</code></pre>
-      <p>En fil utan <code>shop</code> och <code>area</code> gäller överallt. Om samma vara också finns i en butiks egen fil gäller butikens pris där.</p>
-      <p>I kedjor där butikerna ägs var för sig skriver ni butikens eget företag i <code>company</code>, och gärna <code>org_number</code>, under <code>shop</code>. Då är det företaget som delar den butikens priser. Kedjan kan sköta filerna åt alla, men tar bara med de butiker som vill ansluta sig. Utan <code>company</code> gäller företaget under <code>store</code>.</p>
-
-      <h2 id="genvagar">Genvägar för butiker som redan har priserna i ett annat format</h2>
-      <p>Prisfilen är det fullständiga sättet. De här genvägarna kräver mindre arbete men har inte plats för alla uppgifter. Det går att börja med en genväg och byta till en prisfil senare.</p>
-      <h3>Filen till Google, <code>google-products</code></h3>
-      <p>För butiker som redan har en produktfil till Google Merchant Center. Olika priser per butik läggs i <code>google-local-inventory</code>. Ta först bort fält som inte är för allmänheten, till exempel <code>cost_of_goods_sold</code>. Flerköp, högsta antal per kund, pant, lösvikt och hemleverans till ett område går inte att ange i Googles fil.</p>
-      <p>Så här motsvarar fälten varandra:</p>
-      <table class="fields">
-        <thead><tr><th>Uppgift</th><th>Prisfilen</th><th>Googles fil</th></tr></thead>
-        <tbody>
-          <tr><th>Artikelnummer</th><td data-label="Prisfilen"><code>sku</code></td><td data-label="Googles fil"><code>id</code></td></tr>
-          <tr><th>Streckkod</th><td data-label="Prisfilen"><code>gtin</code></td><td data-label="Googles fil"><code>gtin</code></td></tr>
-          <tr><th>Tillverkarens artikelnummer</th><td data-label="Prisfilen"><code>mpn</code></td><td data-label="Googles fil"><code>mpn</code></td></tr>
-          <tr><th>Pris för alla</th><td data-label="Prisfilen"><code>price</code></td><td data-label="Googles fil"><code>price</code>, eller <code>sale_price</code> under en kampanj</td></tr>
-          <tr><th>Ordinarie pris</th><td data-label="Prisfilen"><code>RegularPrice</code></td><td data-label="Googles fil"><code>price</code></td></tr>
-          <tr><th>Datum då priset gäller</th><td data-label="Prisfilen"><code>validFrom</code>, <code>validThrough</code></td><td data-label="Googles fil"><code>sale_price_effective_date</code></td></tr>
-          <tr><th>Jämförpris</th><td data-label="Prisfilen"><code>referenceQuantity</code></td><td data-label="Googles fil"><code>unit_pricing_measure</code>, <code>unit_pricing_base_measure</code></td></tr>
-          <tr><th>Medlemspris</th><td data-label="Prisfilen"><code>validForMemberTier</code></td><td data-label="Googles fil"><code>loyalty_program</code>, i länder där Google stöder det</td></tr>
-          <tr><th>Skick</th><td data-label="Prisfilen"><code>itemCondition</code></td><td data-label="Googles fil"><code>condition</code></td></tr>
-          <tr><th>Pris i en viss butik</th><td data-label="Prisfilen"><code>shop</code> i <code>oppen-prislapp.json</code></td><td data-label="Googles fil"><code>store_code</code> i <code>google-local-inventory</code></td></tr>
-          <tr><th>Frakt</th><td data-label="Prisfilen"><code>shippingDetails</code></td><td data-label="Googles fil"><code>shipping</code>. Saknas ofta, för att frakten kan ställas in hos Google i stället</td></tr>
-          <tr><th>I lager</th><td data-label="Prisfilen"><code>availability</code></td><td data-label="Googles fil"><code>availability</code></td></tr>
-        </tbody>
-      </table>
-      <h3>Produktsidorna, <code>product-pages</code></h3>
-      <p>Kräver minst arbete om sidorna redan har schema.org-märkning med pris. <code>url</code> är adressen till sidkartan (sitemap) med produktsidorna. Sidorna ska gå att läsa utan inloggning, och priset ska finnas i sidans källkod.</p>
 
       <h2>Regler för filerna</h2>
       <ul>
@@ -372,44 +268,12 @@
       <h2>Till den som hämtar priser</h2>
       <p>Det här är råd, inte krav:</p>
       <ul>
+        <li>Följ <a href="#okanda-falt">reglerna för okända fält</a>, så att priserna inte blir fel.</li>
         <li>Ange i <code>User-Agent</code> vem ni är och hur man når er.</li>
         <li>Hämta en prisfil högst en gång i timmen.</li>
         <li>Läs produktsidor långsamt, ungefär en i sekunden och varje sida en gång om dygnet. Följ webbplatsens <code>robots.txt</code>.</li>
         <li>Läs bara <code>oppen-prislapp-test.json</code> om butiken har bett om det, och spara eller visa inte priserna.</li>
       </ul>
-
-      <h2>Signera prisfilen, om ni vill</h2>
-      <p>Det är frivilligt. Med en signatur kan alla kontrollera att priserna kommer från butiken, och ingen kan ändra dem obemärkt.</p>
-      <p>Skapa ett nyckelpar en gång, med OpenSSL 3. Behåll <code>privat.pem</code> hemlig och utanför webbplatsen.</p>
-      <pre><code>openssl genpkey -algorithm ed25519 -out privat.pem
-openssl pkey -in privat.pem -pubout -out publik.pem</code></pre>
-      <p>Signera filen varje gång den ändras, och lägg signaturen bredvid den:</p>
-      <pre><code>openssl pkeyutl -sign -rawin -inkey privat.pem -in priser.json -out signatur.bin
-openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
-      <p>Lägg till två fält i <code>oppen-prislapp.json</code>. Nyckeln är raden mellan BEGIN och END i <code>publik.pem</code>.</p>
-      <pre><code id="example-signed">{
-  "version": "0.5",
-  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
-  "store": {
-    "name": "Butiken",
-    "url": "https://www.butiken.example",
-    "company": "Butiken Exempel AB",
-    "org_number": "559999-9999"
-  },
-  "contact": "priser@butiken.example",
-  "covers": "all",
-  "signing_keys": ["MCowBQYDK2VwAyEAhyOg5pSZIgNgy5wUGAqauR4iyvaTP7pC9of167fMVi0="],
-  "prices": [
-    {
-      "format": "price-file",
-      "url": "https://www.butiken.example/priser.json",
-      "signature": "https://www.butiken.example/priser.json.sig"
-    }
-  ]
-}</code></pre>
-      <button type="button" data-example="example-signed">Prova exemplet i kontrollen</button>
-      <p>Signaturen gäller filen byte för byte, så som den hämtas. Vid nyckelbyte läggs den nya nyckeln till i listan, och den gamla tas bort när den inte används längre. Bara <code>price-file</code> kan signeras.</p>
-      <p>En signatur visar att filen kom från den som har butikens nyckel och inte har ändrats sedan dess. Den visar inte att priset var detsamma i butiken eller i kassan.</p>
 
       <h2 id="check">Kontrollera filen</h2>
       <form id="check-form">
@@ -428,11 +292,11 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
 
       <h2>Listan över anslutna butiker</h2>
       <p>Mejla filens adress till <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a> när den ligger på webbplatsen. Vi kontrollerar att filen fungerar innan butiken läggs till. Det kostar inget att ansluta sig, och det går inte att betala för en plats. Listan är i bokstavsordning, och butiker som signerar sin prisfil får märket ”signerade priser”.</p>
-      <p>Frågor går till samma adress. Förslag på ändringar i standarden kan också lämnas öppet <a href="https://github.com/fredrik-bit57/prissignalen/issues/new">på GitHub</a>.</p>
+      <p>Frågor går till samma adress. Förslag på ändringar i basen kan också lämnas öppet <a href="https://github.com/fredrik-bit57/prissignalen/issues/new">på GitHub</a>.</p>
     </main>
     <footer>
       <p>Prissignalen har tagit fram standarden, men vem som helst får använda den.</p>
-      <p>Prissignalen läser butikernas priser en gång om dygnet. Från produktsidor läser vi högst 300 varor per butik, och från filer högst 50 000 priser. En prisfil som inte har uppdaterats på sju dygn används inte. Begagnade varor läser vi inte ännu.</p>
+      <p>Prissignalen läser butikernas priser en gång om dygnet. Från produktsidor läser vi högst 300 varor per butik, och från filer högst 50 000 priser. En prisfil som inte har uppdaterats på sju dygn används inte. Vilka utökningar vi använder står i <a href="#utokningar">tabellen</a>.</p>
     </footer>
   </body>
 </html>

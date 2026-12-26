@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Addition 12: The product file for Google, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Draft. The addition is optional.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/12-google-fil.html" hreflang="sv" lang="sv">Svenska</a></header>
+    <main>
+      <p class="quiet"><a href="../#additions">Addition 12</a></p>
+      <h1>The product file for Google</h1>
+      <p class="lead">A shortcut for stores that already have a product file for Google Merchant Center.</p>
+      <p>Add a row under <code>prices</code> with the format <code>google-products</code> and the file’s address. No price file is then needed. Prices that differ between shops go in <code>google-local-inventory</code>. First remove any fields that are not for the public, such as <code>cost_of_goods_sold</code>. Multibuy offers, the most a customer can buy, deposits, products sold by weight and home delivery to an area cannot be given in Google’s file.</p>
+      <p>The fields correspond like this:</p>
+      <table class="fields">
+        <thead><tr><th>Information</th><th>The price file</th><th>Google’s file</th></tr></thead>
+        <tbody>
+          <tr><th>Article number</th><td data-label="The price file"><code>sku</code></td><td data-label="Google’s file"><code>id</code></td></tr>
+          <tr><th>Barcode</th><td data-label="The price file"><code>gtin</code></td><td data-label="Google’s file"><code>gtin</code></td></tr>
+          <tr><th>The manufacturer’s part number</th><td data-label="The price file"><code>mpn</code></td><td data-label="Google’s file"><code>mpn</code></td></tr>
+          <tr><th>Price for everyone</th><td data-label="The price file"><code>price</code></td><td data-label="Google’s file"><code>price</code>, or <code>sale_price</code> during a campaign</td></tr>
+          <tr><th>Regular price</th><td data-label="The price file"><code>RegularPrice</code></td><td data-label="Google’s file"><code>price</code></td></tr>
+          <tr><th>Dates when the price applies</th><td data-label="The price file"><code>validFrom</code>, <code>validThrough</code></td><td data-label="Google’s file"><code>sale_price_effective_date</code></td></tr>
+          <tr><th>Unit price</th><td data-label="The price file"><code>referenceQuantity</code></td><td data-label="Google’s file"><code>unit_pricing_measure</code>, <code>unit_pricing_base_measure</code></td></tr>
+          <tr><th>Member price</th><td data-label="The price file"><code>validForMemberTier</code></td><td data-label="Google’s file"><code>loyalty_program</code>, in countries where Google supports it</td></tr>
+          <tr><th>Condition</th><td data-label="The price file"><code>itemCondition</code></td><td data-label="Google’s file"><code>condition</code></td></tr>
+          <tr><th>Price in a certain shop</th><td data-label="The price file"><code>shop</code> in <code>oppen-prislapp.json</code></td><td data-label="Google’s file"><code>store_code</code> in <code>google-local-inventory</code></td></tr>
+          <tr><th>Shipping</th><td data-label="The price file"><code>shippingDetails</code></td><td data-label="Google’s file"><code>shipping</code>. Often missing, because shipping can be set up at Google instead</td></tr>
+          <tr><th>In stock</th><td data-label="The price file"><code>availability</code></td><td data-label="Google’s file"><code>availability</code></td></tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

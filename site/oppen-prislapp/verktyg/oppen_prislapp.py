@@ -16,6 +16,8 @@ _UNITS = {
     "GRM": "mass", "KGM": "mass", "MLT": "volume", "CLT": "volume", "DLT": "volume", "LTR": "volume",
     "MMT": "length", "CMT": "length", "MTR": "length", "MTK": "area", "C62": "pieces",
 }
+# Sold by weight, volume or length: every price is for one kilo, one litre or one metre, and not for one item.
+_PRICE_PER = ("KGM", "LTR", "MTR")
 _CONDITIONS = {"used": "UsedCondition", "refurbished": "RefurbishedCondition", "damaged": "DamagedCondition"}
 
 
@@ -120,8 +122,6 @@ def product(p: dict) -> dict:
     extras = []
     if p.get("deposit") is not None:
         extras.append({"@type": "PropertyValue", "propertyID": "pant", "value": _amount(p["deposit"], f"{sku}: deposit"), "unitText": "SEK"})
-    if p.get("price_for") is not None:
-        extras.append({"@type": "PropertyValue", "propertyID": "losvikt", "value": True})
     if extras:
         made["additionalProperty"] = extras
     offer = {"@type": "Offer", "url": p["url"]}
@@ -192,14 +192,11 @@ def _prices(p: dict, sku: str) -> list[dict]:
             }
             | _dates(multibuy, f"{sku}: multibuy")
         )
-    if (price_for := p.get("price_for")) is not None:
-        # Sold by weight: every price is for the same quantity, and not for one item.
-        amount, unit = price_for.get("amount", 1), price_for.get("unit")
-        _demand(p.get("pack") is None and p.get("multibuy") is None, f"{sku}: price_for cannot be used together with pack or multibuy")
-        _demand(type(amount) in (int, float) and amount > 0, f"{sku}: the amount in price_for is a number above zero")
-        _demand(_UNITS.get(unit) in ("mass", "volume"), f"{sku}: the unit in price_for is a weight or a volume, such as KGM")
+    if (price_per := p.get("price_per")) is not None:
+        _demand(p.get("pack") is None and p.get("multibuy") is None, f"{sku}: price_per cannot be used together with pack or multibuy")
+        _demand(price_per in _PRICE_PER, f"{sku}: price_per is {', '.join(_PRICE_PER)}")
         for price in prices:
-            price["referenceQuantity"] = _quantity(amount, unit)
+            price["unitCode"] = price_per
     return prices
 
 

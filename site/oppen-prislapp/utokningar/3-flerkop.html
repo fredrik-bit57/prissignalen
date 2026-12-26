@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Utökning 3: Flerköp och högsta antal, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Utkast. Utökningen är frivillig.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/3-multibuy.html" hreflang="en" lang="en">English</a></header>
+    <main>
+      <p class="quiet"><a href="../#utokningar">Utökning 3</a></p>
+      <h1>Flerköp och högsta antal</h1>
+      <p class="lead">Ett pris för den som köper flera, eller ett pris som gäller högst ett visst antal.</p>
+      <h2>Flerköp</h2>
+      <p>Lägg till ett pris med antalet i <code>eligibleQuantity</code>, <code>minValue</code>. <code>price</code> är summan för antalet i <code>referenceQuantity</code>. Här kostar två 45 kr:</p>
+      <pre><code>"priceSpecification": [
+  { "@type": "UnitPriceSpecification", "price": 24.90, "priceCurrency": "SEK" },
+  {
+    "@type": "UnitPriceSpecification",
+    "price": 45,
+    "priceCurrency": "SEK",
+    "eligibleQuantity": { "@type": "QuantitativeValue", "minValue": 2, "unitCode": "C62" },
+    "referenceQuantity": { "@type": "QuantitativeValue", "value": 2, "unitCode": "C62" }
+  }
+]</code></pre>
+      <h2>Högsta antal per kund</h2>
+      <p>Ange <code>eligibleQuantity</code> med bara <code>maxValue</code>. Här får varje kund köpa två för 14,90 kr:</p>
+      <pre><code>"priceSpecification": [
+  { "@type": "UnitPriceSpecification", "price": 19.90, "priceCurrency": "SEK" },
+  {
+    "@type": "UnitPriceSpecification",
+    "price": 14.90,
+    "priceCurrency": "SEK",
+    "eligibleQuantity": { "@type": "QuantitativeValue", "maxValue": 2, "unitCode": "C62" },
+    "validFrom": "2027-01-04",
+    "validThrough": "2027-01-10"
+  }
+]</code></pre>
+    </main>
+  </body>
+</html>

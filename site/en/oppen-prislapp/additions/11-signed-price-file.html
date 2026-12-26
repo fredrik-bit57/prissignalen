@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Addition 11: Signed price file, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Draft. The addition is optional.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/11-signerad-prisfil.html" hreflang="sv" lang="sv">Svenska</a></header>
+    <main>
+      <p class="quiet"><a href="../#additions">Addition 11</a></p>
+      <h1>Signed price file</h1>
+      <p class="lead">Shows that the price file comes from the store and has not been changed.</p>
+      <p>This is optional. With a signature, anyone can check that the prices come from the store, and nobody can change them unnoticed.</p>
+      <p>Create a pair of keys once, with OpenSSL 3. Keep <code>privat.pem</code> secret and outside the website.</p>
+      <pre><code>openssl genpkey -algorithm ed25519 -out privat.pem
+openssl pkey -in privat.pem -pubout -out publik.pem</code></pre>
+      <p>Sign the file every time it changes, and put the signature next to it:</p>
+      <pre><code>openssl pkeyutl -sign -rawin -inkey privat.pem -in priser.json -out signatur.bin
+openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
+      <p>Add two fields to <code>oppen-prislapp.json</code>. The key is the line between BEGIN and END in <code>publik.pem</code>.</p>
+      <pre><code id="example-signed">{
+  "version": "0.5",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
+  "store": {
+    "name": "Butiken",
+    "url": "https://www.butiken.example",
+    "company": "Butiken Exempel AB",
+    "org_number": "559999-9999"
+  },
+  "contact": "priser@butiken.example",
+  "covers": "all",
+  "signing_keys": ["MCowBQYDK2VwAyEAhyOg5pSZIgNgy5wUGAqauR4iyvaTP7pC9of167fMVi0="],
+  "prices": [
+    {
+      "format": "price-file",
+      "url": "https://www.butiken.example/priser.json",
+      "signature": "https://www.butiken.example/priser.json.sig"
+    }
+  ]
+}</code></pre>
+      <p>The signature covers the file byte for byte, as it is fetched. When you change keys, add the new key to the list, and remove the old one when it is no longer used. Only <code>price-file</code> can be signed.</p>
+      <p>A signature shows that the file came from whoever has the store’s key and has not been changed since. It does not show that the price was the same in the shop or at the checkout.</p>
+    </main>
+  </body>
+</html>

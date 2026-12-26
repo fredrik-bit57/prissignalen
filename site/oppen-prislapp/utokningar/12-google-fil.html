@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Utökning 12: Produktfilen till Google, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Utkast. Utökningen är frivillig.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/12-google-file.html" hreflang="en" lang="en">English</a></header>
+    <main>
+      <p class="quiet"><a href="../#utokningar">Utökning 12</a></p>
+      <h1>Produktfilen till Google</h1>
+      <p class="lead">En genväg för butiker som redan har en produktfil till Google Merchant Center.</p>
+      <p>Lägg till en rad under <code>prices</code> med formatet <code>google-products</code> och filens adress. Då behövs ingen prisfil. Olika priser per butik läggs i <code>google-local-inventory</code>. Ta först bort fält som inte är för allmänheten, till exempel <code>cost_of_goods_sold</code>. Flerköp, högsta antal per kund, pant, lösvikt och hemleverans till ett område går inte att ange i Googles fil.</p>
+      <p>Så här motsvarar fälten varandra:</p>
+      <table class="fields">
+        <thead><tr><th>Uppgift</th><th>Prisfilen</th><th>Googles fil</th></tr></thead>
+        <tbody>
+          <tr><th>Artikelnummer</th><td data-label="Prisfilen"><code>sku</code></td><td data-label="Googles fil"><code>id</code></td></tr>
+          <tr><th>Streckkod</th><td data-label="Prisfilen"><code>gtin</code></td><td data-label="Googles fil"><code>gtin</code></td></tr>
+          <tr><th>Tillverkarens artikelnummer</th><td data-label="Prisfilen"><code>mpn</code></td><td data-label="Googles fil"><code>mpn</code></td></tr>
+          <tr><th>Pris för alla</th><td data-label="Prisfilen"><code>price</code></td><td data-label="Googles fil"><code>price</code>, eller <code>sale_price</code> under en kampanj</td></tr>
+          <tr><th>Ordinarie pris</th><td data-label="Prisfilen"><code>RegularPrice</code></td><td data-label="Googles fil"><code>price</code></td></tr>
+          <tr><th>Datum då priset gäller</th><td data-label="Prisfilen"><code>validFrom</code>, <code>validThrough</code></td><td data-label="Googles fil"><code>sale_price_effective_date</code></td></tr>
+          <tr><th>Jämförpris</th><td data-label="Prisfilen"><code>referenceQuantity</code></td><td data-label="Googles fil"><code>unit_pricing_measure</code>, <code>unit_pricing_base_measure</code></td></tr>
+          <tr><th>Medlemspris</th><td data-label="Prisfilen"><code>validForMemberTier</code></td><td data-label="Googles fil"><code>loyalty_program</code>, i länder där Google stöder det</td></tr>
+          <tr><th>Skick</th><td data-label="Prisfilen"><code>itemCondition</code></td><td data-label="Googles fil"><code>condition</code></td></tr>
+          <tr><th>Pris i en viss butik</th><td data-label="Prisfilen"><code>shop</code> i <code>oppen-prislapp.json</code></td><td data-label="Googles fil"><code>store_code</code> i <code>google-local-inventory</code></td></tr>
+          <tr><th>Frakt</th><td data-label="Prisfilen"><code>shippingDetails</code></td><td data-label="Googles fil"><code>shipping</code>. Saknas ofta, för att frakten kan ställas in hos Google i stället</td></tr>
+          <tr><th>I lager</th><td data-label="Prisfilen"><code>availability</code></td><td data-label="Googles fil"><code>availability</code></td></tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

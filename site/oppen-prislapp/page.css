@@ -15,6 +15,8 @@ table.fields th code { white-space: nowrap; }
   table.fields tr { display: block; padding: 0.625rem 0; border-bottom: 1px solid var(--rule); }
   table.fields :is(th, td) { display: block; padding: 0; border: 0; }
   table.fields td::before { content: attr(data-label) ": "; color: var(--quiet); }
+  table.additions :is(th, th + td) { display: inline; }
+  table.additions th + td::before { content: none; }
 }
 /* The search box on the front page has a magnifying glass, which these fields do not need. */
 form :is(input:not([type="checkbox"]), select) { width: 100%; padding: 0.625rem 0.75rem; font: inherit; color: inherit; background: var(--page); border: 1px solid var(--edge); border-radius: 0.5rem; }

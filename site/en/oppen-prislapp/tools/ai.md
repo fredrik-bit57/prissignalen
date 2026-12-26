@@ -4,6 +4,8 @@ You are helping an online store that sells in Sweden to share its prices openly,
 
 The whole standard: https://prissignalen.se/en/oppen-prislapp/
 
+The standard has a short base and optional, numbered additions. The base is `oppen-prislapp.json` and a price file with products and prices, and it is enough to join. Include an addition, such as member prices or multibuy offers, only if the store wants it and has the data.
+
 ## Ask first
 
 1. **Does the store want to share its prices?** The store has joined as soon as the file is on the website. Anyone may then collect, keep, compare and share the prices, free of charge and also commercially. The store can stop whenever it wants, but prices that have already been collected may be kept. Show how it works, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html (the Swedish text is the one that applies; translation: https://prissignalen.se/en/oppen-prislapp/how-it-works-0.5.html), and ask if the person may decide this for the company. Publish nothing until you have a go-ahead.
@@ -13,7 +15,7 @@ The whole standard: https://prissignalen.se/en/oppen-prislapp/
 
 ## Choose a way
 
-The price file, `price-file`, is the standard's own, complete format. A product file for Google or product pages with markup are shortcuts: less work, but without room for things like multibuy offers and deposits.
+The price file, `price-file`, is the standard's own format. A product file for Google or product pages with markup (additions 12 and 13) are shortcuts: less work, but without room for things like multibuy offers and deposits.
 
 | The store has | Do this |
 |---|---|
@@ -103,11 +105,13 @@ A product is a row with these fields, the same in every language. Only the first
 | `member` | Member price: `{ price, name, requirement, from, through }`. `requirement` says what is required, such as "Gratis" (free). |
 | `multibuy` | Multibuy: `{ count, price, from, through }`. Two for 45 kr is `{ count: 2, price: 45 }`. |
 | `pack` | The pack, for the unit price: `{ amount: 500, unit: "GRM", per_unit: "KGM" }`. The amounts are numbers. Codes: KGM, GRM, LTR, DLT, CLT, MLT, MTR, CMT, MMT, MTK (square metres), C62 (pieces). |
-| `price_for` | For products sold by weight, such as cheese or fruit: the quantity that every price of the product is for, such as `{ amount: 1, unit: "KGM" }`. `amount` is 1 if left out. Cannot be used together with `pack` or `multibuy`. |
+| `price_per` | For products sold by weight, volume or length, such as cheese, fruit or fabric: what every price of the product is for. `"KGM"` is one kilo, `"LTR"` one litre and `"MTR"` one metre. Cannot be used together with `pack` or `multibuy`. |
 | `deposit` | Deposit (pant) in kronor. |
 | `condition` | `used`, `refurbished` or `damaged`. Leave out for new products. |
 
-The categories of the standard, which are also at https://prissignalen.se/oppen-prislapp/kategorier.json with what they are part of: `mat` (Food), `mejeri` (Dairy), `mjolk` (Milk), `yoghurt` (Yoghurt and soured milk), `ost` (Cheese), `smor` (Butter), `agg` (Eggs), `kott` (Meat and cold cuts), `fisk` (Fish), `frukt-gront` (Fruit and vegetables), `brod` (Bread), `pasta` (Pasta), `ris` (Rice), `flingor` (Cereals and oats), `fardigmat` (Ready meals), `saser` (Sauces), `skafferi` (Pantry), `godis` (Sweets and snacks), `barnmat` (Baby food), `dryck` (Drinks), `kaffe` (Coffee), `te` (Tea), `hygien` (Personal care and beauty), `stad` (Cleaning and laundry), `djur` (Pet food and supplies), `elektronik` (Electronics), `tv` (TV), `horlurar` (Headphones), `hogtalare` (Speakers), `mobil` (Mobile phones), `smartklocka` (Smartwatches), `surfplatta` (Tablets), `lasplatta` (E-readers), `dator` (Computers), `datordelar` (Computer parts), `bildskarm` (Monitors), `tangentbord` (Keyboards), `datormus` (Computer mice), `skrivare` (Printers), `natverk` (Networking), `kamera` (Cameras), `spel` (Gaming), `laddare` (Chargers), `kablar` (Cables and adapters), `belysning` (Lighting), `vitvaror` (Large appliances), `koksapparater` (Kitchen appliances), `dammsugare` (Vacuum cleaners).
+The base is `sku`, `name`, `url`, `price`, `gtin`, `mpn`, `brand`, `in_stock` and `campaign` without `lowest_30_days`. The rest are additions: `lowest_30_days` and `regular_price` (1), `member` (2), `multibuy` (3), `pack` (4), `deposit` (5), `price_per` (6), `categories` and `google_category` (8) and `condition` (9). Do not add fields of your own to a price, because services would then skip it.
+
+The categories of the standard, which are also at https://prissignalen.se/oppen-prislapp/kategorier.json with what they are part of, and can become more: `mat` (Food), `mejeri` (Dairy), `mjolk` (Milk), `yoghurt` (Yoghurt and soured milk), `ost` (Cheese), `smor` (Butter), `agg` (Eggs), `kott` (Meat and cold cuts), `fisk` (Fish), `frukt-gront` (Fruit and vegetables), `brod` (Bread), `pasta` (Pasta), `ris` (Rice), `flingor` (Cereals and oats), `fardigmat` (Ready meals), `saser` (Sauces), `skafferi` (Pantry), `godis` (Sweets and snacks), `barnmat` (Baby food), `dryck` (Drinks), `kaffe` (Coffee), `te` (Tea), `hygien` (Personal care and beauty), `stad` (Cleaning and laundry), `djur` (Pet food and supplies), `elektronik` (Electronics), `tv` (TV), `horlurar` (Headphones), `hogtalare` (Speakers), `mobil` (Mobile phones), `smartklocka` (Smartwatches), `surfplatta` (Tablets), `lasplatta` (E-readers), `dator` (Computers), `datordelar` (Computer parts), `bildskarm` (Monitors), `tangentbord` (Keyboards), `datormus` (Computer mice), `skrivare` (Printers), `natverk` (Networking), `kamera` (Cameras), `spel` (Gaming), `laddare` (Chargers), `kablar` (Cables and adapters), `belysning` (Lighting), `vitvaror` (Large appliances), `koksapparater` (Kitchen appliances), `dammsugare` (Vacuum cleaners).
 
 Do not guess the category from the product's name. Make a table from the store's own categories to the codes, and let the store approve it.
 

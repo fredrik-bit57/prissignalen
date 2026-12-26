@@ -6,6 +6,8 @@ export const VERSION = "0.5";
 export const STANDARD = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html";
 const GOOGLE_CATEGORIES = "https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt";
 const UNITS = { GRM: "mass", KGM: "mass", MLT: "volume", CLT: "volume", DLT: "volume", LTR: "volume", MMT: "length", CMT: "length", MTR: "length", MTK: "area", C62: "pieces" };
+// Sold by weight, volume or length: every price is for one kilo, one litre or one metre, and not for one item.
+const PRICE_PER = ["KGM", "LTR", "MTR"];
 const CONDITIONS = { used: "UsedCondition", refurbished: "RefurbishedCondition", damaged: "DamagedCondition" };
 
 const demand = (holds, problem) => { if (!holds) throw new Error(problem); };
@@ -80,7 +82,6 @@ export function product(fields) {
   if (p.google_category != null) categories.push({ "@type": "CategoryCode", codeValue: String(p.google_category), inCodeSet: GOOGLE_CATEGORIES });
   const extras = [];
   if (p.deposit != null) extras.push({ "@type": "PropertyValue", propertyID: "pant", value: amount(p.deposit, `${sku}: deposit`), unitText: "SEK" });
-  if (p.price_for != null) extras.push({ "@type": "PropertyValue", propertyID: "losvikt", value: true });
   return {
     "@type": "Product",
     sku,
@@ -158,13 +159,10 @@ function prices(p, sku) {
       ...dates(p.multibuy, `${sku}: multibuy`),
     });
   }
-  if (p.price_for != null) {
-    // Sold by weight: every price is for the same quantity, and not for one item.
-    const { amount: size = 1, unit } = p.price_for;
-    demand(p.pack == null && p.multibuy == null, `${sku}: price_for cannot be used together with pack or multibuy`);
-    demand(typeof size === "number" && size > 0, `${sku}: the amount in price_for is a number above zero`);
-    demand(["mass", "volume"].includes(UNITS[unit]), `${sku}: the unit in price_for is a weight or a volume, such as KGM`);
-    for (const one of all) one.referenceQuantity = quantity(size, unit);
+  if (p.price_per != null) {
+    demand(p.pack == null && p.multibuy == null, `${sku}: price_per cannot be used together with pack or multibuy`);
+    demand(PRICE_PER.includes(p.price_per), `${sku}: price_per is ${PRICE_PER.join(", ")}`);
+    for (const one of all) one.unitCode = p.price_per;
   }
   return all;
 }

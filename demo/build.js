@@ -18,11 +18,11 @@ const products = (now) => [
   { sku: "d3", categories: ["kaffe"], page: "kaffe", name: "Demokaffe 450 g", brand: "Demorosteriet", gtin: "9520000000035", price: 64.9, in_stock: false, pack: { amount: 450, unit: "GRM", per_unit: "KGM" } },
   { sku: "d4", categories: ["horlurar"], page: "horlurar", name: "Demohörlurar", brand: "Demoljud", gtin: "9520000000042", mpn: "DL-100", price: 899, in_stock: true, campaign: { price: 699, from: day(now, -3), through: day(now, 14), lowest_30_days: 849 } },
   { sku: "d5", categories: ["belysning"], page: "lampa", name: "Demolampa", brand: "Demoljus", mpn: "DLJ-7", price: 249, in_stock: true },
-  { sku: "d6", categories: ["ost"], page: "ost", name: "Demoost, lösvikt", brand: "Demomejeriet", price: 129, in_stock: true, price_for: { unit: "KGM" }, campaign: { price: 109, from: day(now, -3), through: day(now, 14), lowest_30_days: 119 } },
+  { sku: "d6", categories: ["ost"], page: "ost", name: "Demoost, lösvikt", brand: "Demomejeriet", price: 129, in_stock: true, price_per: "KGM", campaign: { price: 109, from: day(now, -3), through: day(now, 14), lowest_30_days: 119 } },
 ].map((fields) => ({ ...fields, url: `${HOME}/${fields.page}.html` }));
 
 const today = (p) => p.campaign?.price ?? p.price;
-const shown = (p) => `${kr(today(p))}${p.price_for ? "/kg" : ""}`;
+const shown = (p) => `${kr(today(p))}${p.price_per ? "/kg" : ""}`;
 
 // The way most stores already mark up their pages. The price file has room for more.
 const markup = (p) => ({
@@ -59,7 +59,7 @@ ${main}
 const productPage = (p) => page(`${p.name}, Demobutiken`, `      <p><a href="./">Demobutiken</a></p>
       <h1>${escape(p.name)}</h1>
       <p class="lead">${shown(p)}</p>
-      <p>${p.in_stock ? "I lager" : "Slut i lager"}. Varan är påhittad.</p>`, p.price_for ? "" : `
+      <p>${p.in_stock ? "I lager" : "Slut i lager"}. Varan är påhittad.</p>`, p.price_per ? "" : `
     <script type="application/ld+json">${JSON.stringify(markup(p)).replace(/</g, "\\u003c")}</script>`);
 
 const home = (all) => page("Demobutiken", `      <h1>Demobutiken</h1>
@@ -105,7 +105,7 @@ ${all.map((p) => `  <url><loc>${p.url}</loc></url>`).join("\n")}
 export function files(now) {
   const all = products(now);
   // Google's file and the markup most stores use have no way to say that a price is for a kilo.
-  const byTheItem = all.filter((p) => !p.price_for);
+  const byTheItem = all.filter((p) => !p.price_per);
   const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
   const inShop = all.slice(0, 3).map((p) => product({ ...p, price: p.price + 1 }));
   return {

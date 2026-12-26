@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Utökning 8: Kategorier, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Utkast. Utökningen är frivillig.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/8-categories.html" hreflang="en" lang="en">English</a></header>
+    <main>
+      <p class="quiet"><a href="../#utokningar">Utökning 8</a></p>
+      <h1>Kategorier</h1>
+      <p class="lead">Gör varorna lättare att hitta. En stor butik kan också dela upp sina priser efter kategori.</p>
+      <p>Koderna finns i <a href="../kategorier.html">kategorilistan</a>. Den är fristående från standardens version, så att nya kategorier kan läggas till när som helst.</p>
+      <p>Skriv varans koder i <code>category</code>. Välj den kategori som passar bäst. En vara i <code>mjolk</code> räknas också till <code>mejeri</code> och <code>mat</code>, så de behöver inte skrivas ut.</p>
+      <pre><code id="example-categories">"category": [
+  "mjolk",
+  "Lokala varor",
+  {
+    "@type": "CategoryCode",
+    "codeValue": "418",
+    "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt"
+  }
+]</code></pre>
+      <p>Butiken kan lägga till egna kategorier som vanlig text, som ”Lokala varor” i exemplet. Det är inte säkert att alla tjänster använder dem. Den som redan har Googles kategorier kan ta med numret så som i exemplet, där 418 är Googles nummer för mjölk.</p>
+      <h2>En prisfil per kategori</h2>
+      <p>För de flesta butiker är en enda prisfil enklast. Den som delar upp varorna på flera filer kan ange i <code>categories</code> vilka kategorier varje fil innehåller. Då kan en tjänst hämta bara det den behöver. Här används bara koder från listan. En fil utan <code>categories</code> kan innehålla vad som helst. Varje vara ska bara finnas i en av de här filerna.</p>
+      <pre><code id="example-split">"prices": [
+  { "format": "price-file", "url": "https://www.butiken.example/priser/mat.json", "categories": ["mat"] },
+  { "format": "price-file", "url": "https://www.butiken.example/priser/hem.json", "categories": ["stad", "hygien"] },
+  { "format": "price-file", "url": "https://www.butiken.example/priser/ovrigt.json" }
+]</code></pre>
+    </main>
+  </body>
+</html>

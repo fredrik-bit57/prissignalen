@@ -3,6 +3,15 @@
 export const VERSION = "0.5";
 export const STANDARD = `https://prissignalen.se/oppen-prislapp/sa-fungerar-det-${VERSION}.html`;
 export const FORMATS = ["price-file", "google-products", "google-local-inventory", "product-pages"];
+// The fields that the base and the additions have in a row under "prices" and in a price. Services skip a row or a
+// price with any other field, because it can be a condition they do not know about.
+const ROW_FIELDS = ["format", "url", "shop", "area", "signature", "categories"];
+const PRICE_FIELDS = [
+  "@type", "@id", "price", "priceCurrency", "validFrom", "validThrough", "referenceQuantity", "eligibleQuantity",
+  "validForMemberTier", "priceType", "unitCode",
+];
+// What a price can be for: a kilo, a litre, a metre or one item. Without unitCode it is for one item.
+const PRICE_PER = ["KGM", "LTR", "MTR", "C62"];
 
 // The official categories. Their names are in kategorier.json, and tests/standard.test.js checks that the two agree.
 export const CATEGORIES = `
@@ -95,7 +104,13 @@ function checkStoreFile(file) {
   else file.prices.forEach((source, i) => {
     const where = say(`"prices", rad ${i + 1}`, `"prices", row ${i + 1}`);
     if (!isObject(source)) return errors.push(say(`${where}: ska ha "format" och "url".`, `${where}: needs "format" and "url".`));
-    if (!FORMATS.includes(source.format)) errors.push(say(`${where}: "format" ska vara något av ${FORMATS.join(", ")}.`, `${where}: "format" must be one of ${FORMATS.join(", ")}.`));
+    if (!FORMATS.includes(source.format)) {
+      // Another row with a known format is enough for a service that does not know this one.
+      const problem = say(`${where}: "format" är inte något av ${FORMATS.join(", ")}. Tjänster som inte känner till formatet hoppar över raden.`, `${where}: "format" is not one of ${FORMATS.join(", ")}. Services that do not know the format skip the row.`);
+      (isText(source.format) && file.prices.some((other) => FORMATS.includes(other?.format)) ? advice : errors).push(problem);
+    }
+    const others = Object.keys(source).filter((name) => !ROW_FIELDS.includes(name));
+    if (others.length) advice.push(say(`${where}: ${others.join(", ")} finns inte i standarden. Tjänster som inte känner till fältet hoppar över raden.`, `${where}: ${others.join(", ")} is not in the standard. Services that do not know the field skip the row.`));
     if (!isHttps(source.url)) errors.push(say(`${where}: "url" ska börja med https://.`, `${where}: "url" must start with https://.`));
     checkPlace(source, where, errors);
     if (source.categories !== undefined) {
@@ -163,14 +178,17 @@ function checkExtras(product, where, errors) {
     if (extra?.propertyID === "pant" && !(isPrice(extra.value) && extra.unitText === "SEK")) {
       errors.push(say(`${where}: "pant" ska ha ett belopp större än noll i "value", och "unitText" ska vara "SEK".`, `${where}: "pant" (deposit) needs an amount greater than zero in "value", and "unitText" must be "SEK".`));
     }
-    if (extra?.propertyID === "losvikt" && extra.value !== true) errors.push(say(`${where}: "losvikt" ska ha "value": true, annars lämnas den bort.`, `${where}: "losvikt" (sold by weight) must have "value": true, or be left out.`));
   }
 }
 
 const CONDITIONS = ["NewCondition", "UsedCondition", "RefurbishedCondition", "DamagedCondition"];
 const PRICE_TYPES = ["StrikethroughPrice", "RegularPrice"];
 
-function checkPrice(spec, where, errors, units) {
+function checkPrice(spec, where, errors, units, others) {
+  for (const name of Object.keys(spec)) if (!PRICE_FIELDS.includes(name)) others.add(name);
+  if (spec.unitCode !== undefined && !PRICE_PER.includes(spec.unitCode)) {
+    errors.push(say(`${where}: "unitCode" i ett pris ska vara KGM (kilo), LTR (liter), MTR (meter) eller C62 (styck).`, `${where}: "unitCode" in a price must be KGM (kilo), LTR (litre), MTR (metre) or C62 (one item).`));
+  }
   if (!isPrice(spec.price)) {
     errors.push(say(`${where}: "price" ska vara ett tal större än noll, med punkt som decimaltecken och högst två decimaler.`, `${where}: "price" must be a number greater than zero, with a point as the decimal separator and at most two decimals.`));
   }
@@ -212,6 +230,7 @@ function checkPriceFile(file) {
   if (!products.length) errors.push(say(`"dataFeedElement" ska vara en lista med varor.`, `"dataFeedElement" must be a list of products.`));
   let withoutBarcode = 0;
   const units = new Set();
+  const others = new Set();
   const own = new Set();
   const skus = new Set();
   const repeated = new Set();
@@ -222,7 +241,7 @@ function checkPriceFile(file) {
     if (!isText(product.sku)) errors.push(say(`${where}: "sku", ert eget artikelnummer, saknas.`, `${where}: "sku", your own article number, is missing.`));
     else if (skus.has(product.sku)) repeated.add(product.sku);
     else skus.add(product.sku);
-    const loose = list(product.additionalProperty).some((extra) => extra?.propertyID === "losvikt");
+    const loose = list(product.offers).some((offer) => list(offer?.priceSpecification).some((spec) => ["KGM", "LTR", "MTR"].includes(spec?.unitCode)));
     // What is weighed in the shop has no barcode that is the same everywhere.
     if (product.gtin === undefined) withoutBarcode += loose ? 0 : 1;
     else if (!isBarcode(product.gtin)) errors.push(say(`${where}: "gtin" är inte en giltig streckkod.`, `${where}: "gtin" is not a valid barcode.`));
@@ -246,11 +265,11 @@ function checkPriceFile(file) {
       if (!specs.length) return errors.push(say(`${here}: "priceSpecification" saknas.`, `${here}: "priceSpecification" is missing.`));
       for (const spec of specs) {
         if (!isObject(spec)) errors.push(say(`${here}: varje pris i "priceSpecification" ska vara ett objekt.`, `${here}: each price in "priceSpecification" must be an object.`));
-        else checkPrice(spec, here, errors, units);
+        else checkPrice(spec, here, errors, units, others);
       }
       checkOpenPrices(specs, Date.parse(file.dateModified), here, errors, advice);
-      if (loose && specs.some((spec) => isObject(spec) && spec.referenceQuantity === undefined)) {
-        errors.push(say(`${here}: lösvikt ska ha mängden som priset gäller i "referenceQuantity", till exempel 1 KGM.`, `${here}: products sold by weight need the quantity the price is for in "referenceQuantity", such as 1 KGM.`));
+      if (new Set(specs.filter(isObject).map((spec) => spec.unitCode ?? "C62")).size > 1) {
+        errors.push(say(`${here}: alla priser ska ha samma "unitCode".`, `${here}: all prices must have the same "unitCode".`));
       }
       const types = specs.filter((spec) => spec?.priceType).map((spec) => lastPart(spec.priceType));
       if (types.some((type) => !PRICE_TYPES.includes(type))) errors.push(say(`${here}: "priceType" ska vara "https://schema.org/StrikethroughPrice" för tidigare pris eller "https://schema.org/RegularPrice" för ordinarie pris.`, `${here}: "priceType" must be "https://schema.org/StrikethroughPrice" for an earlier price or "https://schema.org/RegularPrice" for a regular price.`));
@@ -258,6 +277,7 @@ function checkPriceFile(file) {
   });
   const unknown = [...units].filter((unit) => !UNITS.includes(unit));
   if (unknown.length) advice.push(say(`Kontrollera "unitCode": ${unknown.join(", ")}. Vanliga koder är KGM, GRM, LTR, MLT, MTR och C62 (styck).`, `Check "unitCode": ${unknown.join(", ")}. Common codes are KGM, GRM, LTR, MLT, MTR and C62 (pieces).`));
+  if (others.size) advice.push(say(`${[...others].slice(0, 5).join(", ")} i ett pris finns inte i standarden. Tjänster som inte känner till fältet hoppar över priset.`, `${[...others].slice(0, 5).join(", ")} in a price is not in the standard. Services that do not know the field skip the price.`));
   if (own.size) advice.push(say(`Egna kategorier, som inte alla tjänster använder: ${[...own].slice(0, 5).join(", ")}.`, `Categories of your own, which not every service uses: ${[...own].slice(0, 5).join(", ")}.`));
   if (repeated.size) advice.push(say(`Samma "sku" finns på flera varor: ${[...repeated].slice(0, 5).join(", ")}.`, `Several products have the same "sku": ${[...repeated].slice(0, 5).join(", ")}.`));
   if (withoutBarcode) advice.push(say(`${withoutBarcode} av ${products.length} varor saknar "gtin". Med streckkod går varan att jämföra säkert.`, `${withoutBarcode} of ${products.length} products have no "gtin". With a barcode, the product can be compared reliably.`));

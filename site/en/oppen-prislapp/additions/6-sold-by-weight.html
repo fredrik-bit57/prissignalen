@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Addition 6: Sold by weight or length, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Draft. The addition is optional.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/6-losvikt.html" hreflang="sv" lang="sv">Svenska</a></header>
+    <main>
+      <p class="quiet"><a href="../#additions">Addition 6</a></p>
+      <h1>Sold by weight or length</h1>
+      <p class="lead">For products sold by weight, volume or length, such as cheese, fruit or fabric.</p>
+      <p>Give <code>unitCode</code> in every price of the product: <code>KGM</code> when the price is for one kilo, <code>LTR</code> for one litre and <code>MTR</code> for one metre. In the example, the cheese costs 129 kr per kilo, and 109 kr for one week in January:</p>
+      <pre><code>"priceSpecification": [
+  {
+    "@type": "UnitPriceSpecification",
+    "price": 129,
+    "priceCurrency": "SEK",
+    "unitCode": "KGM"
+  },
+  {
+    "@type": "UnitPriceSpecification",
+    "price": 109,
+    "priceCurrency": "SEK",
+    "unitCode": "KGM",
+    "validFrom": "2027-01-04",
+    "validThrough": "2027-01-10"
+  }
+]</code></pre>
+      <p>All prices of the product must have the same <code>unitCode</code>. A service that does not use this addition skips the prices, so it never shows the price of a kilo as if it were for a whole product.</p>
+    </main>
+  </body>
+</html>

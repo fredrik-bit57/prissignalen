@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Utökning 11: Signerad prisfil, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Utkast. Utökningen är frivillig.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/11-signed-price-file.html" hreflang="en" lang="en">English</a></header>
+    <main>
+      <p class="quiet"><a href="../#utokningar">Utökning 11</a></p>
+      <h1>Signerad prisfil</h1>
+      <p class="lead">Visar att prisfilen kommer från butiken och inte har ändrats.</p>
+      <p>Det är frivilligt. Med en signatur kan alla kontrollera att priserna kommer från butiken, och ingen kan ändra dem obemärkt.</p>
+      <p>Skapa ett nyckelpar en gång, med OpenSSL 3. Behåll <code>privat.pem</code> hemlig och utanför webbplatsen.</p>
+      <pre><code>openssl genpkey -algorithm ed25519 -out privat.pem
+openssl pkey -in privat.pem -pubout -out publik.pem</code></pre>
+      <p>Signera filen varje gång den ändras, och lägg signaturen bredvid den:</p>
+      <pre><code>openssl pkeyutl -sign -rawin -inkey privat.pem -in priser.json -out signatur.bin
+openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
+      <p>Lägg till två fält i <code>oppen-prislapp.json</code>. Nyckeln är raden mellan BEGIN och END i <code>publik.pem</code>.</p>
+      <pre><code id="example-signed">{
+  "version": "0.5",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
+  "store": {
+    "name": "Butiken",
+    "url": "https://www.butiken.example",
+    "company": "Butiken Exempel AB",
+    "org_number": "559999-9999"
+  },
+  "contact": "priser@butiken.example",
+  "covers": "all",
+  "signing_keys": ["MCowBQYDK2VwAyEAhyOg5pSZIgNgy5wUGAqauR4iyvaTP7pC9of167fMVi0="],
+  "prices": [
+    {
+      "format": "price-file",
+      "url": "https://www.butiken.example/priser.json",
+      "signature": "https://www.butiken.example/priser.json.sig"
+    }
+  ]
+}</code></pre>
+      <p>Signaturen gäller filen byte för byte, så som den hämtas. Vid nyckelbyte läggs den nya nyckeln till i listan, och den gamla tas bort när den inte används längre. Bara <code>price-file</code> kan signeras.</p>
+      <p>En signatur visar att filen kom från den som har butikens nyckel och inte har ändrats sedan dess. Den visar inte att priset var detsamma i butiken eller i kassan.</p>
+    </main>
+  </body>
+</html>

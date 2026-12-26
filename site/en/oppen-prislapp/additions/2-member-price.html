@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Addition 2: Member price, Öppen prislapp</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
+  </head>
+  <body>
+    <p class="notice">Draft. The addition is optional.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/2-medlemspris.html" hreflang="sv" lang="sv">Svenska</a></header>
+    <main>
+      <p class="quiet"><a href="../#additions">Addition 2</a></p>
+      <h1>Member price</h1>
+      <p class="lead">A lower price for members.</p>
+      <p>Add a price with <code>validForMemberTier</code>. Say in <code>hasTierRequirement</code> what is required, such as “Gratis” (free) or “299 kr per år” (299 kr a year). The price can have dates.</p>
+      <pre><code>"priceSpecification": [
+  { "@type": "UnitPriceSpecification", "price": 24.90, "priceCurrency": "SEK" },
+  {
+    "@type": "UnitPriceSpecification",
+    "price": 21.90,
+    "priceCurrency": "SEK",
+    "validForMemberTier": { "@type": "MemberProgramTier", "name": "Medlem", "hasTierRequirement": "Gratis" }
+  }
+]</code></pre>
+      <p>Personal prices should not be included.</p>
+    </main>
+  </body>
+</html>

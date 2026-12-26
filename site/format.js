@@ -64,7 +64,7 @@ export function verdictText({ level, usual_ore, days }, per) {
   return `${compared[level]} ${usual}`;
 }
 
-const UNITS = { l: t("liter", "litre"), st: t("st", "item") };
+const UNITS = { l: t("liter", "litre"), m: t("meter", "metre"), st: t("st", "item") };
 export const unitPrice = ({ ore, per }) => `${kr(ore)}/${UNITS[per] ?? per}`;
 /** What is sold by weight has its price for a kilo. Everything else has it for one. */
 export const price = (ore, per) => (per ? unitPrice({ ore, per }) : kr(ore));

@@ -4,6 +4,8 @@ Du hjälper en svensk nätbutik att dela sina priser öppet enligt standarden Ö
 
 Hela standarden: https://prissignalen.se/oppen-prislapp/
 
+Standarden har en kort bas och valfria, numrerade utökningar. Basen är `oppen-prislapp.json` och en prisfil med varor och priser, och den räcker för att ansluta sig. Ta med en utökning, som medlemspriser eller flerköp, bara om butiken vill och uppgifterna finns.
+
 ## Fråga först
 
 1. **Vill butiken dela sina priser öppet?** Butiken är ansluten så snart filen ligger på webbplatsen. Vem som helst får då hämta, spara, jämföra och dela priserna, gratis och även kommersiellt. Butiken kan sluta när den vill, men priser som redan har hämtats får finnas kvar. Visa hur det fungerar, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html, och fråga om personen får bestämma detta för företaget. Publicera inget innan du har fått klartecken.
@@ -13,7 +15,7 @@ Hela standarden: https://prissignalen.se/oppen-prislapp/
 
 ## Välj väg
 
-Prisfilen, `price-file`, är standardens eget och fullständiga format. En produktfil till Google eller märkta produktsidor är genvägar: mindre arbete, men utan plats för till exempel flerköp och pant.
+Prisfilen, `price-file`, är standardens eget format. En produktfil till Google eller märkta produktsidor (utökning 12 och 13) är genvägar: mindre arbete, men utan plats för till exempel flerköp och pant.
 
 | Butiken har | Gör så här |
 |---|---|
@@ -103,11 +105,13 @@ En vara är en rad med de här fälten, likadana i alla språk. Bara de fyra fö
 | `member` | Medlemspris: `{ price, name, requirement, from, through }`. `requirement` säger vad som krävs, som "Gratis". |
 | `multibuy` | Flerköp: `{ count, price, from, through }`. Två för 45 kr är `{ count: 2, price: 45 }`. |
 | `pack` | Förpackningen, för jämförpris: `{ amount: 500, unit: "GRM", per_unit: "KGM" }`. Mängderna är tal. Koder: KGM, GRM, LTR, DLT, CLT, MLT, MTR, CMT, MMT, MTK (kvadratmeter), C62 (styck). |
-| `price_for` | För lösvikt, som ost eller frukt: mängden som alla priser på varan gäller, som `{ amount: 1, unit: "KGM" }`. `amount` är 1 om det lämnas bort. Kan inte användas tillsammans med `pack` eller `multibuy`. |
+| `price_per` | För lösvikt och metervara, som ost, frukt eller tyg: vad alla priser på varan gäller. `"KGM"` är ett kilo, `"LTR"` en liter och `"MTR"` en meter. Kan inte användas tillsammans med `pack` eller `multibuy`. |
 | `deposit` | Pant i kronor. |
 | `condition` | `used`, `refurbished` eller `damaged`. Lämna bort för nya varor. |
 
-Standardens kategorier, som också finns med vad de ingår i på https://prissignalen.se/oppen-prislapp/kategorier.json: `mat` (Mat), `mejeri` (Mejeri), `mjolk` (Mjölk), `yoghurt` (Yoghurt och fil), `ost` (Ost), `smor` (Smör), `agg` (Ägg), `kott` (Kött och chark), `fisk` (Fisk), `frukt-gront` (Frukt och grönt), `brod` (Bröd), `pasta` (Pasta), `ris` (Ris), `flingor` (Flingor och gryn), `fardigmat` (Färdigmat), `saser` (Såser), `skafferi` (Skafferi), `godis` (Godis och snacks), `barnmat` (Barnmat), `dryck` (Dryck), `kaffe` (Kaffe), `te` (Te), `hygien` (Hygien och skönhet), `stad` (Städ och tvätt), `djur` (Djurmat och djurtillbehör), `elektronik` (Elektronik), `tv` (TV), `horlurar` (Hörlurar), `hogtalare` (Högtalare), `mobil` (Mobil), `smartklocka` (Smartklocka), `surfplatta` (Surfplatta), `lasplatta` (Läsplatta), `dator` (Dator), `datordelar` (Datordelar), `bildskarm` (Bildskärm), `tangentbord` (Tangentbord), `datormus` (Datormus), `skrivare` (Skrivare), `natverk` (Nätverk), `kamera` (Kamera), `spel` (Spel), `laddare` (Laddare), `kablar` (Kablar och adaptrar), `belysning` (Belysning), `vitvaror` (Vitvaror), `koksapparater` (Köksapparater), `dammsugare` (Dammsugare).
+Basen är `sku`, `name`, `url`, `price`, `gtin`, `mpn`, `brand`, `in_stock` och `campaign` utan `lowest_30_days`. Resten är utökningar: `lowest_30_days` och `regular_price` (1), `member` (2), `multibuy` (3), `pack` (4), `deposit` (5), `price_per` (6), `categories` och `google_category` (8) och `condition` (9). Lägg inte till egna fält i ett pris, för då hoppar tjänsterna över det.
+
+Standardens kategorier, som också finns med vad de ingår i på https://prissignalen.se/oppen-prislapp/kategorier.json och kan bli fler: `mat` (Mat), `mejeri` (Mejeri), `mjolk` (Mjölk), `yoghurt` (Yoghurt och fil), `ost` (Ost), `smor` (Smör), `agg` (Ägg), `kott` (Kött och chark), `fisk` (Fisk), `frukt-gront` (Frukt och grönt), `brod` (Bröd), `pasta` (Pasta), `ris` (Ris), `flingor` (Flingor och gryn), `fardigmat` (Färdigmat), `saser` (Såser), `skafferi` (Skafferi), `godis` (Godis och snacks), `barnmat` (Barnmat), `dryck` (Dryck), `kaffe` (Kaffe), `te` (Te), `hygien` (Hygien och skönhet), `stad` (Städ och tvätt), `djur` (Djurmat och djurtillbehör), `elektronik` (Elektronik), `tv` (TV), `horlurar` (Hörlurar), `hogtalare` (Högtalare), `mobil` (Mobil), `smartklocka` (Smartklocka), `surfplatta` (Surfplatta), `lasplatta` (Läsplatta), `dator` (Dator), `datordelar` (Datordelar), `bildskarm` (Bildskärm), `tangentbord` (Tangentbord), `datormus` (Datormus), `skrivare` (Skrivare), `natverk` (Nätverk), `kamera` (Kamera), `spel` (Spel), `laddare` (Laddare), `kablar` (Kablar och adaptrar), `belysning` (Belysning), `vitvaror` (Vitvaror), `koksapparater` (Köksapparater), `dammsugare` (Dammsugare).
 
 Gissa inte kategori från varans namn. Gör en tabell från butikens egna kategorier till koderna, och låt butiken godkänna den.
 

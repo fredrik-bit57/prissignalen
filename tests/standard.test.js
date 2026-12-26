@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { createPublicKey } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { check, isBarcode } from "../site/oppen-prislapp/check.js";
 
 const read = (name) => readFileSync(new URL(`../site/oppen-prislapp/${name}`, import.meta.url), "utf8");
-const example = (id) => read("index.html").match(new RegExp(`<code id="${id}">([^]*?)</code>`))[1];
+const ADDITIONS = readdirSync(new URL("../site/oppen-prislapp/utokningar/", import.meta.url));
+const pages = ["index.html", ...ADDITIONS.map((name) => `utokningar/${name}`)].map(read).join("");
+const example = (id) => pages.match(new RegExp(`<code id="${id}">([^]*?)</code>`))[1];
 const storeFile = (change) => JSON.stringify({ ...JSON.parse(example("example-store")), ...change });
 const prices = (change) => {
   const file = JSON.parse(example("example-prices"));
@@ -20,6 +22,7 @@ const oneError = (text, expected) => {
 
 test("the examples on the page follow the standard", () => {
   assert.deepEqual(check(example("example-store")), { kind: "store", errors: [], advice: [] });
+  assert.deepEqual(check(example("example-base")), { kind: "prices", errors: [], advice: [] });
   assert.deepEqual(check(example("example-prices")), { kind: "prices", errors: [], advice: [] });
 });
 
@@ -76,11 +79,11 @@ test("a limit per customer is not a multibuy", () => {
 test("deposit, loose weight and condition are checked", () => {
   const extra = (value) => prices((p) => { p.additionalProperty = value; });
   oneError(extra({ propertyID: "pant", value: "två", unitText: "SEK" }), /pant/);
-  oneError(extra([{ propertyID: "losvikt", value: true }]), /lösvikt/);
   assert.deepEqual(check(prices((p) => {
-    p.additionalProperty = [{ propertyID: "losvikt", value: true }];
-    p.offers[0].priceSpecification = [openPrice({ referenceQuantity: { value: 1, unitCode: "KGM" } })];
+    p.offers[0].priceSpecification = [openPrice({ unitCode: "KGM" })];
   })).errors, []);
+  oneError(withPrice({ unitCode: "KGM", validForMemberTier: { name: "Medlem" } }), /samma "unitCode"/);
+  oneError(prices((p) => { p.offers[0].priceSpecification = [openPrice({ unitCode: "GRM" })]; }), /KGM/);
   oneError(prices((p) => { p.offers[0].itemCondition = "begagnad"; }), /UsedCondition/);
   assert.deepEqual(check(prices((p) => { p.offers[0].itemCondition = "https://schema.org/UsedCondition"; })).errors, []);
 });
@@ -137,6 +140,30 @@ test("quantities can be used to work out a price", () => {
   assert.deepEqual(check(spec(0, (s) => { s.referenceQuantity = { value: 500, unitCode: "MLT", valueReference: { value: 1, unitCode: "LTR" } }; })).errors, []);
 });
 
+test("a field or format that is not in the standard gives advice, because services skip the price or the row", () => {
+  const priced = check(withPrice({ price: 15, validForMemberTier: { name: "Student" }, studentOnly: true }));
+  assert.deepEqual(priced.errors, []);
+  assert.match(priced.advice[0], /studentOnly.*hoppar över priset/);
+  const row = { format: "price-file", url: "https://a.example/p" };
+  const { errors, advice } = check(storeFile({ prices: [row, { format: "parquet", url: "https://a.example/q" }, { ...row, url: "https://a.example/r", customers: "companies" }] }));
+  assert.deepEqual(errors, []);
+  assert.match(advice[0], /rad 2.*hoppar över raden/);
+  assert.match(advice[1], /rad 3: customers.*hoppar över raden/);
+});
+
+test("each addition has a number, a page in both languages and a row in the table", () => {
+  const inEnglish = readdirSync(new URL("../site/en/oppen-prislapp/additions/", import.meta.url));
+  const numbers = (names) => names.map((name) => parseInt(name, 10)).sort((a, b) => a - b);
+  for (const [page, folder, names] of [["index.html", "utokningar", ADDITIONS], ["../en/oppen-prislapp/index.html", "additions", inEnglish]]) {
+    const rows = [...read(page).matchAll(/<tr><th>(\d+)<\/th><td data-label="[^"]*"><a[^>]* href="([^"]+)">/g)];
+    assert.deepEqual(rows.map(([, number]) => Number(number)), numbers(names));
+    for (const [, number, address] of rows) {
+      assert.ok(address.startsWith(`${folder}/${number}-`), address);
+      assert.ok(names.includes(address.slice(folder.length + 1)), address);
+    }
+  }
+});
+
 test("impossible dates, odd numbers, repeated products and a missing context are found", () => {
   oneError(prices((p) => { p.offers[0].priceSpecification[1].validFrom = "2026-02-31"; }), /validFrom/);
   for (const price of ["0x10", "1e3", " ", null, true]) oneError(prices((p) => { p.offers[0].priceSpecification[0].price = price; }), /större än noll/);
@@ -173,8 +200,8 @@ test("the official categories are the same everywhere", async () => {
     assert.match(code, /^[a-z-]+$/);
     assert.equal(TAGS[code], en);
     assert.ok(parent === undefined || codes.includes(parent), code);
-    for (const page of ["index.html", "../en/oppen-prislapp/index.html"]) {
-      assert.ok(read(page).includes(`<code>${code}</code></th><td data-label="${page === "index.html" ? "Svenska" : "Swedish"}" lang="sv">${sv}</td>`), `${page} ${code}`);
+    for (const page of ["kategorier.html", "../en/oppen-prislapp/categories.html"]) {
+      assert.ok(read(page).includes(`<code>${code}</code></th><td data-label="${page === "kategorier.html" ? "Svenska" : "Swedish"}" lang="sv">${sv}</td>`), `${page} ${code}`);
     }
     for (const page of ["verktyg/ai.md", "../en/oppen-prislapp/tools/ai.md"]) assert.ok(read(page).includes(`\`${code}\` (`), `${page} ${code}`);
   }
