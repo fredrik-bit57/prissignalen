@@ -11,6 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 VERSION = "0.5"
 STANDARD = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html"
+_GOOGLE_CATEGORIES = "https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt"
 _UNITS = {
     "GRM": "mass", "KGM": "mass", "MLT": "volume", "CLT": "volume", "DLT": "volume", "LTR": "volume",
     "MMT": "length", "CMT": "length", "MTR": "length", "MTK": "area", "C62": "pieces",
@@ -29,6 +30,10 @@ def _filled(value) -> bool:
 
 def _blank(value) -> bool:
     return value is None or value == ""
+
+
+def _texts(value) -> bool:
+    return isinstance(value, (list, tuple)) and len(value) > 0 and all(map(_filled, value))
 
 
 def _https(value) -> bool:
@@ -54,7 +59,8 @@ def store_file(store: dict, prices: list[dict]) -> dict:
 
     store: name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
     prices: rows with format and url. A price file for one shop also has shop, with code and name, and if wanted
-    address, company and org_number. One for home delivery to an area has area, a name.
+    address, company and org_number. One for home delivery to an area has area, a name. A file with only some of the
+    products can have categories, a list of official codes.
     """
     for key in ("name", "url", "company"):
         _demand(_filled(store.get(key)), f"store: {key} is missing")
@@ -62,9 +68,10 @@ def store_file(store: dict, prices: list[dict]) -> dict:
     number = store.get("org_number")
     _check_org_number(number, "store")
     _demand(prices, "prices: at least one row is needed")
-    shops = set()
+    shops = {}
     for row in prices:
         _demand(_filled(row.get("format")) and _https(row.get("url")), "prices: each row needs format and an https url")
+        _demand(row.get("categories") is None or _texts(row["categories"]), "prices: categories is a list of codes")
         shop, area = row.get("shop"), row.get("area")
         if shop is None and area is None:
             continue
@@ -74,8 +81,7 @@ def store_file(store: dict, prices: list[dict]) -> dict:
         if shop is None:
             continue
         _demand(_filled(shop.get("code")) and _filled(shop.get("name")), "prices: shop needs code and name, as text")
-        _demand(shop["code"] not in shops, f"prices: two rows have the shop {shop['code']}")
-        shops.add(shop["code"])
+        _demand(shops.setdefault(shop["code"], shop["name"]) == shop["name"], f"prices: the shop {shop['code']} has two names")
         _check_org_number(shop.get("org_number"), "prices")
     file = {"version": VERSION, "standard": STANDARD, "store": {key: store[key] for key in ("name", "url", "company")}}
     if number:
@@ -104,6 +110,13 @@ def product(p: dict) -> dict:
         made["mpn"] = str(p["mpn"])
     if p.get("brand") is not None:
         made["brand"] = {"@type": "Brand", "name": p["brand"]}
+    _demand(p.get("categories") is None or _texts(p["categories"]), f"{sku}: categories is a list of texts")
+    _demand(p.get("google_category") is None or type(p["google_category"]) is int, f"{sku}: google_category is the number in Google's list")
+    categories = list(p.get("categories") or [])
+    if p.get("google_category") is not None:
+        categories.append({"@type": "CategoryCode", "codeValue": str(p["google_category"]), "inCodeSet": _GOOGLE_CATEGORIES})
+    if categories:
+        made["category"] = categories
     extras = []
     if p.get("deposit") is not None:
         extras.append({"@type": "PropertyValue", "propertyID": "pant", "value": _amount(p["deposit"], f"{sku}: deposit"), "unitText": "SEK"})

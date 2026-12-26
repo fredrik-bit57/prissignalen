@@ -12,12 +12,12 @@ const STORE = { name: "Butiken", url: "https://www.butiken.example", company: "B
 const ROWS = [
   { format: "price-file", url: "https://www.butiken.example/priser.json" },
   { format: "price-file", url: "https://www.butiken.example/017.json", shop: { code: "017", name: "Butiken Lund", company: "Lunds Exempelhandel AB", org_number: "559999-9999" } },
-  { format: "price-file", url: "https://www.butiken.example/malmo.json", area: "Malmö" },
+  { format: "price-file", url: "https://www.butiken.example/malmo.json", area: "Malmö", categories: ["mejeri", "brod"] },
 ];
 const SHOP = ROWS[1];
 const WRONG_ROWS = [
   [], [{ format: "price-file", url: "http://a.example" }], [{ ...SHOP, format: "google-products" }], [{ ...SHOP, area: "Malmö" }], [{ ...ROWS[2], area: " " }],
-  [{ ...SHOP, shop: { code: 17, name: "Lund" } }], [{ ...SHOP, shop: { code: "017" } }], [SHOP, SHOP], [{ ...SHOP, shop: { ...SHOP.shop, org_number: "850101-1234" } }],
+  [{ ...SHOP, shop: { code: 17, name: "Lund" } }], [{ ...SHOP, shop: { code: "017" } }], [SHOP, { ...SHOP, shop: { ...SHOP.shop, name: "Butiken Malmö" } }], [{ ...ROWS[0], categories: [] }], [{ ...ROWS[0], categories: "mat" }], [{ ...SHOP, shop: { ...SHOP.shop, org_number: "850101-1234" } }],
 ];
 const simple = { sku: 1, name: "Penna", url: "https://www.butiken.example/1", price: 10 };
 const PRODUCTS = [
@@ -33,7 +33,8 @@ const PRODUCTS = [
   // Prices with VAT added often end in half an öre, and databases have empty texts.
   { ...simple, sku: "4", price: 12.525, gtin: "", mpn: "", brand: null, campaign: { price: "1.005", from: "2026-12-28", through: "" } },
   { sku: "5", name: "Ost", url: "https://www.butiken.example/5", price: 129, price_for: { unit: "KGM" }, campaign: { price: 99, from: "2026-12-28", lowest_30_days: 119 }, member: { price: 89, name: "Medlem", requirement: "Gratis" } },
-  { ...simple, sku: "6", price: 14.9, price_for: { amount: 100, unit: "GRM" }, deposit: 1 },
+  { ...simple, sku: "6", price: 14.9, price_for: { amount: 100, unit: "GRM" }, deposit: 1, categories: ["godis", "Plockgodis"], google_category: 4748 },
+  { ...simple, sku: "7", google_category: 418 },
 ];
 const WRONG = [
   { ...simple, sku: " " }, { ...simple, name: undefined }, { ...simple, url: "http://a.example" }, { ...simple, price: "24,90" }, { ...simple, price: 0 },
@@ -43,6 +44,7 @@ const WRONG = [
   { ...simple, in_stock: "0" }, { ...simple, pack: { amount: "500", unit: "GRM" } }, { ...simple, pack: { amount: 500, unit: "g" } },
   { ...simple, pack: { amount: 500, unit: "GRM", per_unit: "LTR" } }, { ...simple, regular_price: 5 }, { ...simple, campaign: { price: 10, from: "2026-12-28" } },
   { ...simple, campaign: { price: 5, from: "2026-02-31" } }, { ...simple, campaign: { price: 5, from: "2026-12-31", through: "2026-12-01" } },
+  { ...simple, categories: "mat" }, { ...simple, categories: [""] }, { ...simple, google_category: "418" },
   { ...simple, price_for: {} }, { ...simple, price_for: { unit: "C62" } }, { ...simple, price_for: { amount: "1", unit: "KGM" } },
   { ...simple, price_for: { unit: "KGM" }, pack: { amount: 1, unit: "KGM" } }, { ...simple, price_for: { unit: "KGM" }, multibuy: { count: 2, price: 15 } },
 ];

@@ -51,11 +51,11 @@ export function search(products, query, tags = []) {
   });
 }
 
-export function verdictText({ level, usual_ore, days }) {
+export function verdictText({ level, usual_ore, days }, per) {
   if (level === "unknown") {
     return t("Vi har inte följt priset tillräckligt länge för att säga om det är bra.", "We have not followed the price long enough to say if it is good.");
   }
-  const usual = t(`Vanligt pris de senaste ${days} dagarna: ${kr(usual_ore)}.`, `Usual price over the last ${days} days: ${kr(usual_ore)}.`);
+  const usual = t(`Vanligt pris de senaste ${days} dagarna: ${price(usual_ore, per)}.`, `Usual price over the last ${days} days: ${price(usual_ore, per)}.`);
   const compared = {
     lower: t("Lägre än vanligt.", "Lower than usual."),
     usual: t("Ungefär som vanligt.", "About the same as usual."),
@@ -66,6 +66,8 @@ export function verdictText({ level, usual_ore, days }) {
 
 const UNITS = { l: t("liter", "litre"), st: t("st", "item") };
 export const unitPrice = ({ ore, per }) => `${kr(ore)}/${UNITS[per] ?? per}`;
+/** What is sold by weight has its price for a kilo. Everything else has it for one. */
+export const price = (ore, per) => (per ? unitPrice({ ore, per }) : kr(ore));
 
 export function offerNotes(offer) {
   const notes = [];
@@ -75,7 +77,7 @@ export function offerNotes(offer) {
   // Older answers do not have these two.
   if (offer.deposit_ore) notes.push(t(`Pant ${kr(offer.deposit_ore)} tillkommer`, `Plus ${kr(offer.deposit_ore)} deposit`));
   if (offer.max_per_customer) notes.push(t(`Högst ${offer.max_per_customer} per kund`, `At most ${offer.max_per_customer} per customer`));
-  if (offer.member_price_ore !== null) notes.push(t("Medlemspris", "Member price") + ` ${kr(offer.member_price_ore)}`);
+  if (offer.member_price_ore !== null) notes.push(t("Medlemspris", "Member price") + ` ${price(offer.member_price_ore, offer.price_per)}`);
   if (offer.multibuy_quantity !== null) notes.push(`${offer.multibuy_quantity} ${t("för", "for")} ${kr(offer.multibuy_total_ore)}`);
   return notes;
 }

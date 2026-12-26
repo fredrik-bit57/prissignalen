@@ -11,6 +11,7 @@ if ( ! class_exists( 'OppenPrislapp' ) ) {
 final class OppenPrislapp {
 	const VERSION = '0.5';
 	const STANDARD = 'https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html';
+	const GOOGLE_CATEGORIES = 'https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt';
 	const UNITS = array( 'GRM' => 'mass', 'KGM' => 'mass', 'MLT' => 'volume', 'CLT' => 'volume', 'DLT' => 'volume', 'LTR' => 'volume', 'MMT' => 'length', 'CMT' => 'length', 'MTR' => 'length', 'MTK' => 'area', 'C62' => 'pieces' );
 	const CONDITIONS = array( 'used' => 'UsedCondition', 'refurbished' => 'RefurbishedCondition', 'damaged' => 'DamagedCondition' );
 
@@ -20,6 +21,7 @@ final class OppenPrislapp {
 	 * @param array $store  name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
 	 * @param array $prices Rows with format and url. A price file for one shop also has shop, with code and name, and if wanted
 	 *                      address, company and org_number. One for home delivery to an area has area, a name.
+	 *                      A file with only some of the products can have categories, a list of official codes.
 	 */
 	public static function store_file( array $store, array $prices ): array {
 		foreach ( array( 'name', 'url', 'company' ) as $key ) {
@@ -32,6 +34,7 @@ final class OppenPrislapp {
 		$shops = array();
 		foreach ( $prices as $row ) {
 			self::demand( self::filled( $row, 'format' ) && self::is_https( $row['url'] ?? '' ), 'prices: each row needs format and an https url' );
+			self::demand( ! isset( $row['categories'] ) || self::is_texts( $row['categories'] ), 'prices: categories is a list of codes' );
 			if ( ! isset( $row['shop'] ) && ! isset( $row['area'] ) ) {
 				continue;
 			}
@@ -43,8 +46,8 @@ final class OppenPrislapp {
 			}
 			$shop = $row['shop'];
 			self::demand( self::filled( $shop, 'code' ) && self::filled( $shop, 'name' ), 'prices: shop needs code and name, as text' );
-			self::demand( ! in_array( $shop['code'], $shops, true ), "prices: two rows have the shop {$shop['code']}" );
-			$shops[] = $shop['code'];
+			self::demand( ( $shops[ $shop['code'] ] ?? $shop['name'] ) === $shop['name'], "prices: the shop {$shop['code']} has two names" );
+			$shops[ $shop['code'] ] = $shop['name'];
 			self::check_org_number( $shop['org_number'] ?? '', 'prices' );
 		}
 		$file = array(
@@ -84,6 +87,14 @@ final class OppenPrislapp {
 		}
 		if ( isset( $p['brand'] ) ) {
 			$product['brand'] = array( '@type' => 'Brand', 'name' => $p['brand'] );
+		}
+		self::demand( ! isset( $p['categories'] ) || self::is_texts( $p['categories'] ), "$sku: categories is a list of texts" );
+		self::demand( ! isset( $p['google_category'] ) || is_int( $p['google_category'] ), "$sku: google_category is the number in Google's list" );
+		if ( isset( $p['categories'] ) ) {
+			$product['category'] = array_values( $p['categories'] );
+		}
+		if ( isset( $p['google_category'] ) ) {
+			$product['category'][] = array( '@type' => 'CategoryCode', 'codeValue' => (string) $p['google_category'], 'inCodeSet' => self::GOOGLE_CATEGORIES );
 		}
 		if ( isset( $p['deposit'] ) ) {
 			$product['additionalProperty'][] = array( '@type' => 'PropertyValue', 'propertyID' => 'pant', 'value' => self::amount( $p['deposit'], "$sku: deposit" ), 'unitText' => 'SEK' );
@@ -242,6 +253,10 @@ final class OppenPrislapp {
 
 	private static function filled( array $from, string $key ): bool {
 		return isset( $from[ $key ] ) && is_string( $from[ $key ] ) && '' !== trim( $from[ $key ] );
+	}
+
+	private static function is_texts( $value ): bool {
+		return is_array( $value ) && $value && ! array_filter( $value, fn( $text ) => ! is_string( $text ) || '' === trim( $text ) );
 	}
 
 	private static function is_https( $url ): bool {

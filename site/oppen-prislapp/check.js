@@ -4,6 +4,14 @@ export const VERSION = "0.5";
 export const STANDARD = `https://prissignalen.se/oppen-prislapp/sa-fungerar-det-${VERSION}.html`;
 export const FORMATS = ["price-file", "google-products", "google-local-inventory", "product-pages"];
 
+// The official categories. Their names are in kategorier.json, and tests/standard.test.js checks that the two agree.
+export const CATEGORIES = `
+  mat mejeri mjolk yoghurt ost smor agg kott fisk frukt-gront brod pasta ris flingor fardigmat saser skafferi
+  godis barnmat dryck kaffe te hygien stad djur elektronik tv horlurar hogtalare mobil smartklocka surfplatta
+  lasplatta dator datordelar bildskarm tangentbord datormus skrivare natverk kamera spel laddare kablar
+  belysning vitvaror koksapparater dammsugare
+`.trim().split(/\s+/);
+
 let english = false;
 const say = (inSwedish, inEnglish) => (english ? inEnglish : inSwedish);
 
@@ -90,6 +98,11 @@ function checkStoreFile(file) {
     if (!FORMATS.includes(source.format)) errors.push(say(`${where}: "format" ska vara något av ${FORMATS.join(", ")}.`, `${where}: "format" must be one of ${FORMATS.join(", ")}.`));
     if (!isHttps(source.url)) errors.push(say(`${where}: "url" ska börja med https://.`, `${where}: "url" must start with https://.`));
     checkPlace(source, where, errors);
+    if (source.categories !== undefined) {
+      const wrong = list(source.categories).filter((code) => !CATEGORIES.includes(code));
+      if (!Array.isArray(source.categories) || !source.categories.length) errors.push(say(`${where}: "categories" ska vara en lista med koder.`, `${where}: "categories" must be a list of codes.`));
+      else if (wrong.length) errors.push(say(`${where}: "categories" får bara ha koder från standardens lista, inte ${wrong.join(", ")}.`, `${where}: "categories" may only have codes from the standard's list, not ${wrong.join(", ")}.`));
+    }
     if (source.signature === undefined) return;
     if (!isHttps(source.signature)) errors.push(say(`${where}: "signature" ska vara adressen till signaturen och börja med https://.`, `${where}: "signature" must be the address of the signature and start with https://.`));
     if (source.format !== "price-file") errors.push(say(`${where}: bara "price-file" kan signeras.`, `${where}: only "price-file" can be signed.`));
@@ -104,7 +117,9 @@ function checkStoreFile(file) {
   }
   const sources = list(file.prices).filter(isObject);
   for (const url of repeats(sources.map((source) => source.url))) errors.push(say(`"prices": ${url} finns på flera rader.`, `"prices": ${url} is on more than one row.`));
-  for (const code of repeats(sources.map((source) => source.shop?.code))) errors.push(say(`"prices": butiken ${code} finns på flera rader.`, `"prices": the shop ${code} is on more than one row.`));
+  // A shop can have several files, one for each category, but only one name.
+  const names = new Set(sources.filter((source) => isText(source.shop?.code) && isText(source.shop.name)).map((source) => JSON.stringify([source.shop.code, source.shop.name])));
+  for (const code of repeats([...names].map((pair) => JSON.parse(pair)[0]))) errors.push(say(`"prices": butiken ${code} har olika namn på olika rader.`, `"prices": the shop ${code} has different names on different rows.`));
   const formats = sources.map((source) => source.format);
   if (formats.includes("google-local-inventory") && !formats.includes("google-products")) {
     errors.push(say(`"google-local-inventory" har inga varunamn. Lägg till "google-products" också.`, `"google-local-inventory" has no product names. Add "google-products" too.`));
@@ -197,6 +212,7 @@ function checkPriceFile(file) {
   if (!products.length) errors.push(say(`"dataFeedElement" ska vara en lista med varor.`, `"dataFeedElement" must be a list of products.`));
   let withoutBarcode = 0;
   const units = new Set();
+  const own = new Set();
   const skus = new Set();
   const repeated = new Set();
   products.forEach((product, i) => {
@@ -211,6 +227,12 @@ function checkPriceFile(file) {
     if (product.gtin === undefined) withoutBarcode += loose ? 0 : 1;
     else if (!isBarcode(product.gtin)) errors.push(say(`${where}: "gtin" är inte en giltig streckkod.`, `${where}: "gtin" is not a valid barcode.`));
     checkExtras(product, where, errors);
+    for (const category of list(product.category)) {
+      if (isText(category)) { if (!CATEGORIES.includes(category)) own.add(category); }
+      else if (!isObject(category) || !isText(String(category.codeValue ?? "")) || !isHttps(category.inCodeSet)) {
+        errors.push(say(`${where}: "category" ska vara en kod från standardens lista, en egen text, eller en "CategoryCode" med "codeValue" och "inCodeSet".`, `${where}: "category" must be a code from the standard's list, a text of your own, or a "CategoryCode" with "codeValue" and "inCodeSet".`));
+      }
+    }
     const offers = list(product.offers);
     if (!offers.length) errors.push(say(`${where}: "offers" saknas.`, `${where}: "offers" is missing.`));
     offers.forEach((offer, j) => {
@@ -236,6 +258,7 @@ function checkPriceFile(file) {
   });
   const unknown = [...units].filter((unit) => !UNITS.includes(unit));
   if (unknown.length) advice.push(say(`Kontrollera "unitCode": ${unknown.join(", ")}. Vanliga koder är KGM, GRM, LTR, MLT, MTR och C62 (styck).`, `Check "unitCode": ${unknown.join(", ")}. Common codes are KGM, GRM, LTR, MLT, MTR and C62 (pieces).`));
+  if (own.size) advice.push(say(`Egna kategorier, som inte alla tjänster använder: ${[...own].slice(0, 5).join(", ")}.`, `Categories of your own, which not every service uses: ${[...own].slice(0, 5).join(", ")}.`));
   if (repeated.size) advice.push(say(`Samma "sku" finns på flera varor: ${[...repeated].slice(0, 5).join(", ")}.`, `Several products have the same "sku": ${[...repeated].slice(0, 5).join(", ")}.`));
   if (withoutBarcode) advice.push(say(`${withoutBarcode} av ${products.length} varor saknar "gtin". Med streckkod går varan att jämföra säkert.`, `${withoutBarcode} of ${products.length} products have no "gtin". With a barcode, the product can be compared reliably.`));
   return { kind: "prices", errors, advice };

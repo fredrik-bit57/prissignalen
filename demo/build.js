@@ -13,12 +13,12 @@ const escape = (text) => String(text).replace(/[&<>"]/g, (sign) => `&#${sign.cha
 
 // Barcodes that start with 952 are set aside for examples, so no real product has them.
 const products = (now) => [
-  { sku: "d1", page: "mjolk", name: "Demomjölk 1 l", brand: "Demomejeriet", gtin: "9520000000011", price: 15.9, in_stock: true, pack: { amount: 1, unit: "LTR" }, member: { price: 13.9, name: "Medlem", requirement: "Gratis" }, multibuy: { count: 2, price: 28 } },
-  { sku: "d2", page: "lask", name: "Demoläsk 33 cl", brand: "Demobryggeriet", gtin: "9520000000028", price: 12.9, deposit: 1, in_stock: true, pack: { amount: 33, unit: "CLT", per_unit: "LTR" } },
-  { sku: "d3", page: "kaffe", name: "Demokaffe 450 g", brand: "Demorosteriet", gtin: "9520000000035", price: 64.9, in_stock: false, pack: { amount: 450, unit: "GRM", per_unit: "KGM" } },
-  { sku: "d4", page: "horlurar", name: "Demohörlurar", brand: "Demoljud", gtin: "9520000000042", mpn: "DL-100", price: 899, in_stock: true, campaign: { price: 699, from: day(now, -3), through: day(now, 14), lowest_30_days: 849 } },
-  { sku: "d5", page: "lampa", name: "Demolampa", brand: "Demoljus", mpn: "DLJ-7", price: 249, in_stock: true },
-  { sku: "d6", page: "ost", name: "Demoost, lösvikt", brand: "Demomejeriet", price: 129, in_stock: true, price_for: { unit: "KGM" }, campaign: { price: 109, from: day(now, -3), through: day(now, 14), lowest_30_days: 119 } },
+  { sku: "d1", categories: ["mjolk"], page: "mjolk", name: "Demomjölk 1 l", brand: "Demomejeriet", gtin: "9520000000011", price: 15.9, in_stock: true, pack: { amount: 1, unit: "LTR" }, member: { price: 13.9, name: "Medlem", requirement: "Gratis" }, multibuy: { count: 2, price: 28 } },
+  { sku: "d2", categories: ["dryck"], page: "lask", name: "Demoläsk 33 cl", brand: "Demobryggeriet", gtin: "9520000000028", price: 12.9, deposit: 1, in_stock: true, pack: { amount: 33, unit: "CLT", per_unit: "LTR" } },
+  { sku: "d3", categories: ["kaffe"], page: "kaffe", name: "Demokaffe 450 g", brand: "Demorosteriet", gtin: "9520000000035", price: 64.9, in_stock: false, pack: { amount: 450, unit: "GRM", per_unit: "KGM" } },
+  { sku: "d4", categories: ["horlurar"], page: "horlurar", name: "Demohörlurar", brand: "Demoljud", gtin: "9520000000042", mpn: "DL-100", price: 899, in_stock: true, campaign: { price: 699, from: day(now, -3), through: day(now, 14), lowest_30_days: 849 } },
+  { sku: "d5", categories: ["belysning"], page: "lampa", name: "Demolampa", brand: "Demoljus", mpn: "DLJ-7", price: 249, in_stock: true },
+  { sku: "d6", categories: ["ost"], page: "ost", name: "Demoost, lösvikt", brand: "Demomejeriet", price: 129, in_stock: true, price_for: { unit: "KGM" }, campaign: { price: 109, from: day(now, -3), through: day(now, 14), lowest_30_days: 119 } },
 ].map((fields) => ({ ...fields, url: `${HOME}/${fields.page}.html` }));
 
 const today = (p) => p.campaign?.price ?? p.price;

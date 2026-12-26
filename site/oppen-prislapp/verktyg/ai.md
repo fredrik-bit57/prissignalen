@@ -95,6 +95,8 @@ En vara är en rad med de här fälten, likadana i alla språk. Bara de fyra fö
 | `price` | Priset som alla betalar, i kronor med moms och utan pant. Ett tal eller en text som `"24.90"`. |
 | `gtin` | Streckkoden. Biblioteket ger ett fel om kontrollsiffran är fel. Lämna då bort den. |
 | `mpn`, `brand` | Tillverkarens artikelnummer, och varumärket. |
+| `categories` | Varans kategorier, som `["mjolk"]`. Använd koderna i listan nedan och välj den som passar bäst. Butikens egna kategorier får också vara med, men det är inte säkert att alla tjänster använder dem. |
+| `google_category` | Numret i Googles lista över kategorier, om butiken redan har det. |
 | `in_stock` | `true` eller `false`, inte 1, 0 eller text. |
 | `campaign` | Ett lägre pris under en tid: `{ price, from, through, lowest_30_days }`. `price` på varan är då priset utan kampanj, och högre. Minst ett av datumen behövs. `lowest_30_days` är det lägsta priset de senaste 30 dagarna före sänkningen. |
 | `regular_price` | Ordinarie pris, när varan är nedsatt utan datum. `price` är då det nedsatta priset. |
@@ -104,6 +106,10 @@ En vara är en rad med de här fälten, likadana i alla språk. Bara de fyra fö
 | `price_for` | För lösvikt, som ost eller frukt: mängden som alla priser på varan gäller, som `{ amount: 1, unit: "KGM" }`. `amount` är 1 om det lämnas bort. Kan inte användas tillsammans med `pack` eller `multibuy`. |
 | `deposit` | Pant i kronor. |
 | `condition` | `used`, `refurbished` eller `damaged`. Lämna bort för nya varor. |
+
+Standardens kategorier, som också finns med vad de ingår i på https://prissignalen.se/oppen-prislapp/kategorier.json: `mat` (Mat), `mejeri` (Mejeri), `mjolk` (Mjölk), `yoghurt` (Yoghurt och fil), `ost` (Ost), `smor` (Smör), `agg` (Ägg), `kott` (Kött och chark), `fisk` (Fisk), `frukt-gront` (Frukt och grönt), `brod` (Bröd), `pasta` (Pasta), `ris` (Ris), `flingor` (Flingor och gryn), `fardigmat` (Färdigmat), `saser` (Såser), `skafferi` (Skafferi), `godis` (Godis och snacks), `barnmat` (Barnmat), `dryck` (Dryck), `kaffe` (Kaffe), `te` (Te), `hygien` (Hygien och skönhet), `stad` (Städ och tvätt), `djur` (Djurmat och djurtillbehör), `elektronik` (Elektronik), `tv` (TV), `horlurar` (Hörlurar), `hogtalare` (Högtalare), `mobil` (Mobil), `smartklocka` (Smartklocka), `surfplatta` (Surfplatta), `lasplatta` (Läsplatta), `dator` (Dator), `datordelar` (Datordelar), `bildskarm` (Bildskärm), `tangentbord` (Tangentbord), `datormus` (Datormus), `skrivare` (Skrivare), `natverk` (Nätverk), `kamera` (Kamera), `spel` (Spel), `laddare` (Laddare), `kablar` (Kablar och adaptrar), `belysning` (Belysning), `vitvaror` (Vitvaror), `koksapparater` (Köksapparater), `dammsugare` (Dammsugare).
+
+Gissa inte kategori från varans namn. Gör en tabell från butikens egna kategorier till koderna, och låt butiken godkänna den.
 
 Tomma värden räknas som att fältet saknas. Två varor får inte ha samma `sku`.
 
@@ -124,6 +130,8 @@ storeFile(store, [
 ```
 
 `shop` är en fysisk butik. `code` är butikens egen kod, som text, och ska vara densamma varje dag. `address`, `company` och `org_number` är frivilliga. Ange `company` om butiken ägs av ett eget företag. `area` är ett område för hemleverans. En fil utan `shop` och `area` gäller överallt där en vara inte har ett eget pris.
+
+En stor butik kan också dela upp varorna efter kategori, med `categories: ["mat"]` på raden för varje fil. En enda fil är enklast för de flesta.
 
 ## Vanliga fel
 

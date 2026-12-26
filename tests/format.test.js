@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { axisTicks, daily, kr, lastDays, offerNotes, search, unbroken, usedTags, verdictText } from "../site/format.js";
+import { axisTicks, daily, kr, lastDays, offerNotes, price, search, unbroken, usedTags, verdictText } from "../site/format.js";
 
 const plain = (text) => text.replace(/\s/g, " ");
 
@@ -76,4 +76,10 @@ test("a description names the product each price is for", () => {
     member_price_ore: null, multibuy_quantity: null, multibuy_total_ore: null,
   };
   assert.deepEqual(offerNotes(offer).map(plain), ["Coop Mellanmjölk", "Jämförpris 10,63 kr/liter"]);
+});
+
+test("goods sold by weight have their price for a kilo", () => {
+  assert.equal(plain(price(12900, "kg")), "129 kr/kg");
+  assert.equal(plain(price(12900, null)), "129 kr");
+  assert.match(plain(verdictText({ level: "usual", usual_ore: 12900, days: 90 }, "kg")), /129 kr\/kg\.$/);
 });

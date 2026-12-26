@@ -91,7 +91,8 @@ test("shops and delivery areas can have their own files", () => {
   oneError(storeFile({ prices: [{ ...shops[1], area: "Lund" }] }), /inte båda/);
   oneError(storeFile({ prices: [{ ...shops[1], shop: { code: "017" } }] }), /"name"/);
   oneError(storeFile({ prices: [shops[0], shops[0]] }), /flera rader/);
-  oneError(storeFile({ prices: [shops[1], { ...shops[1], url: "https://a.example/2" }] }), /017/);
+  oneError(storeFile({ prices: [shops[1], { ...shops[1], url: "https://a.example/2", shop: { ...shops[1].shop, name: "Butiken Malmö" } }] }), /017/);
+  assert.deepEqual(check(storeFile({ prices: [shops[1], { ...shops[1], url: "https://a.example/2" }] })).errors, []);
   oneError(storeFile({ prices: [{ ...shops[1], format: "product-pages" }] }), /bara för "price-file"/);
 });
 
@@ -159,4 +160,34 @@ test("a price has whole öre, so that a rounding mistake is noticed", () => {
   const priced = (price) => prices((p) => { p.offers[0].priceSpecification[0].price = price; });
   for (const price of [24.9, "24.90", 24, "24.900"]) assert.deepEqual(check(priced(price)).errors, [], String(price));
   oneError(priced(24.899999), /två decimaler/);
+});
+
+test("the official categories are the same everywhere", async () => {
+  const { categories } = JSON.parse(read("kategorier.json"));
+  const { CATEGORIES } = await import("../site/oppen-prislapp/check.js");
+  const { TAGS } = await import("../site/english.js");
+  const codes = categories.map(({ code }) => code);
+  assert.deepEqual(CATEGORIES, codes);
+  assert.equal(new Set(codes).size, codes.length);
+  for (const { code, sv, en, parent } of categories) {
+    assert.match(code, /^[a-z-]+$/);
+    assert.equal(TAGS[code], en);
+    assert.ok(parent === undefined || codes.includes(parent), code);
+    for (const page of ["index.html", "../en/oppen-prislapp/index.html"]) {
+      assert.ok(read(page).includes(`<code>${code}</code></th><td data-label="${page === "index.html" ? "Svenska" : "Swedish"}" lang="sv">${sv}</td>`), `${page} ${code}`);
+    }
+    for (const page of ["verktyg/ai.md", "../en/oppen-prislapp/tools/ai.md"]) assert.ok(read(page).includes(`\`${code}\` (`), `${page} ${code}`);
+  }
+});
+
+test("a product can have official categories, its own and Google's, and a file only official ones", () => {
+  const google = { "@type": "CategoryCode", codeValue: "418", inCodeSet: "https://www.google.com/x" };
+  const { errors, advice } = check(prices((p) => { p.category = ["mjolk", "Lokala varor", google]; }));
+  assert.deepEqual(errors, []);
+  assert.match(advice.join(), /Lokala varor/);
+  oneError(prices((p) => { p.category = 418; }), /category/);
+  const row = { format: "price-file", url: "https://a.example/p" };
+  assert.deepEqual(check(storeFile({ prices: [{ ...row, categories: ["mat"] }] })).errors, []);
+  oneError(storeFile({ prices: [{ ...row, categories: ["Lokala varor"] }] }), /Lokala varor/);
+  oneError(storeFile({ prices: [{ ...row, categories: "mat" }] }), /lista/);
 });

@@ -95,6 +95,8 @@ A product is a row with these fields, the same in every language. Only the first
 | `price` | The price everyone pays, in Swedish kronor including VAT and without deposit. A number, or text such as `"24.90"`. |
 | `gtin` | The barcode. The library tells you if the check digit is wrong. In that case, leave it out. |
 | `mpn`, `brand` | The manufacturer's part number, and the brand. |
+| `categories` | The product's categories, such as `["mjolk"]`. Use the codes in the list below and choose the one that fits best. The store's own categories can also be included, but not every service uses them. |
+| `google_category` | The number in Google's list of categories, if the store already has it. |
 | `in_stock` | `true` or `false`, not 1, 0 or text. |
 | `campaign` | A lower price for a time: `{ price, from, through, lowest_30_days }`. `price` on the product is then the price without the campaign, and higher. At least one of the dates is needed. `lowest_30_days` is the lowest price in the 30 days before the reduction. |
 | `regular_price` | The regular price, when the product is reduced without dates. `price` is then the reduced price. |
@@ -104,6 +106,10 @@ A product is a row with these fields, the same in every language. Only the first
 | `price_for` | For products sold by weight, such as cheese or fruit: the quantity that every price of the product is for, such as `{ amount: 1, unit: "KGM" }`. `amount` is 1 if left out. Cannot be used together with `pack` or `multibuy`. |
 | `deposit` | Deposit (pant) in kronor. |
 | `condition` | `used`, `refurbished` or `damaged`. Leave out for new products. |
+
+The categories of the standard, which are also at https://prissignalen.se/oppen-prislapp/kategorier.json with what they are part of: `mat` (Food), `mejeri` (Dairy), `mjolk` (Milk), `yoghurt` (Yoghurt and soured milk), `ost` (Cheese), `smor` (Butter), `agg` (Eggs), `kott` (Meat and cold cuts), `fisk` (Fish), `frukt-gront` (Fruit and vegetables), `brod` (Bread), `pasta` (Pasta), `ris` (Rice), `flingor` (Cereals and oats), `fardigmat` (Ready meals), `saser` (Sauces), `skafferi` (Pantry), `godis` (Sweets and snacks), `barnmat` (Baby food), `dryck` (Drinks), `kaffe` (Coffee), `te` (Tea), `hygien` (Personal care and beauty), `stad` (Cleaning and laundry), `djur` (Pet food and supplies), `elektronik` (Electronics), `tv` (TV), `horlurar` (Headphones), `hogtalare` (Speakers), `mobil` (Mobile phones), `smartklocka` (Smartwatches), `surfplatta` (Tablets), `lasplatta` (E-readers), `dator` (Computers), `datordelar` (Computer parts), `bildskarm` (Monitors), `tangentbord` (Keyboards), `datormus` (Computer mice), `skrivare` (Printers), `natverk` (Networking), `kamera` (Cameras), `spel` (Gaming), `laddare` (Chargers), `kablar` (Cables and adapters), `belysning` (Lighting), `vitvaror` (Large appliances), `koksapparater` (Kitchen appliances), `dammsugare` (Vacuum cleaners).
+
+Do not guess the category from the product's name. Make a table from the store's own categories to the codes, and let the store approve it.
 
 Empty values count as the field being left out. Two products cannot have the same `sku`.
 
@@ -124,6 +130,8 @@ storeFile(store, [
 ```
 
 `shop` is a physical shop. `code` is the store's own code for it, as text, and must be the same every day. `address`, `company` and `org_number` are optional. Give `company` if the shop is owned by a company of its own. `area` is an area for home delivery. A file without `shop` and `area` applies everywhere a product does not have a price of its own.
+
+A large store can also divide its products by category, with `categories: ["mat"]` on the row for each file. A single file is easiest for most.
 
 ## Common mistakes
 

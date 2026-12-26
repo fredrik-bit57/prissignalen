@@ -79,6 +79,7 @@
       "sku": "10482",
       "gtin": "7312345678909",
       "name": "Mellanmjölk 1,5 l",
+      "category": "mjolk",
       "brand": { "@type": "Brand", "name": "Exempelmejeriet" },
       "offers": [
         {
@@ -195,6 +196,7 @@
           <tr><th><code>gtin</code></th><td data-label="Meaning">The barcode, with 8, 12, 13 or 14 digits. It makes the product reliable to compare between stores, so include it if you can.</td></tr>
           <tr><th><code>brand</code></th><td data-label="Meaning">The brand, in <code>name</code>.</td></tr>
           <tr><th><code>mpn</code></th><td data-label="Meaning">The manufacturer’s part number.</td></tr>
+          <tr><th><code>category</code></th><td data-label="Meaning">The product’s <a href="#categories">categories</a>.</td></tr>
           <tr><th><code>additionalProperty</code> with <code>pant</code></th><td data-label="Meaning">Deposit in kronor for the whole pack, as for the soft drink in the example.</td></tr>
           <tr><th><code>additionalProperty</code> with <code>losvikt</code></th><td data-label="Meaning">For products sold by weight, such as the cheese in the example. <code>value</code> is <code>true</code>, and <code>price</code> is for the quantity in <code>referenceQuantity</code>.</td></tr>
         </tbody>
@@ -233,6 +235,85 @@
       <p>Every offer has at least one price that is open to everyone, usually without dates. Coming and current campaigns are added as prices of their own, with dates. A price with dates takes precedence over one without. Two campaign prices for everyone may not apply at the same time.</p>
       <p>Dates apply from the start of the first day to the end of the last day, Swedish time. A time with a time zone also works. Quantities use the UN codes in <code>unitCode</code>: <code>KGM</code> for kilograms, <code>GRM</code> grams, <code>LTR</code> litres, <code>DLT</code> decilitres, <code>CLT</code> centilitres, <code>MLT</code> millilitres, <code>MTR</code> metres, <code>MTK</code> square metres and <code>C62</code> pieces.</p>
       <p>The file may have other fields from schema.org. Those who read the file skip fields they do not know.</p>
+
+      <h2 id="categories">Categories</h2>
+      <p>Categories are optional. They make products easier to find, and a large store can divide its prices by them. The standard has a list of 48 categories. Each category has a code that never changes, even if its name does. More can be added, but none are removed.</p>
+      <details>
+        <summary>Show the list</summary>
+        <table class="fields" id="category-list">
+          <thead><tr><th>Code</th><th>Swedish</th><th>English</th><th>Part of</th></tr></thead>
+          <tbody>
+            <tr><th><code>mat</code></th><td data-label="Swedish" lang="sv">Mat</td><td data-label="English" lang="en">Food</td><td data-label="Part of">–</td></tr>
+            <tr><th><code>mejeri</code></th><td data-label="Swedish" lang="sv">Mejeri</td><td data-label="English" lang="en">Dairy</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>mjolk</code></th><td data-label="Swedish" lang="sv">Mjölk</td><td data-label="English" lang="en">Milk</td><td data-label="Part of"><code>mejeri</code></td></tr>
+            <tr><th><code>yoghurt</code></th><td data-label="Swedish" lang="sv">Yoghurt och fil</td><td data-label="English" lang="en">Yoghurt and soured milk</td><td data-label="Part of"><code>mejeri</code></td></tr>
+            <tr><th><code>ost</code></th><td data-label="Swedish" lang="sv">Ost</td><td data-label="English" lang="en">Cheese</td><td data-label="Part of"><code>mejeri</code></td></tr>
+            <tr><th><code>smor</code></th><td data-label="Swedish" lang="sv">Smör</td><td data-label="English" lang="en">Butter</td><td data-label="Part of"><code>mejeri</code></td></tr>
+            <tr><th><code>agg</code></th><td data-label="Swedish" lang="sv">Ägg</td><td data-label="English" lang="en">Eggs</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>kott</code></th><td data-label="Swedish" lang="sv">Kött och chark</td><td data-label="English" lang="en">Meat and cold cuts</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>fisk</code></th><td data-label="Swedish" lang="sv">Fisk</td><td data-label="English" lang="en">Fish</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>frukt-gront</code></th><td data-label="Swedish" lang="sv">Frukt och grönt</td><td data-label="English" lang="en">Fruit and vegetables</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>brod</code></th><td data-label="Swedish" lang="sv">Bröd</td><td data-label="English" lang="en">Bread</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>pasta</code></th><td data-label="Swedish" lang="sv">Pasta</td><td data-label="English" lang="en">Pasta</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>ris</code></th><td data-label="Swedish" lang="sv">Ris</td><td data-label="English" lang="en">Rice</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>flingor</code></th><td data-label="Swedish" lang="sv">Flingor och gryn</td><td data-label="English" lang="en">Cereals and oats</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>fardigmat</code></th><td data-label="Swedish" lang="sv">Färdigmat</td><td data-label="English" lang="en">Ready meals</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>saser</code></th><td data-label="Swedish" lang="sv">Såser</td><td data-label="English" lang="en">Sauces</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>skafferi</code></th><td data-label="Swedish" lang="sv">Skafferi</td><td data-label="English" lang="en">Pantry</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>godis</code></th><td data-label="Swedish" lang="sv">Godis och snacks</td><td data-label="English" lang="en">Sweets and snacks</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>barnmat</code></th><td data-label="Swedish" lang="sv">Barnmat</td><td data-label="English" lang="en">Baby food</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>dryck</code></th><td data-label="Swedish" lang="sv">Dryck</td><td data-label="English" lang="en">Drinks</td><td data-label="Part of"><code>mat</code></td></tr>
+            <tr><th><code>kaffe</code></th><td data-label="Swedish" lang="sv">Kaffe</td><td data-label="English" lang="en">Coffee</td><td data-label="Part of"><code>dryck</code></td></tr>
+            <tr><th><code>te</code></th><td data-label="Swedish" lang="sv">Te</td><td data-label="English" lang="en">Tea</td><td data-label="Part of"><code>dryck</code></td></tr>
+            <tr><th><code>hygien</code></th><td data-label="Swedish" lang="sv">Hygien och skönhet</td><td data-label="English" lang="en">Personal care and beauty</td><td data-label="Part of">–</td></tr>
+            <tr><th><code>stad</code></th><td data-label="Swedish" lang="sv">Städ och tvätt</td><td data-label="English" lang="en">Cleaning and laundry</td><td data-label="Part of">–</td></tr>
+            <tr><th><code>djur</code></th><td data-label="Swedish" lang="sv">Djurmat och djurtillbehör</td><td data-label="English" lang="en">Pet food and supplies</td><td data-label="Part of">–</td></tr>
+            <tr><th><code>elektronik</code></th><td data-label="Swedish" lang="sv">Elektronik</td><td data-label="English" lang="en">Electronics</td><td data-label="Part of">–</td></tr>
+            <tr><th><code>tv</code></th><td data-label="Swedish" lang="sv">TV</td><td data-label="English" lang="en">TV</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>horlurar</code></th><td data-label="Swedish" lang="sv">Hörlurar</td><td data-label="English" lang="en">Headphones</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>hogtalare</code></th><td data-label="Swedish" lang="sv">Högtalare</td><td data-label="English" lang="en">Speakers</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>mobil</code></th><td data-label="Swedish" lang="sv">Mobil</td><td data-label="English" lang="en">Mobile phones</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>smartklocka</code></th><td data-label="Swedish" lang="sv">Smartklocka</td><td data-label="English" lang="en">Smartwatches</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>surfplatta</code></th><td data-label="Swedish" lang="sv">Surfplatta</td><td data-label="English" lang="en">Tablets</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>lasplatta</code></th><td data-label="Swedish" lang="sv">Läsplatta</td><td data-label="English" lang="en">E-readers</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>dator</code></th><td data-label="Swedish" lang="sv">Dator</td><td data-label="English" lang="en">Computers</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>datordelar</code></th><td data-label="Swedish" lang="sv">Datordelar</td><td data-label="English" lang="en">Computer parts</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>bildskarm</code></th><td data-label="Swedish" lang="sv">Bildskärm</td><td data-label="English" lang="en">Monitors</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>tangentbord</code></th><td data-label="Swedish" lang="sv">Tangentbord</td><td data-label="English" lang="en">Keyboards</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>datormus</code></th><td data-label="Swedish" lang="sv">Datormus</td><td data-label="English" lang="en">Computer mice</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>skrivare</code></th><td data-label="Swedish" lang="sv">Skrivare</td><td data-label="English" lang="en">Printers</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>natverk</code></th><td data-label="Swedish" lang="sv">Nätverk</td><td data-label="English" lang="en">Networking</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>kamera</code></th><td data-label="Swedish" lang="sv">Kamera</td><td data-label="English" lang="en">Cameras</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>spel</code></th><td data-label="Swedish" lang="sv">Spel</td><td data-label="English" lang="en">Gaming</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>laddare</code></th><td data-label="Swedish" lang="sv">Laddare</td><td data-label="English" lang="en">Chargers</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>kablar</code></th><td data-label="Swedish" lang="sv">Kablar och adaptrar</td><td data-label="English" lang="en">Cables and adapters</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>belysning</code></th><td data-label="Swedish" lang="sv">Belysning</td><td data-label="English" lang="en">Lighting</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>vitvaror</code></th><td data-label="Swedish" lang="sv">Vitvaror</td><td data-label="English" lang="en">Large appliances</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>koksapparater</code></th><td data-label="Swedish" lang="sv">Köksapparater</td><td data-label="English" lang="en">Kitchen appliances</td><td data-label="Part of"><code>elektronik</code></td></tr>
+            <tr><th><code>dammsugare</code></th><td data-label="Swedish" lang="sv">Dammsugare</td><td data-label="English" lang="en">Vacuum cleaners</td><td data-label="Part of"><code>elektronik</code></td></tr>
+          </tbody>
+        </table>
+      </details>
+      <p>The list is also available as a file: <a href="../../oppen-prislapp/kategorier.json">kategorier.json</a>.</p>
+      <h3>The categories of a product</h3>
+      <p>Put the product’s codes in <code>category</code>. Choose the category that fits best. A product in <code>mjolk</code> (milk) also counts as <code>mejeri</code> (dairy) and <code>mat</code> (food), so those can be left out.</p>
+      <pre><code id="example-categories">"category": [
+  "mjolk",
+  "Lokala varor",
+  {
+    "@type": "CategoryCode",
+    "codeValue": "418",
+    "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt"
+  }
+]</code></pre>
+      <p>The store can add categories of its own as plain text, such as “Lokala varor” (local products) in the example. Not every service uses them. Stores that already have Google’s categories can include the number as in the example, where 418 is Google’s number for milk.</p>
+      <h3>One price file per category</h3>
+      <p>For most stores, a single price file is easiest. A store that divides its products between several files can say in <code>categories</code> which categories each file has. A service can then fetch only what it needs. Only codes from the list are used here. A file without <code>categories</code> can have anything in it. Each product should only be in one of these files.</p>
+      <pre><code id="example-split">"prices": [
+  { "format": "price-file", "url": "https://www.butiken.example/priser/mat.json", "categories": ["mat"] },
+  { "format": "price-file", "url": "https://www.butiken.example/priser/hem.json", "categories": ["stad", "hygien"] },
+  { "format": "price-file", "url": "https://www.butiken.example/priser/ovrigt.json" }
+]</code></pre>
 
       <h2>Different prices in different shops</h2>
       <p>If each shop has its own prices, make one price file per shop and one row for each file. Use <code>shop</code> for a physical shop or <code>area</code> for home delivery to an area. Everything in the file then applies only there.</p>

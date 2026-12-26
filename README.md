@@ -39,6 +39,10 @@ The site is in Swedish, with an English version under `site/en/`. The code is sh
 
 `site/oppen-prislapp/` is the developer page for an open, common standard that lets all stores share their prices in the same way, with a page about how it works and a file checker. The price file (`price-file`) is the standard's own, complete format; Google's files and product pages are shortcuts. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. What taking part means is in `sa-fungerar-det-0.5.html`. The substance of a published version is never changed; a new one gets a new file.
 
+### Categories
+
+`site/oppen-prislapp/kategorier.json` is the official list. A code is never removed or renamed. For a new one, also add it to `check.js`, the tables on both pages, both `ai.md`, `site/english.js` and `processor/tags.toml` in `prissignalen-api`. `tests/standard.test.js` checks everything but the last.
+
 ### Trying before joining
 
 A store can publish the same file as `oppen-prislapp-test.json`. Nobody reads it unless the store asks. `prissignalen-collection` has the command `try-store`, which reports what it finds and saves nothing.

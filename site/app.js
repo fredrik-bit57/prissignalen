@@ -2,7 +2,7 @@ import { API_URL } from "./config.js";
 import { priceChart } from "./chart.js";
 import { el } from "./dom.js";
 import { inEnglish } from "./english.js";
-import { count, daily, kr, lastDays, longDate, offerNotes, search, unitPrice, usedTags, verdictText } from "./format.js";
+import { count, daily, kr, lastDays, longDate, offerNotes, price, search, unitPrice, usedTags, verdictText } from "./format.js";
 import { ENGLISH, t } from "./text.js";
 
 const view = document.querySelector("#view");
@@ -58,7 +58,7 @@ function productList(found) {
         "a",
         { href: `#/vara/${product.id}` },
         el("span", {}, product.name),
-        el("span", { class: "price" }, product.lowest_ore === null ? t("Slut i lager", "Out of stock") : `${t("från", "from")} ${kr(product.lowest_ore)}`),
+        el("span", { class: "price" }, product.lowest_ore === null ? t("Slut i lager", "Out of stock") : `${t("från", "from")} ${price(product.lowest_ore, product.price_per)}`),
       ),
     );
   const list = el("ul", { class: "results" }, found.slice(0, AT_A_TIME).map(row));
@@ -98,7 +98,7 @@ function offerRow(offer) {
   const notes = offerNotes(offer);
   if (offer.in_stock === false) notes.unshift(t("Slut i lager", "Out of stock"));
   if (offer.observed_on !== meta.latest_day) notes.push(`${t("Pris från", "Price read on")} ${longDate(offer.observed_on)}`);
-  return el("li", {}, el("span", {}, link), el("span", { class: "price" }, kr(offer.price_ore)), notes.length ? el("p", { class: "quiet" }, notes.join(" · ")) : null);
+  return el("li", {}, el("span", {}, link), el("span", { class: "price" }, price(offer.price_ore, offer.price_per)), notes.length ? el("p", { class: "quiet" }, notes.join(" · ")) : null);
 }
 
 function historySection(lowest) {
@@ -159,9 +159,9 @@ async function productPage(id) {
     el("h1", {}, summary.name),
     summary.swedish_name ? el("p", { class: "quiet swedish-name" }, "In Swedish: ", el("span", { lang: "sv" }, summary.swedish_name)) : null,
     el("p", { class: "quiet" }, available ? t("Lägsta pris nu", "Lowest price now") : t("Just nu", "Right now")),
-    el("p", { class: "now" }, available ? kr(product.lowest_ore) : t("Slut i lager", "Out of stock")),
+    el("p", { class: "now" }, available ? price(product.lowest_ore, product.price_per) : t("Slut i lager", "Out of stock")),
     perUnit ? el("p", { class: "quiet" }, unitPrice(perUnit)) : null,
-    available ? el("p", { class: `verdict ${product.verdict.level}` }, verdictText(product.verdict)) : null,
+    available ? el("p", { class: `verdict ${product.verdict.level}` }, verdictText(product.verdict, product.price_per)) : null,
     tagLinks(tags.filter((tag) => summary.tags.includes(tag.id))),
     el("h2", {}, t("Så har priset ändrats", "How the price has changed")),
     historySection(daily(product.history.lowest)),

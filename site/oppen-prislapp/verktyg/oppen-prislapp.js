@@ -4,12 +4,14 @@
 
 export const VERSION = "0.5";
 export const STANDARD = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html";
+const GOOGLE_CATEGORIES = "https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt";
 const UNITS = { GRM: "mass", KGM: "mass", MLT: "volume", CLT: "volume", DLT: "volume", LTR: "volume", MMT: "length", CMT: "length", MTR: "length", MTK: "area", C62: "pieces" };
 const CONDITIONS = { used: "UsedCondition", refurbished: "RefurbishedCondition", damaged: "DamagedCondition" };
 
 const demand = (holds, problem) => { if (!holds) throw new Error(problem); };
 const isFilled = (value) => typeof value === "string" && value.trim() !== "";
 const isBlank = (value) => value == null || value === "";
+const isTexts = (value) => Array.isArray(value) && value.length > 0 && value.every(isFilled);
 const isHttps = (value) => typeof value === "string" && /^https:\/\/./.test(value);
 
 export function isBarcode(value) {
@@ -28,23 +30,25 @@ function checkOrgNumber(number, where) {
 // oppen-prislapp.json. Publishing it lets anyone use the prices, as STANDARD describes.
 // store: name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
 // prices: rows with format and url. A price file for one shop also has shop: { code, name } and if wanted address,
-// company and org_number. One for home delivery to an area has area, a name.
+// company and org_number. One for home delivery to an area has area, a name. A file with only some of the products can
+// have categories, a list of official codes.
 export function storeFile(store, prices) {
   for (const key of ["name", "url", "company"]) demand(isFilled(store[key]), `store: ${key} is missing`);
   demand(isHttps(store.url), "store: url must start with https://");
   checkOrgNumber(store.org_number, "store");
   demand(prices.length, "prices: at least one row is needed");
-  const shops = new Set();
-  for (const { format, url, shop, area } of prices) {
+  const shops = new Map();
+  for (const { format, url, shop, area, categories } of prices) {
     demand(isFilled(format) && isHttps(url), "prices: each row needs format and an https url");
+    demand(categories == null || isTexts(categories), "prices: categories is a list of codes");
     if (shop == null && area == null) continue;
     demand(format === "price-file", "prices: only a price-file can have shop or area");
     demand(shop == null || area == null, "prices: a row has shop or area, not both");
     demand(area == null || isFilled(area), "prices: area is the name of the area");
     if (shop == null) continue;
     demand(isFilled(shop.code) && isFilled(shop.name), "prices: shop needs code and name, as text");
-    demand(!shops.has(shop.code), `prices: two rows have the shop ${shop.code}`);
-    shops.add(shop.code);
+    demand((shops.get(shop.code) ?? shop.name) === shop.name, `prices: the shop ${shop.code} has two names`);
+    shops.set(shop.code, shop.name);
     checkOrgNumber(shop.org_number, "prices");
   }
   const { name, url, company, org_number, contact, note } = store;
@@ -70,6 +74,10 @@ export function product(fields) {
   demand(p.gtin == null || isBarcode(p.gtin), `${sku}: gtin is not a valid barcode`);
   demand(p.in_stock == null || typeof p.in_stock === "boolean", `${sku}: in_stock is true or false`);
   demand(p.condition == null || CONDITIONS[p.condition], `${sku}: condition is used, refurbished or damaged`);
+  demand(p.categories == null || isTexts(p.categories), `${sku}: categories is a list of texts`);
+  demand(p.google_category == null || Number.isInteger(p.google_category), `${sku}: google_category is the number in Google's list`);
+  const categories = [...(p.categories ?? [])];
+  if (p.google_category != null) categories.push({ "@type": "CategoryCode", codeValue: String(p.google_category), inCodeSet: GOOGLE_CATEGORIES });
   const extras = [];
   if (p.deposit != null) extras.push({ "@type": "PropertyValue", propertyID: "pant", value: amount(p.deposit, `${sku}: deposit`), unitText: "SEK" });
   if (p.price_for != null) extras.push({ "@type": "PropertyValue", propertyID: "losvikt", value: true });
@@ -80,6 +88,7 @@ export function product(fields) {
     ...(p.gtin != null && { gtin: String(p.gtin) }),
     ...(p.mpn != null && { mpn: String(p.mpn) }),
     ...(p.brand != null && { brand: { "@type": "Brand", name: p.brand } }),
+    ...(categories.length > 0 && { category: categories }),
     ...(extras.length > 0 && { additionalProperty: extras }),
     offers: [{
       "@type": "Offer",
