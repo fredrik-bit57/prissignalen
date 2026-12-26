@@ -1,11 +1,14 @@
 import { API_URL } from "./config.js";
 import { priceChart } from "./chart.js";
 import { el } from "./dom.js";
+import { inEnglish } from "./english.js";
 import { kr, lastDays, longDate, offerNotes, search, unitPrice, usedTags, verdictText } from "./format.js";
+import { ENGLISH, t } from "./text.js";
 
 const view = document.querySelector("#view");
 const input = document.querySelector("#query");
-const RANGES = [["30 dagar", 30], ["90 dagar", 90], ["Hela tiden", 0]];
+const otherLanguage = document.querySelector("#other-language");
+const RANGES = [[t("30 dagar", "30 days"), 30], [t("90 dagar", "90 days"), 90], [t("Hela tiden", "All time"), 0]];
 
 let meta;
 let products;
@@ -38,15 +41,15 @@ function tagLinks(shown) {
 function startPage() {
   const names = meta.stores.map((store) => store.name).join(", ");
   return [
-    el("p", {}, "Skriv vad du letar efter, så visar vi priset nu och hur det har ändrats."),
-    el("p", { class: "quiet" }, `Vi följer ${listed.length} varor hos ${names}.`),
-    tags.length ? [el("h2", {}, "Eller välj en kategori"), tagLinks(tags)] : null,
+    el("p", {}, t("Skriv vad du letar efter, så visar vi priset nu och hur det har ändrats.", "Type what you are looking for, and we show the price now and how it has changed.")),
+    el("p", { class: "quiet" }, t(`Vi följer ${listed.length} varor hos ${names}.`, `We follow ${listed.length} products at ${names}.`)),
+    tags.length ? [el("h2", {}, t("Eller välj en kategori", "Or choose a category")), tagLinks(tags)] : null,
   ];
 }
 
 function productList(found, most = found.length) {
   return [
-    el("p", { class: "quiet", role: "status" }, found.length === 1 ? "1 vara" : `${found.length} varor`),
+    el("p", { class: "quiet", role: "status" }, found.length === 1 ? t("1 vara", "1 product") : `${found.length} ${t("varor", "products")}`),
     el(
       "ul",
       { class: "results" },
@@ -58,7 +61,7 @@ function productList(found, most = found.length) {
             "a",
             { href: `#/vara/${product.id}` },
             el("span", {}, product.name),
-            el("span", { class: "price" }, product.lowest_ore === null ? "Slut i lager" : `från ${kr(product.lowest_ore)}`),
+            el("span", { class: "price" }, product.lowest_ore === null ? t("Slut i lager", "Out of stock") : `${t("från", "from")} ${kr(product.lowest_ore)}`),
           ),
         ),
       ),
@@ -68,18 +71,18 @@ function productList(found, most = found.length) {
 
 function tagPage(id) {
   const tag = tags.find((known) => known.id === id);
-  if (!tag) return [el("p", {}, "Den här kategorin finns inte hos oss.")];
+  if (!tag) return [el("p", {}, t("Den här kategorin finns inte hos oss.", "We do not have this category."))];
   return [el("h1", {}, tag.name), productList(listed.filter((product) => product.tags.includes(id)))];
 }
 
 function resultsPage(query) {
   const found = search(listed, query, tags);
   if (!found.length) {
-    return [el("p", {}, `Vi hittade inget för ”${query}”. Prova ett kortare eller vanligare ord.`)];
+    return [el("p", {}, t(`Vi hittade inget för ”${query}”. Prova ett kortare eller vanligare ord.`, `We found nothing for “${query}”. Try a shorter or more common word.`))];
   }
   return [
     productList(found, 50),
-    found.length > 50 ? el("p", { class: "quiet" }, "Vi visar de 50 första. Skriv mer för att hitta rätt.") : null,
+    found.length > 50 ? el("p", { class: "quiet" }, t("Vi visar de 50 första. Skriv mer för att hitta rätt.", "We show the first 50. Type more to narrow it down.")) : null,
   ];
 }
 
@@ -88,16 +91,21 @@ function offerRow(offer) {
   // The address comes from a store, so only ordinary web links are made clickable.
   const link = /^https?:\/\//.test(offer.url) ? el("a", { href: offer.url, rel: "noopener noreferrer" }, name) : name;
   const notes = offerNotes(offer);
-  if (offer.in_stock === false) notes.unshift("Slut i lager");
-  if (offer.observed_on !== meta.latest_day) notes.push(`Pris från ${longDate(offer.observed_on)}`);
+  if (offer.in_stock === false) notes.unshift(t("Slut i lager", "Out of stock"));
+  if (offer.observed_on !== meta.latest_day) notes.push(`${t("Pris från", "Price read on")} ${longDate(offer.observed_on)}`);
   return el("li", {}, el("span", {}, link), el("span", { class: "price" }, kr(offer.price_ore)), notes.length ? el("p", { class: "quiet" }, notes.join(" · ")) : null);
 }
 
 function historySection(history) {
-  if (!history.lowest.length) return [el("p", {}, "Vi har inga tidigare priser för den här varan.")];
+  if (!history.lowest.length) return [el("p", {}, t("Vi har inga tidigare priser för den här varan.", "We have no earlier prices for this product."))];
   if (history.lowest.length === 1) {
     const since = longDate(history.lowest[0].date);
-    return [el("p", {}, `Vi började följa priset ${since}. Här kommer en graf när vi har priser från fler dagar.`)];
+    return [
+      el("p", {}, t(
+        `Vi började följa priset ${since}. Här kommer en graf när vi har priser från fler dagar.`,
+        `We started following the price on ${since}. A graph will appear here when we have prices from more days.`,
+      )),
+    ];
   }
   const holder = el("div");
   const buttons = RANGES.map(([label, count]) =>
@@ -125,38 +133,39 @@ function historySection(history) {
     .toReversed()
     .map((day) => el("tr", {}, el("td", {}, longDate(day.date)), el("td", {}, whereText(day)), el("td", {}, kr(day.lowest_ore))));
   return [
-    el("div", { class: "ranges", role: "group", "aria-label": "Hur långt bakåt" }, buttons),
+    el("div", { class: "ranges", role: "group", "aria-label": t("Hur långt bakåt", "How far back") }, buttons),
     holder,
     el(
       "details",
       {},
-      el("summary", {}, "Visa priserna som tabell"),
-      el("table", {}, el("thead", {}, el("tr", {}, ["Dag", "Butik", "Lägsta pris"].map((h) => el("th", { scope: "col" }, h)))), el("tbody", {}, rows)),
+      el("summary", {}, t("Visa priserna som tabell", "Show the prices as a table")),
+      el("table", {}, el("thead", {}, el("tr", {}, [t("Dag", "Day"), t("Butik", "Store"), t("Lägsta pris", "Lowest price")].map((h) => el("th", { scope: "col" }, h)))), el("tbody", {}, rows)),
     ),
   ];
 }
 
 async function productPage(id) {
   const summary = products.find((product) => product.id === id);
-  if (!summary) return [el("p", {}, "Den här varan finns inte hos oss.")];
+  if (!summary) return [el("p", {}, t("Den här varan finns inte hos oss.", "We do not have this product."))];
   const [product, history] = await Promise.all([get(`products/${id}.json`), get(`products/${id}/history.json`)]);
   const available = product.lowest_ore !== null;
   const perUnit = product.described && available ? product.offers[0].unit_price : null;
   return [
-    el("h1", {}, product.name),
-    el("p", { class: "quiet" }, available ? "Lägsta pris nu" : "Just nu"),
-    el("p", { class: "now" }, available ? kr(product.lowest_ore) : "Slut i lager"),
+    el("h1", {}, summary.name),
+    summary.swedish_name ? el("p", { class: "quiet swedish-name" }, "In Swedish: ", el("span", { lang: "sv" }, summary.swedish_name)) : null,
+    el("p", { class: "quiet" }, available ? t("Lägsta pris nu", "Lowest price now") : t("Just nu", "Right now")),
+    el("p", { class: "now" }, available ? kr(product.lowest_ore) : t("Slut i lager", "Out of stock")),
     perUnit ? el("p", { class: "quiet" }, unitPrice(perUnit)) : null,
     available ? el("p", { class: `verdict ${product.verdict.level}` }, verdictText(product.verdict)) : null,
     tagLinks(tags.filter((tag) => summary.tags.includes(tag.id))),
-    el("h2", {}, "Så har priset ändrats"),
+    el("h2", {}, t("Så har priset ändrats", "How the price has changed")),
     historySection(history),
-    el("h2", {}, "Butiker"),
-    product.described ? el("p", { class: "quiet" }, "Vi visar den billigaste varan som passar beskrivningen i varje butik.") : null,
+    el("h2", {}, t("Butiker", "Stores")),
+    product.described ? el("p", { class: "quiet" }, t("Vi visar den billigaste varan som passar beskrivningen i varje butik.", "We show the cheapest product that fits the description in each store.")) : null,
     product.offers.length
       ? el("ul", { class: "offers" }, product.offers.map(offerRow))
-      : el("p", {}, "Ingen av våra butiker har varan just nu."),
-    el("p", { class: "quiet" }, "Medlemspriser och mängdrabatter räknas inte in i lägsta pris."),
+      : el("p", {}, t("Ingen av våra butiker har varan just nu.", "None of our stores have the product right now.")),
+    el("p", { class: "quiet" }, t("Medlemspriser och mängdrabatter räknas inte in i lägsta pris.", "Member prices and multibuy offers do not count towards the lowest price.")),
   ];
 }
 
@@ -172,6 +181,8 @@ async function render({ focus = false } = {}) {
   } catch {
     // A broken link is treated as an empty search.
   }
+  // The other language opens the same page. Just after a release, a browser can still have an older page without the link.
+  if (otherLanguage) otherLanguage.hash = location.hash;
   const query = page === "kategori" ? "" : text;
   if (page !== "vara" && input.value.trim() !== query) input.value = query;
 
@@ -183,7 +194,7 @@ async function render({ focus = false } = {}) {
     else content = startPage();
   } catch (error) {
     console.error(error);
-    content = [el("p", { role: "alert" }, "Det gick inte att hämta priserna. Försök igen om en stund.")];
+    content = [el("p", { role: "alert" }, t("Det gick inte att hämta priserna. Försök igen om en stund.", "The prices could not be loaded. Try again in a while."))];
   }
   // A slow answer must not replace a page the visitor has already left for another.
   if (turn !== latest) return;
@@ -208,15 +219,20 @@ async function start() {
     meta = loadedMeta;
     // Just after a release, a browser can still have an older answer without tags.
     products = found.products.map((product) => ({ ...product, tags: product.tags ?? [] }));
+    meta.tags ??= [];
+    if (ENGLISH) {
+      meta = { ...meta, tags: inEnglish.tags(meta.tags), stores: inEnglish.stores(meta.stores) };
+      products = inEnglish.products(products);
+    }
     listed = products.filter((product) => !product.covered_by);
-    tags = usedTags(meta.tags ?? [], listed);
+    tags = usedTags(meta.tags, listed);
   } catch (error) {
     console.error(error);
-    view.replaceChildren(el("p", { role: "alert" }, "Det gick inte att hämta priserna. Försök igen om en stund."));
+    view.replaceChildren(el("p", { role: "alert" }, t("Det gick inte att hämta priserna. Försök igen om en stund.", "The prices could not be loaded. Try again in a while.")));
     return;
   }
   document.querySelector("#sample-notice").hidden = !meta.sample;
-  document.querySelector("#updated").textContent = `Priserna är från ${longDate(meta.latest_day)}.`;
+  document.querySelector("#updated").textContent = `${t("Priserna är från", "The prices are from")} ${longDate(meta.latest_day)}.`;
 
   input.addEventListener("input", showSearch);
   document.querySelector("#search").addEventListener("submit", (event) => {

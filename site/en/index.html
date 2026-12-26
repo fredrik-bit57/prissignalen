@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prissignalen</title>
+    <meta name="description" content="Search for a product in Swedish stores and see how its price has changed over time. No ads." />
+    <link rel="alternate" hreflang="sv" href="https://prissignalen.se/" />
+    <link rel="alternate" hreflang="en" href="https://prissignalen.se/en/" />
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../style.css" />
+    <script type="module" src="../app.js"></script>
+  </head>
+  <body>
+    <p id="sample-notice" class="notice" hidden>This is a test. All stores, products and prices are made up.</p>
+    <header>
+      <div class="top">
+        <a class="brand" href="#/">Prissignalen</a>
+        <a id="other-language" href="../" hreflang="sv" lang="sv">Svenska</a>
+      </div>
+      <form id="search" role="search">
+        <label for="query">Which product are you looking for?</label>
+        <input id="query" type="search" autocomplete="off" spellcheck="false" />
+      </form>
+    </header>
+    <main id="view" tabindex="-1"><p>Loading prices…</p></main>
+    <footer>
+      <p>No ads. Stores do not pay to be shown here.</p>
+      <p>For stores: <a href="oppen-prislapp/">Öppen prislapp</a>, an open standard for prices.</p>
+      <p id="updated"></p>
+    </footer>
+    <noscript><p class="notice">Prissignalen needs JavaScript to show prices.</p></noscript>
+  </body>
+</html>

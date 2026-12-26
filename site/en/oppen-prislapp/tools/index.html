@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tools for stores, Öppen prislapp</title>
+    <meta name="description" content="Plugins, templates and code for stores that want to share their prices with Öppen prislapp." />
+    <link rel="alternate" hreflang="sv" href="https://prissignalen.se/oppen-prislapp/verktyg/" />
+    <link rel="alternate" hreflang="en" href="https://prissignalen.se/en/oppen-prislapp/tools/" />
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
+    <script type="module" src="../../../oppen-prislapp/verktyg/page.js"></script>
+  </head>
+  <body>
+    <p class="notice">The tools are new and have not been used in any real store yet.</p>
+    <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/verktyg/" hreflang="sv" lang="sv">Svenska</a></header>
+    <main>
+      <h1>Tools for stores</h1>
+      <p class="lead">Choose what suits your store. Everything is free, and nothing is shared until you turn it on. Read <a href="../terms-0.4.html">what sharing means</a>.</p>
+      <p>The tools are made for stores that sell in Sweden, with prices in Swedish kronor. The plugin and the template have their texts in Swedish.</p>
+
+      <h2 id="woocommerce">WooCommerce</h2>
+      <p>A plugin that takes care of everything. The prices are updated once an hour.</p>
+      <ol>
+        <li><a href="../../../oppen-prislapp/verktyg/oppen-prislapp-woocommerce.zip" download>Download the plugin</a>.</li>
+        <li>In WordPress, go to Plugins, Add New Plugin, Upload Plugin. Choose the file and activate it.</li>
+        <li>Go to WooCommerce, Öppen prislapp. Fill in the company, tick the box that turns on sharing and press <span lang="sv">Spara</span> (save).</li>
+      </ol>
+      <p class="quiet">Tested with WordPress 7.2 and WooCommerce 11. Unit prices, deposits, member prices and multibuy offers are not included yet.</p>
+
+      <h2 id="shopify">Shopify</h2>
+      <p>A template that is added to the theme. No app is needed.</p>
+      <ol>
+        <li>Open <a href="../../../oppen-prislapp/verktyg/page.oppen-prislapp.liquid" download>the template</a>. Go to Online Store, Themes, Edit code. Add a new template of the type <code>page</code> in the format <code>liquid</code> with the name <code>oppen-prislapp</code>, and paste the contents.</li>
+        <li>Fill in the company in <code>foretag</code> at the top of the template, and a shared email address in <code>kontakt</code> if you want to. Change <code>ja</code> (yes) to <code>true</code> to start sharing.</li>
+        <li>Add two pages that use the template, with the names <code>oppen-prislapp</code> and <code>oppen-prislapp-priser</code>.</li>
+        <li>Add a URL redirect from <code>/oppen-prislapp.json</code> to <code>/pages/oppen-prislapp</code>.</li>
+      </ol>
+      <p class="quiet">The template is tested with made-up products, but not in a real Shopify store. If you change themes, it has to be added again. Shopify’s compare-at price is not included, because it does not say what the product has cost.</p>
+
+      <h2 id="other">Other platforms</h2>
+      <p>Magento, PrestaShop, OpenCart and similar platforms often already have what is needed: product pages with markup, or a product file for Google. Then <a href="#file">the file below</a> is enough. Put it at the top of the website.</p>
+      <p>If you rent the store from, for example, Abicart, Quickbutik or Wikinggruppen, ask their support if the file can be put there, or if the address can be redirected. Write to <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a> if you get stuck.</p>
+
+      <h2 id="file">Make the permission file</h2>
+      <p>For stores that already have their prices at an open address. The plugin and the template above make the file themselves.</p>
+      <form id="permission-form">
+        <p><label for="name">The store’s name</label><input id="name" name="name" required /></p>
+        <p><label for="url">The website’s address</label><input id="url" name="url" type="url" placeholder="https://www.butiken.example" pattern="https://.+" required /></p>
+        <p><label for="company">The company behind the store</label><input id="company" name="company" required /></p>
+        <p><label for="contact">Email for questions about prices</label><input id="contact" name="contact" type="email" /><span class="quiet">Optional. The address will be public, so use a shared one.</span></p>
+        <p><label for="format">Where are the prices?</label>
+          <select id="format" name="format">
+            <option value="product-pages">On the product pages, with schema.org markup</option>
+            <option value="google-products">In a product file for Google</option>
+            <option value="price-file">In a price file of our own</option>
+          </select></p>
+        <p><label for="prices">The address of the prices</label><input id="prices" name="prices" type="url" placeholder="https://www.butiken.example/sitemap.xml" pattern="https://.+" required /><span class="quiet">For product pages, this is the address of the sitemap.</span></p>
+        <p><label for="note">Are any products missing? Say which</label><input id="note" name="note" /></p>
+        <p><label class="tick"><input type="checkbox" name="yes" required /> The company shares its prices on <a href="../terms-0.4.html">these terms</a>, and I may decide this.</label></p>
+        <p><button class="main">Download the file</button></p>
+        <p class="quiet">What you write stays in your browser.</p>
+      </form>
+      <p id="made" role="status"></p>
+
+      <h2 id="ai">Let an AI assistant do it</h2>
+      <p>Copy the instructions and paste them into your AI tool, together with which platform you have. They say what the assistant should ask you about, what it should build and how it checks the result.</p>
+      <p><button type="button" class="main" id="copy">Copy the instructions</button> <span id="copied" role="status"></span></p>
+      <p>Assistants that can read the web can have the address instead: <a href="ai.md">prissignalen.se/en/oppen-prislapp/tools/ai.md</a></p>
+
+      <h2 id="code">Code for developers</h2>
+      <p>Each library is one file without dependencies. They take the same fields, make the same files and tell you if something is wrong. The fields are described in <a href="ai.md">the instructions</a>, which work just as well for people to read.</p>
+      <table class="fields">
+        <thead><tr><th>Language</th><th>File</th></tr></thead>
+        <tbody>
+          <tr><th>PHP 7.4 or later</th><td data-label="File"><a href="../../../oppen-prislapp/verktyg/OppenPrislapp.php" download>OppenPrislapp.php</a></td></tr>
+          <tr><th>JavaScript, Node and browsers</th><td data-label="File"><a href="../../../oppen-prislapp/verktyg/oppen-prislapp.js" download>oppen-prislapp.js</a></td></tr>
+          <tr><th>Python 3.10 or later</th><td data-label="File"><a href="../../../oppen-prislapp/verktyg/oppen_prislapp.py" download>oppen_prislapp.py</a></td></tr>
+        </tbody>
+      </table>
+      <p>The source code is <a href="https://github.com/fredrik-bit57/prissignalen">on GitHub</a>. The libraries and the template have the <a href="../../../oppen-prislapp/verktyg/LICENSE.txt">MIT license</a>, and the WooCommerce plugin has the GPL.</p>
+
+      <h2>When it is done</h2>
+      <p><a href="../#check">Check the file</a> and email its address to <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a>, and we will add the store to the list.</p>
+    </main>
+    <footer><p>Is a tool missing? Write to <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a>.</p></footer>
+  </body>
+</html>

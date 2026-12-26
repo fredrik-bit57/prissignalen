@@ -1,13 +1,16 @@
-const whole = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 0 });
-const exact = new Intl.NumberFormat("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+import { t } from "./text.js";
+
+const LOCALE = t("sv-SE", "en-GB");
+const whole = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+const exact = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function kr(ore) {
   return `${ore % 100 === 0 ? whole.format(ore / 100) : exact.format(ore / 100)} kr`;
 }
 
 // Dates are plain days, so they are read and shown in UTC to never shift by one.
-const short = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short", timeZone: "UTC" });
-const long = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const short = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", timeZone: "UTC" });
+const long = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export const shortDate = (day) => short.format(new Date(day));
 export const longDate = (day) => long.format(new Date(day));
 
@@ -26,30 +29,40 @@ export function search(products, query, tags = []) {
   const words = simplify(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return products.filter((product) => {
-    const tagNames = tags.filter((tag) => product.tags.includes(tag.id)).map((tag) => tag.name);
-    const text = simplify([product.name, product.brand ?? "", product.id, ...tagNames].join(" "));
+    // On the English pages, the Swedish names can be searched for too.
+    const named = [product, ...tags.filter((tag) => product.tags.includes(tag.id))];
+    const names = named.flatMap((item) => [item.name, item.swedish_name ?? ""]);
+    const text = simplify([...names, product.brand ?? "", product.id].join(" "));
     return words.every((word) => text.includes(word));
   });
 }
 
 export function verdictText({ level, usual_ore, days }) {
-  if (level === "unknown") return "Vi har inte följt priset tillräckligt länge för att säga om det är bra.";
-  const usual = `Vanligt pris de senaste ${days} dagarna: ${kr(usual_ore)}.`;
-  return { lower: "Lägre än vanligt. ", usual: "Ungefär som vanligt. ", higher: "Högre än vanligt. " }[level] + usual;
+  if (level === "unknown") {
+    return t("Vi har inte följt priset tillräckligt länge för att säga om det är bra.", "We have not followed the price long enough to say if it is good.");
+  }
+  const usual = t(`Vanligt pris de senaste ${days} dagarna: ${kr(usual_ore)}.`, `Usual price over the last ${days} days: ${kr(usual_ore)}.`);
+  const compared = {
+    lower: t("Lägre än vanligt.", "Lower than usual."),
+    usual: t("Ungefär som vanligt.", "About the same as usual."),
+    higher: t("Högre än vanligt.", "Higher than usual."),
+  };
+  return `${compared[level]} ${usual}`;
 }
 
-export const unitPrice = ({ ore, per }) => `${kr(ore)}/${per === "l" ? "liter" : per}`;
+const UNITS = { l: t("liter", "litre"), st: t("st", "item") };
+export const unitPrice = ({ ore, per }) => `${kr(ore)}/${UNITS[per] ?? per}`;
 
 export function offerNotes(offer) {
   const notes = [];
   // Only for a description, such as "Mellanmjölk, 1,5 liter", where the product can differ between stores.
   if (offer.product_name) notes.push(offer.product_name);
-  if (offer.unit_price) notes.push(`Jämförpris ${unitPrice(offer.unit_price)}`);
+  if (offer.unit_price) notes.push(t("Jämförpris", "Unit price") + ` ${unitPrice(offer.unit_price)}`);
   // Older answers do not have these two.
-  if (offer.deposit_ore) notes.push(`Pant ${kr(offer.deposit_ore)} tillkommer`);
-  if (offer.max_per_customer) notes.push(`Högst ${offer.max_per_customer} per kund`);
-  if (offer.member_price_ore !== null) notes.push(`Medlemspris ${kr(offer.member_price_ore)}`);
-  if (offer.multibuy_quantity !== null) notes.push(`${offer.multibuy_quantity} för ${kr(offer.multibuy_total_ore)}`);
+  if (offer.deposit_ore) notes.push(t(`Pant ${kr(offer.deposit_ore)} tillkommer`, `Plus ${kr(offer.deposit_ore)} deposit`));
+  if (offer.max_per_customer) notes.push(t(`Högst ${offer.max_per_customer} per kund`, `At most ${offer.max_per_customer} per customer`));
+  if (offer.member_price_ore !== null) notes.push(t("Medlemspris", "Member price") + ` ${kr(offer.member_price_ore)}`);
+  if (offer.multibuy_quantity !== null) notes.push(`${offer.multibuy_quantity} ${t("för", "for")} ${kr(offer.multibuy_total_ore)}`);
   return notes;
 }
 

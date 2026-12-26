@@ -27,6 +27,14 @@ Every change on `main` is tested and then published to https://prissignalen.se/ 
 - Links go straight to the store, without tracking.
 - A day without a price is a gap in the graph, never a guess.
 
+## English
+
+The site is in Swedish, with an English version under `site/en/`. The code is shared: each text in it is written in both languages, as `t("Pris", "Price")`, and the page's `lang` decides which one is shown.
+
+- Names of categories, food descriptions and places come from the API in Swedish. Their English names are in `site/english.js`. A name that is missing there is shown in Swedish, so add one when a category or a description is new. Exact products keep the name their store uses.
+- The other pages are separate files, so change both when a text changes: `site/oppen-prislapp/` and `site/en/oppen-prislapp/`. `tests/english.test.js` checks that the examples, table rows and forms are the same.
+- The file of a store always links to the Swedish terms. `site/en/oppen-prislapp/terms-0.4.html` is a translation and says so.
+
 ## Öppen prislapp
 
 `site/oppen-prislapp/` is the developer page for an open standard that lets stores share their prices, with its terms and a file checker. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. The terms are a manifesto. A published version is never changed; a new one gets a new file.

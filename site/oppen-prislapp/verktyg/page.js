@@ -1,3 +1,4 @@
+import { t } from "../../text.js";
 import { permission } from "./oppen-prislapp.js";
 
 const get = (id) => document.getElementById(id);
@@ -11,18 +12,18 @@ get("permission-form").addEventListener("submit", (event) => {
   link.download = "oppen-prislapp.json";
   link.click();
   URL.revokeObjectURL(link.href);
-  get("made").textContent = `Filen är hämtad. Lägg den på ${file.store.url}/oppen-prislapp.json`;
+  get("made").textContent = `${t("Filen är hämtad. Lägg den på", "The file is downloaded. Put it at")} ${file.store.url}/oppen-prislapp.json`;
 });
 
-// Read before anyone asks, because Safari only lets a page copy straight after a click.
+// Each language has its own text next to its page. Read before anyone asks, because Safari only lets a page copy straight after a click.
 const instruction = fetch("ai.md").then((answer) => (answer.ok ? answer.text() : Promise.reject(new Error(answer.status))));
 instruction.catch(() => {});
 
 get("copy").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(await instruction);
-    get("copied").textContent = "Kopierad.";
+    get("copied").textContent = t("Kopierad.", "Copied.");
   } catch {
-    get("copied").textContent = "Det gick inte att kopiera. Öppna länken nedanför i stället.";
+    get("copied").textContent = t("Det gick inte att kopiera. Öppna länken nedanför i stället.", "Copying did not work. Open the link below instead.");
   }
 });

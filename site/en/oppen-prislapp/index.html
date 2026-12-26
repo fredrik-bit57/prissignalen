@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Öppen prislapp, an open standard for prices</title>
+    <meta name="description" content="An open standard for stores that want to let everyone read, compare and follow their prices." />
+    <link rel="alternate" hreflang="sv" href="https://prissignalen.se/oppen-prislapp/" />
+    <link rel="alternate" hreflang="en" href="https://prissignalen.se/en/oppen-prislapp/" />
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M3 6h9v13h8" fill="none" stroke="%23257de0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="19" r="4" fill="%23257de0"/></svg>' />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
+    <script type="module" src="../../oppen-prislapp/page.js"></script>
+  </head>
+  <body>
+    <p class="notice">Draft 0.4. The standard can change before version 1.</p>
+    <header class="top"><a class="brand" href="../">Prissignalen</a><a href="../../oppen-prislapp/" hreflang="sv" lang="sv">Svenska</a></header>
+    <main>
+      <h1>Öppen prislapp</h1>
+      <p class="quiet">Swedish for “open price tag”</p>
+      <p class="lead">A store that follows this standard lets anyone read, compare and follow its prices over time. All it takes is a small file on the store’s website.</p>
+      <p>The standard is built on trust. Read <a href="terms-0.4.html">what it means</a>.</p>
+
+      <h2>Stores that have joined</h2>
+      <div id="stores"><p>No store has joined yet. The standard is new.</p></div>
+
+      <h2>Why it is needed</h2>
+      <p>There are already ways to describe prices. Many stores mark up their pages with schema.org or send a product file to Google. What is missing is a clear answer: may others collect the prices, keep them and show how they change?</p>
+      <p>Öppen prislapp adds that answer, and otherwise uses the formats that already exist.</p>
+
+      <h2>What the store does</h2>
+      <p><strong>The easiest way is to start with <a href="tools/">the tools</a>.</strong> There is a plugin for WooCommerce, a template for Shopify, code for developers and ready-made instructions for AI assistants. The rest of this page describes what the files look like.</p>
+      <p>Put the file <code>oppen-prislapp.json</code> at the top of the website, for example <code>https://www.butiken.example/oppen-prislapp.json</code>. It says that the prices may be used and where they are. The file only covers the website it is on, and that must be the same website as in <code>url</code> under <code>store</code>. The prices may be at another address.</p>
+      <p>The examples are the same as on the Swedish page, so names and products in them are in Swedish.</p>
+      <pre><code id="example-permission">{
+  "version": "0.4",
+  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+  "store": {
+    "name": "Butiken",
+    "url": "https://www.butiken.example",
+    "company": "Butiken Exempel AB",
+    "org_number": "559999-9999"
+  },
+  "contact": "priser@butiken.example",
+  "covers": "all",
+  "prices": [
+    { "format": "price-file", "url": "https://www.butiken.example/priser.json" }
+  ]
+}</code></pre>
+      <button type="button" data-example="example-permission">Try the example in the checker</button>
+      <table class="fields">
+        <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><th><code>version</code></th><td data-label="Meaning">The version of the standard, now <code>0.4</code>.</td></tr>
+          <tr><th><code>store</code></th><td data-label="Meaning">The store’s name, the website’s address in <code>url</code> and the company behind the store in <code>company</code>. The Swedish organisation number is optional. Sole traders should leave it out, because it is their personal identity number.</td></tr>
+          <tr><th><code>terms</code></th><td data-label="Meaning">The address of the terms in Swedish, exactly as in the example. This line is what lets others use the prices. There is <a href="terms-0.4.html">a translation</a> to read.</td></tr>
+          <tr><th><code>covers</code></th><td data-label="Meaning"><code>all</code> when every product is included, otherwise <code>part</code>. In that case, say in <code>note</code> what is missing.</td></tr>
+          <tr><th><code>contact</code></th><td data-label="Meaning">Where anyone who finds a mistake can write. Use a shared address, not a person’s.</td></tr>
+          <tr><th><code>prices</code></th><td data-label="Meaning">Where the prices are. Choose one or more of the ways below.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Choose how to share the prices</h2>
+      <h3>The product pages, <code>product-pages</code></h3>
+      <p>The least work if the pages already have schema.org markup with a price. <code>url</code> is the address of the sitemap that lists the product pages. The pages must be readable without logging in, and the price must be in the page’s source code.</p>
+      <h3>The file for Google, <code>google-products</code></h3>
+      <p>For stores that already have a product file for Google Merchant Center. Prices that differ between shops go in <code>google-local-inventory</code>. First remove any fields that are not for the public, such as <code>cost_of_goods_sold</code>.</p>
+      <h3>A price file of your own, <code>price-file</code></h3>
+      <p>Has room for more than Google’s file, such as multibuy offers. The file is JSON with terms from <a href="https://schema.org/DataFeed">schema.org</a>, and may be compressed with gzip.</p>
+
+      <h2>Different prices in different shops</h2>
+      <p>If each shop has its own prices, make one price file per shop and one row for each file. Use <code>shop</code> for a physical shop or <code>area</code> for home delivery to an area. Everything in the file then applies only there.</p>
+      <pre><code id="example-shops">"prices": [
+  { "format": "price-file", "url": "https://www.butiken.example/priser.json" },
+  {
+    "format": "price-file",
+    "url": "https://www.butiken.example/priser/017.json",
+    "shop": {
+      "code": "017",
+      "name": "Butiken Lund",
+      "address": "Exempelgatan 1, Lund",
+      "company": "Lunds Exempelhandel AB"
+    }
+  },
+  {
+    "format": "price-file",
+    "url": "https://www.butiken.example/priser/hem-malmo.json",
+    "area": "Malmö"
+  }
+]</code></pre>
+      <p>A file without <code>shop</code> and <code>area</code> applies everywhere. If the same product is also in a shop’s own file, the shop’s price applies there.</p>
+      <p>In chains where the shops are owned separately, put the shop’s own company in <code>company</code>, and preferably <code>org_number</code>, under <code>shop</code>. That company is then the one that shares the prices of that shop. The chain can handle the files for everyone, but only includes the shops that have agreed. Without <code>company</code>, the company under <code>store</code> applies.</p>
+
+      <h2>Example of a price file</h2>
+      <p>The products and prices are made up. The milk (<span lang="sv">mellanmjölk</span>) costs 24.90 kr. Members pay 21.90 kr for one week, and two cost 45 kr. The soft drink (<span lang="sv">läsk</span>) costs 19.90 kr plus a 2 kr deposit. Next week it costs 14.90 kr, at most two per customer.</p>
+      <pre><code id="example-prices">{
+  "@context": "https://schema.org",
+  "@type": "DataFeed",
+  "license": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+  "dateModified": "2026-12-28T06:00:00+01:00",
+  "dataFeedElement": [
+    {
+      "@type": "Product",
+      "sku": "10482",
+      "gtin": "7312345678909",
+      "name": "Mellanmjölk 1,5 l",
+      "brand": { "@type": "Brand", "name": "Exempelmejeriet" },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://www.butiken.example/mellanmjolk-10482",
+          "availability": "https://schema.org/InStock",
+          "priceSpecification": [
+            {
+              "@type": "UnitPriceSpecification",
+              "price": 24.90,
+              "priceCurrency": "SEK",
+              "referenceQuantity": {
+                "@type": "QuantitativeValue", "value": 1.5, "unitCode": "LTR",
+                "valueReference": { "@type": "QuantitativeValue", "value": 1, "unitCode": "LTR" }
+              }
+            },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": 21.90,
+              "priceCurrency": "SEK",
+              "validForMemberTier": { "@type": "MemberProgramTier", "name": "Medlem", "hasTierRequirement": "Gratis" },
+              "validFrom": "2026-12-28",
+              "validThrough": "2027-01-03"
+            },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": 45,
+              "priceCurrency": "SEK",
+              "eligibleQuantity": { "@type": "QuantitativeValue", "minValue": 2, "unitCode": "C62" },
+              "referenceQuantity": { "@type": "QuantitativeValue", "value": 2, "unitCode": "C62" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@type": "Product",
+      "sku": "20931",
+      "gtin": "7312345678916",
+      "name": "Läsk 1,5 l",
+      "additionalProperty": [
+        { "@type": "PropertyValue", "propertyID": "pant", "value": 2, "unitText": "SEK" }
+      ],
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://www.butiken.example/lask-20931",
+          "availability": "https://schema.org/InStock",
+          "priceSpecification": [
+            { "@type": "UnitPriceSpecification", "price": 19.90, "priceCurrency": "SEK" },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": 14.90,
+              "priceCurrency": "SEK",
+              "validFrom": "2027-01-04",
+              "validThrough": "2027-01-10",
+              "eligibleQuantity": { "@type": "QuantitativeValue", "maxValue": 2, "unitCode": "C62" }
+            },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": 18.90,
+              "priceCurrency": "SEK",
+              "priceType": "https://schema.org/StrikethroughPrice",
+              "validFrom": "2027-01-04",
+              "validThrough": "2027-01-10"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre>
+      <button type="button" data-example="example-prices">Try the example in the checker</button>
+
+      <h2>What goes where</h2>
+      <p>All prices are in Swedish kronor including VAT, but without deposit. Leave out what you do not know, instead of writing zero.</p>
+      <p>Dates apply from the start of the first day to the end of the last day, Swedish time. Quantities use the UN codes in <code>unitCode</code>: <code>KGM</code> for kilograms, <code>GRM</code> grams, <code>LTR</code> litres, <code>MLT</code> millilitres, <code>MTR</code> metres and <code>C62</code> pieces.</p>
+      <p>Every offer has at least one price that is open to everyone, usually without dates. Coming and current campaigns are added as prices of their own, with dates. A price with dates goes before one without. Two campaign prices for everyone may not apply at the same time.</p>
+      <table class="fields">
+        <thead><tr><th>Information</th><th>Your own price file</th><th>Google’s file</th></tr></thead>
+        <tbody>
+          <tr><th>Article number, required</th><td data-label="Your own price file"><code>sku</code></td><td data-label="Google’s file"><code>id</code></td></tr>
+          <tr><th>Barcode</th><td data-label="Your own price file"><code>gtin</code></td><td data-label="Google’s file"><code>gtin</code></td></tr>
+          <tr><th>The manufacturer’s part number</th><td data-label="Your own price file"><code>mpn</code></td><td data-label="Google’s file"><code>mpn</code></td></tr>
+          <tr><th>Price for everyone, required</th><td data-label="Your own price file"><code>price</code> without membership, quantity or <code>priceType</code></td><td data-label="Google’s file"><code>price</code>, or <code>sale_price</code> during a campaign</td></tr>
+          <tr><th>Earlier price when a price is reduced, the lowest in the last 30 days</th><td data-label="Your own price file">One more price with <code>priceType</code> <code>https://schema.org/StrikethroughPrice</code> and the same dates as the campaign</td><td data-label="Google’s file">Has no field of its own</td></tr>
+          <tr><th>Regular price, if it is a different one</th><td data-label="Your own price file">One more price with <code>priceType</code> <code>https://schema.org/RegularPrice</code></td><td data-label="Google’s file"><code>price</code></td></tr>
+          <tr><th>Dates when the price applies</th><td data-label="Your own price file"><code>validFrom</code>, <code>validThrough</code></td><td data-label="Google’s file"><code>sale_price_effective_date</code></td></tr>
+          <tr><th>Unit price</th><td data-label="Your own price file"><code>referenceQuantity</code>: the quantity in the pack, and in <code>valueReference</code> the quantity the price is compared by</td><td data-label="Google’s file"><code>unit_pricing_measure</code>, <code>unit_pricing_base_measure</code></td></tr>
+          <tr><th>Member price</th><td data-label="Your own price file">One more price with <code>validForMemberTier</code>. Say in <code>hasTierRequirement</code> what is required, such as “Gratis” (free) or “299 kr per år” (299 kr a year)</td><td data-label="Google’s file"><code>loyalty_program</code>, in countries where Google supports it</td></tr>
+          <tr><th>Multibuy, such as two for 45 kr</th><td data-label="Your own price file">One more price with the number of items in <code>eligibleQuantity</code>, <code>minValue</code>. <code>price</code> is the total for the number in <code>referenceQuantity</code></td><td data-label="Google’s file">Not in the product file</td></tr>
+          <tr><th>At most a certain number per customer</th><td data-label="Your own price file"><code>eligibleQuantity</code> with only <code>maxValue</code></td><td data-label="Google’s file">Not in the product file</td></tr>
+          <tr><th>Deposit</th><td data-label="Your own price file"><code>additionalProperty</code> with <code>propertyID</code> <code>pant</code>, for the whole pack</td><td data-label="Google’s file">Not in the product file</td></tr>
+          <tr><th>Sold by weight, such as cheese or fruit per kilo</th><td data-label="Your own price file"><code>additionalProperty</code> with <code>propertyID</code> <code>losvikt</code> and <code>value</code> <code>true</code>. <code>price</code> is for the quantity in <code>referenceQuantity</code>, such as 1 <code>KGM</code></td><td data-label="Google’s file">Not in the product file</td></tr>
+          <tr><th>Used, refurbished or damaged</th><td data-label="Your own price file"><code>itemCondition</code>, such as <code>https://schema.org/UsedCondition</code>. Without the field, the product is new. Give the product an article number of its own</td><td data-label="Google’s file"><code>condition</code></td></tr>
+          <tr><th>Price in a certain shop</th><td data-label="Your own price file">One file per shop, with <code>shop</code></td><td data-label="Google’s file"><code>store_code</code> in <code>google-local-inventory</code></td></tr>
+          <tr><th>Price for home delivery to an area</th><td data-label="Your own price file">One file per area, with <code>area</code></td><td data-label="Google’s file">Not in the product file</td></tr>
+          <tr><th>Shipping</th><td data-label="Your own price file"><code>shippingDetails</code></td><td data-label="Google’s file"><code>shipping</code>. Often missing, because shipping can be set up at Google instead</td></tr>
+          <tr><th>In stock</th><td data-label="Your own price file"><code>availability</code></td><td data-label="Google’s file"><code>availability</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Rules for the files</h2>
+      <ul>
+        <li>They can be fetched without logging in, a key or a contract. Automatic visits are not blocked.</li>
+        <li>They are updated the same day a price changes, and stay at the same address.</li>
+        <li>They show the same prices that customers meet. Personal prices and prices only for businesses are not included.</li>
+        <li>A product that is no longer sold is removed from the file. If it is only out of stock it stays, with <code>availability</code>.</li>
+      </ul>
+
+      <h2>For those who collect prices</h2>
+      <p>This is advice, not requirements:</p>
+      <ul>
+        <li>Say who you are and how to reach you in <code>User-Agent</code>.</li>
+        <li>Fetch a price file at most once an hour.</li>
+        <li>Read product pages slowly, about one a second and each page once a day. Follow the website’s <code>robots.txt</code>.</li>
+      </ul>
+
+      <h2>Sign the price file, if you want to</h2>
+      <p>This is optional. With a signature, anyone can check that the prices come from the store, and nobody can change them unnoticed.</p>
+      <p>Create a pair of keys once, with OpenSSL 3. Keep <code>privat.pem</code> secret and outside the website.</p>
+      <pre><code>openssl genpkey -algorithm ed25519 -out privat.pem
+openssl pkey -in privat.pem -pubout -out publik.pem</code></pre>
+      <p>Sign the file every time it changes, and put the signature next to it:</p>
+      <pre><code>openssl pkeyutl -sign -rawin -inkey privat.pem -in priser.json -out signatur.bin
+openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
+      <p>Add two fields to <code>oppen-prislapp.json</code>. The key is the line between BEGIN and END in <code>publik.pem</code>.</p>
+      <pre><code id="example-signed">{
+  "version": "0.4",
+  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+  "store": {
+    "name": "Butiken",
+    "url": "https://www.butiken.example",
+    "company": "Butiken Exempel AB",
+    "org_number": "559999-9999"
+  },
+  "contact": "priser@butiken.example",
+  "covers": "all",
+  "signing_keys": ["MCowBQYDK2VwAyEAhyOg5pSZIgNgy5wUGAqauR4iyvaTP7pC9of167fMVi0="],
+  "prices": [
+    {
+      "format": "price-file",
+      "url": "https://www.butiken.example/priser.json",
+      "signature": "https://www.butiken.example/priser.json.sig"
+    }
+  ]
+}</code></pre>
+      <button type="button" data-example="example-signed">Try the example in the checker</button>
+      <p>The signature covers the file byte for byte, as it is fetched. When you change keys, add the new key to the list, and remove the old one when it is no longer used. Only <code>price-file</code> can be signed.</p>
+      <p>A signature shows that the file came from whoever has the store’s key and has not been changed since. It does not show that the price was the same in the shop or at the checkout.</p>
+
+      <h2 id="check">Check the file</h2>
+      <form id="check-form">
+        <label for="file">Paste the permission file or the price file</label>
+        <textarea id="file" spellcheck="false" autocomplete="off"></textarea>
+        <p class="quiet">The text stays in your browser. The checker does not read Google’s files or product pages, and it does not test whether a signature is correct.</p>
+        <p><button class="main">Check</button></p>
+      </form>
+      <div id="result" role="status"></div>
+
+      <h2>Get on the list</h2>
+      <p>When the file is on the website, email its address to <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a>. We check that the file works before the store is added. Joining costs nothing, and it is not possible to pay for a place. The list is in alphabetical order, and stores that sign their price file are marked “signed prices”.</p>
+      <p>Questions go to the same address. Suggestions for changes to the standard can also be made openly <a href="https://github.com/fredrik-bit57/prissignalen/issues/new">on GitHub</a>.</p>
+    </main>
+    <footer>
+      <p>Prissignalen created the standard, but anyone may use it.</p>
+      <p>Prissignalen reads the stores’ prices once a day. From product pages we have time for at most 300 products per store, and from a file 5,000. We do not read used products or products sold by weight yet.</p>
+      <p>This is a translation. If it differs from <a href="../../oppen-prislapp/" hreflang="sv">the Swedish page</a>, the Swedish page applies.</p>
+    </footer>
+  </body>
+</html>

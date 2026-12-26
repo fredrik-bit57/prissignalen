@@ -1,0 +1,127 @@
+# Öppen prislapp 0.4: instructions for AI assistants
+
+You are helping an online store that sells in Sweden to share its prices openly, following the standard Öppen prislapp ("open price tag"). The goal is two things on the store's website: the file `/oppen-prislapp.json`, which lets others use the prices, and prices that can be read.
+
+The whole standard: https://prissignalen.se/en/oppen-prislapp/
+
+## Ask first
+
+1. **Does the store want to share its prices?** The line `terms` in the file is a permission. Anyone may then collect, keep, compare and share the prices, free of charge and also commercially. The store can stop whenever it wants, but prices that have already been collected may be kept. Show the terms, https://prissignalen.se/oppen-prislapp/manifest-0.4.html (the Swedish text is the one that applies; translation: https://prissignalen.se/en/oppen-prislapp/terms-0.4.html), and ask if the person may decide this for the company. Publish nothing until the answer is yes.
+2. Which company is behind the store? The Swedish organisation number is optional. Never include it for a sole trader (enskild firma), because it is then a personal identity number.
+3. Which email address should anyone who finds a mistake write to? It will be public, so use a shared address.
+4. Which platform does the store have, and are all products included?
+
+## Choose a way
+
+| The store has | Do this |
+|---|---|
+| WooCommerce | Install the plugin: https://prissignalen.se/oppen-prislapp/verktyg/oppen-prislapp-woocommerce.zip. Its texts are in Swedish. Write no code of your own. |
+| Shopify | Use the template: https://prissignalen.se/oppen-prislapp/verktyg/page.oppen-prislapp.liquid. The steps are at the top of it, in Swedish, and in English at https://prissignalen.se/en/oppen-prislapp/tools/#shopify |
+| A product file for Google at an open address | Only add `oppen-prislapp.json` with the format `google-products`. First check that the file does not have `cost_of_goods_sold` or anything else that is not for everyone. |
+| Product pages with schema.org markup, `Product` with `Offer` and a price in the source code | Only add the file with the format `product-pages` and the address of the sitemap. Prissignalen reads at most 300 products per store that way, so a price file is better for larger stores. |
+| Its own code, or a platform where you can run code | Make a price file with one of the code libraries below. |
+| A rented platform where a file cannot be put at the top of the website | Try a redirect from `/oppen-prislapp.json` to the file's address. If that does not work either, ask the platform's support for help. |
+
+## The permission file
+
+Put the file at `https://the-stores-address/oppen-prislapp.json`, on the same website as in `store.url`:
+
+```json
+{
+  "version": "0.4",
+  "terms": "https://prissignalen.se/oppen-prislapp/manifest-0.4.html",
+  "store": {
+    "name": "Butiken",
+    "url": "https://www.butiken.example",
+    "company": "Butiken Exempel AB",
+    "org_number": "559999-9999"
+  },
+  "contact": "priser@butiken.example",
+  "covers": "all",
+  "prices": [
+    { "format": "price-file", "url": "https://www.butiken.example/priser.json" }
+  ]
+}
+```
+
+- `terms` is always exactly that address, also when the store works in English.
+- `format` is `price-file`, `google-products`, `google-local-inventory` or `product-pages`.
+- If not all products are included, write `"covers": "part"` and explain in `note` what is missing.
+- `org_number` and `contact` may be left out.
+
+## The price file, with a code library
+
+Each library is a single file without dependencies. Download it to the project, and do not rewrite it:
+
+- PHP 7.4 or later: https://prissignalen.se/oppen-prislapp/verktyg/OppenPrislapp.php
+- JavaScript, Node and browsers: https://prissignalen.se/oppen-prislapp/verktyg/oppen-prislapp.js
+- Python 3.10 or later: https://prissignalen.se/oppen-prislapp/verktyg/oppen_prislapp.py
+
+```php
+require 'OppenPrislapp.php';
+$products = array_map(['OppenPrislapp', 'product'], $rows);
+file_put_contents('priser.json', json_encode(OppenPrislapp::price_file($products, new DateTimeImmutable())));
+```
+
+```js
+import { product, priceFile } from "./oppen-prislapp.js";
+await writeFile("priser.json", JSON.stringify(priceFile(rows.map(product), new Date())));
+```
+
+```python
+import json
+from datetime import datetime, timezone
+import oppen_prislapp as op
+text = json.dumps(op.price_file(map(op.product, rows), datetime.now(timezone.utc)), ensure_ascii=False)
+```
+
+`permission(store, prices)` makes the permission file in all three languages. `store` has `name`, `url`, `company` and, if you want, `org_number`, `contact` and `note`.
+
+A product is a row with these fields, the same in every language. Only the first four are required:
+
+| Field | Meaning |
+|---|---|
+| `sku` | The store's own article number. Each variant is a product of its own, with its own number. |
+| `name` | The product's name, as the store shows it. Include the variant, such as "Tröja, röd, M". |
+| `url` | The product's page, with https. |
+| `price` | The price everyone pays, in Swedish kronor including VAT and without deposit. A number, or text such as `"24.90"`. |
+| `gtin` | The barcode. The library tells you if the check digit is wrong. In that case, leave it out. |
+| `mpn`, `brand` | The manufacturer's part number, and the brand. |
+| `in_stock` | `true` or `false`. |
+| `campaign` | A lower price for a time: `{ price, from, through, lowest_30_days }`. `price` on the product is then the price without the campaign. At least one of the dates is needed. `lowest_30_days` is the lowest price in the 30 days before the reduction. |
+| `regular_price` | The regular price, when the product is reduced without dates. `price` is then the reduced price. |
+| `member` | Member price: `{ price, name, requirement, from, through }`. `requirement` says what is required, such as "Gratis" (free). |
+| `multibuy` | Multibuy: `{ count, price, from, through }`. Two for 45 kr is `{ count: 2, price: 45 }`. |
+| `pack` | The pack, for the unit price: `{ amount: 500, unit: "GRM", per_unit: "KGM" }`. Codes: KGM, GRM, LTR, MLT, MTR, C62 (pieces). |
+| `deposit` | Deposit (pant) in kronor. |
+| `condition` | `used`, `refurbished` or `damaged`. Leave out for new products. |
+
+Dates are `2026-12-28`, and cover the whole day in Swedish time, or a time with a time zone such as `2026-12-28T08:00:00+01:00`.
+
+The libraries do not handle products sold by weight or different prices in different shops. Read about that on the page of the standard.
+
+## Common mistakes
+
+- **VAT.** Many systems store prices without VAT. Convert to the price the customer sees, with the right VAT rate for the product.
+- **Wrong customer.** Read the prices as a visitor who is not logged in. Personal prices and business prices should not be included.
+- **Coming campaigns.** Only include them if the store wants to show them in advance.
+- **Guesses.** If you do not know a value, leave the field out. Never write zero. A product without a price should not be included.
+- **Too much data.** No purchase prices, stock levels, customers or orders.
+- **Old file.** Rewrite the file at least every day, preferably every hour. Write to a temporary file and rename it, so that nobody reads half a file.
+- **Blocking.** It must be possible to fetch the files without logging in. Make sure that `robots.txt`, firewalls and bot protection let them through.
+
+## Check before you say it is done
+
+Run the standard's own checker on both files. It needs Node:
+
+```sh
+curl -sO https://prissignalen.se/oppen-prislapp/check.js && mv check.js check.mjs
+curl -sL https://www.butiken.example/oppen-prislapp.json -o file.json
+node --input-type=module -e 'import { check } from "./check.mjs"; import { readFileSync } from "node:fs"; console.log(check(readFileSync("file.json", "utf8"), "en"));'
+```
+
+`errors` must be empty. Without Node: paste the file at https://prissignalen.se/en/oppen-prislapp/#check
+
+Then compare at least five products in the file with the prices on the website: an ordinary one, a reduced one, one with variants, one that is out of stock and one with a different VAT rate if there is one.
+
+Finally, tell the store to email the address of its `oppen-prislapp.json` to hej@prissignalen.se, to get on the list. Do not send the email for them without asking.

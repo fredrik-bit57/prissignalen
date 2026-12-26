@@ -1,5 +1,6 @@
 import { el, svg } from "./dom.js";
 import { axisTicks, kr, longDate, shortDate, unbroken } from "./format.js";
+import { t } from "./text.js";
 
 const HEIGHT = 280;
 const TOP = 16;
@@ -68,7 +69,11 @@ export function priceChart(days, whereText, width) {
   place(selected);
   const lowest = Math.min(...prices);
   const highest = Math.max(...prices);
-  const summary = `Lägsta pris från ${longDate(days[0].date)} till ${longDate(days.at(-1).date)}. Som lägst ${kr(lowest)}, som högst ${kr(highest)}, senast ${kr(prices.at(-1))}. Använd piltangenterna för att se en dag i taget.`;
+  const [from, to] = [longDate(days[0].date), longDate(days.at(-1).date)];
+  const summary = t(
+    `Lägsta pris från ${from} till ${to}. Som lägst ${kr(lowest)}, som högst ${kr(highest)}, senast ${kr(prices.at(-1))}. Använd piltangenterna för att se en dag i taget.`,
+    `Lowest price from ${from} to ${to}. At its lowest ${kr(lowest)}, at its highest ${kr(highest)}, latest ${kr(prices.at(-1))}. Use the arrow keys to see one day at a time.`,
+  );
   const drawing = svg(
     "svg",
     {

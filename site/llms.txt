@@ -8,3 +8,10 @@
 - [Standarden](https://prissignalen.se/oppen-prislapp/): alla fält, regler och exempel
 - [Manifestet](https://prissignalen.se/oppen-prislapp/manifest-0.4.html): det som butiken säger ja till
 - [Verktyg](https://prissignalen.se/oppen-prislapp/verktyg/): tillägg och kodbibliotek
+
+## In English
+
+- [Instructions for AI assistants](https://prissignalen.se/en/oppen-prislapp/tools/ai.md): how to help a store share its prices
+- [The standard](https://prissignalen.se/en/oppen-prislapp/): every field, rule and example
+- [The terms](https://prissignalen.se/en/oppen-prislapp/terms-0.4.html): a translation of what a store that joins allows
+- [Tools](https://prissignalen.se/en/oppen-prislapp/tools/): plugin, template and code libraries
