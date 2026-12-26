@@ -3,7 +3,7 @@
  * Plugin Name: Öppen prislapp för WooCommerce
  * Plugin URI: https://prissignalen.se/oppen-prislapp/verktyg/
  * Description: Delar butikens priser öppet enligt standarden Öppen prislapp. Inget delas förrän du säger ja.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce

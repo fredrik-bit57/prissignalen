@@ -21,14 +21,19 @@ const PRODUCTS = [
     multibuy: { count: 2, price: 45 },
   },
   { ...simple, sku: "3", price: 14, regular_price: 20, deposit: 2, in_stock: false, condition: "used", pack: { amount: 500, unit: "GRM", per_unit: "KGM" } },
+  // Prices with VAT added often end in half an öre, and databases have empty texts.
+  { ...simple, sku: "4", price: 12.525, gtin: "", mpn: "", brand: null, campaign: { price: "1.005", from: "2026-12-28", through: "" } },
 ];
 const WRONG = [
   { ...simple, sku: " " }, { ...simple, name: undefined }, { ...simple, url: "http://a.example" }, { ...simple, price: "24,90" }, { ...simple, price: 0 },
   { ...simple, price: null }, { ...simple, price: true }, { ...simple, gtin: "7312345678900" }, { ...simple, condition: "new" }, { ...simple, campaign: { price: 5 } },
   { ...simple, campaign: { price: 5, from: "28/12" } }, { ...simple, campaign: { price: 5, from: "2026-12-28T10:00:00" } }, { ...simple, multibuy: { count: 1, price: 5 } },
   { ...simple, member: { price: 5, name: "Medlem" } }, { ...simple, pack: { amount: 1 } },
+  { ...simple, in_stock: "0" }, { ...simple, pack: { amount: "500", unit: "GRM" } }, { ...simple, pack: { amount: 500, unit: "g" } },
+  { ...simple, pack: { amount: 500, unit: "GRM", per_unit: "LTR" } }, { ...simple, regular_price: 5 }, { ...simple, campaign: { price: 10, from: "2026-12-28" } },
+  { ...simple, campaign: { price: 5, from: "2026-02-31" } }, { ...simple, campaign: { price: 5, from: "2026-12-31", through: "2026-12-01" } },
 ];
-const WRONG_STORES = [{ ...STORE, company: "" }, { ...STORE, url: "http://a.example" }, { ...STORE, org_number: "5599999999" }];
+const WRONG_STORES = [{ ...STORE, company: "" }, { ...STORE, url: "http://a.example" }, { ...STORE, org_number: "5599999999" }, { ...STORE, org_number: "850101-1234" }];
 
 const PHP = `require $argv[1] . 'OppenPrislapp.php';
 $in = json_decode(stream_get_contents(STDIN), true);
@@ -37,6 +42,7 @@ echo json_encode([
   'permission' => OppenPrislapp::permission($in['store'], $in['rows']),
   'part' => OppenPrislapp::permission($in['store'] + ['note' => 'Möbler saknas.'], $in['rows']),
   'prices' => OppenPrislapp::price_file(array_map(['OppenPrislapp', 'product'], $in['products']), new DateTimeImmutable('2026-12-28T06:00:00+00:00')),
+  'twice' => $try(fn() => OppenPrislapp::price_file(array_fill(0, 2, OppenPrislapp::product($in['products'][0])), new DateTimeImmutable())),
   'wrong' => array_map(fn($p) => $try(fn() => OppenPrislapp::product($p)), $in['wrong']),
   'wrong_stores' => array_map(fn($s) => $try(fn() => OppenPrislapp::permission($s, $in['rows'])), $in['wrong_stores']),
 ]);`;
@@ -57,6 +63,7 @@ print(json.dumps({
     "permission": op.permission(given["store"], given["rows"]),
     "part": op.permission(given["store"] | {"note": "Möbler saknas."}, given["rows"]),
     "prices": op.price_file(map(op.product, given["products"]), datetime.fromisoformat("2026-12-28T06:00:00+00:00")),
+    "twice": attempt(op.price_file, [op.product(given["products"][0])] * 2, datetime.fromisoformat("2026-12-28T06:00:00+00:00")),
     "wrong": [attempt(op.product, p) for p in given["wrong"]],
     "wrong_stores": [attempt(op.permission, s, given["rows"]) for s in given["wrong_stores"]],
 }))`;
@@ -66,6 +73,7 @@ const expected = {
   permission: js.permission(STORE, ROWS),
   part: js.permission({ ...STORE, note: "Möbler saknas." }, ROWS),
   prices: js.priceFile(PRODUCTS.map(js.product), new Date("2026-12-28T06:00:00Z")),
+  twice: attempt(() => js.priceFile([js.product(simple), js.product(simple)], new Date())),
   wrong: WRONG.map((p) => attempt(() => js.product(p))),
   wrong_stores: WRONG_STORES.map((store) => attempt(() => js.permission(store, ROWS))),
 };
@@ -75,6 +83,7 @@ test("the files from the JavaScript library follow the standard", () => {
 });
 
 test("mistakes are refused, with the product they are about", () => {
+  assert.match(expected.twice, /^1: /);
   for (const message of expected.wrong) assert.notEqual(message, "accepted");
   for (const message of expected.wrong.slice(1)) assert.match(message, /^1: /);
   for (const message of expected.wrong_stores) assert.match(message, /^store: /);

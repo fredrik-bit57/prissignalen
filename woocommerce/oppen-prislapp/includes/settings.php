@@ -35,6 +35,11 @@ function oppen_prislapp_mistakes( array $store ): array {
 	}
 	if ( '' !== $store['org_number'] && ! preg_match( '/^\d{6}-\d{4}$/D', $store['org_number'] ) ) {
 		$mistakes[] = 'Skriv organisationsnumret som 556000-0000, eller lämna fältet tomt.';
+	} elseif ( OppenPrislapp::is_personal_number( $store['org_number'] ) ) {
+		$mistakes[] = 'Numret är ett personnummer och sparades inte. Lämna fältet tomt.';
+	}
+	if ( ! empty( $store['bad_contact'] ) ) {
+		$mistakes[] = 'E-postadressen är inte giltig.';
 	}
 	return $mistakes;
 }
@@ -52,24 +57,30 @@ add_action(
 			'company'    => $given( 'company' ),
 			'org_number' => $given( 'org_number' ),
 			'contact'    => sanitize_email( $given( 'contact' ) ),
+			'terms'      => OppenPrislapp::TERMS,
 		);
 		// With a mistake in it, the rest is still kept, but nothing is shared.
-		$store['yes'] = $store['yes'] && ! oppen_prislapp_mistakes( $store );
+		$mistakes     = oppen_prislapp_mistakes( $store + array( 'bad_contact' => '' !== $given( 'contact' ) && ! is_email( $store['contact'] ) ) );
+		$store['yes'] = $store['yes'] && ! $mistakes;
+		if ( preg_match( '/^\d{6}-\d{4}$/D', $store['org_number'] ) && OppenPrislapp::is_personal_number( $store['org_number'] ) ) {
+			$store['org_number'] = '';
+		}
+		set_transient( 'oppen_prislapp_mistakes_' . get_current_user_id(), $mistakes, MINUTE_IN_SECONDS );
 		update_option( 'oppen_prislapp_store', $store );
 		if ( $store['yes'] ) {
 			oppen_prislapp_start();
+			oppen_prislapp_keep_going();
 		} else {
 			oppen_prislapp_stop();
 		}
-		$mistake = '1' === $given( 'yes' ) && ! $store['yes'];
-		wp_safe_redirect( add_query_arg( $mistake ? 'mistake' : 'saved', '1', oppen_prislapp_page_url() ) );
+		wp_safe_redirect( add_query_arg( $mistakes ? 'mistake' : 'saved', '1', oppen_prislapp_page_url() ) );
 		exit;
 	}
 );
 
 /** Asks for the file like a visitor would, because a web server or a security plugin can stop it on the way. */
 function oppen_prislapp_reaches_visitors(): bool {
-	$answer = wp_remote_get( add_query_arg( 'kontroll', time(), home_url( OPPEN_PRISLAPP_PERMISSION ) ), array( 'timeout' => 10 ) );
+	$answer = wp_remote_get( add_query_arg( 'kontroll', time(), oppen_prislapp_site( OPPEN_PRISLAPP_PERMISSION ) ), array( 'timeout' => 10 ) );
 	$file   = json_decode( wp_remote_retrieve_body( $answer ), true );
 	return 200 === wp_remote_retrieve_response_code( $answer ) && OppenPrislapp::TERMS === ( $file['terms'] ?? '' );
 }
@@ -80,8 +91,16 @@ function oppen_prislapp_notice( string $kind, string $text ): void {
 
 function oppen_prislapp_show_status(): void {
 	$result = get_option( 'oppen_prislapp_result' );
-	if ( ! $result || ! is_readable( oppen_prislapp_path( 'priser.json' ) ) ) {
+	if ( $result && ! $result['count'] ) {
+		oppen_prislapp_notice( 'warning', 'Inga varor med ett fast pris hittades, så ingen prisfil delas.' );
+		return;
+	}
+	if ( ! $result ) {
 		oppen_prislapp_notice( 'info', 'Prisfilen skrivs för första gången. Ladda om sidan om en stund.' );
+		return;
+	}
+	if ( ! oppen_prislapp_ready() ) {
+		oppen_prislapp_notice( 'error', 'Prisfilen har inte kunnat uppdateras och delas därför inte. Felet kan stå under WooCommerce, Status, Loggar. Spara sidan för att försöka igen.' );
 		return;
 	}
 	$reached = oppen_prislapp_reaches_visitors();
@@ -91,7 +110,7 @@ function oppen_prislapp_show_status(): void {
 			'Filen gick inte att läsa från webbplatsen. Kontrollera att permalänkar är påslagna under Inställningar, och att inget säkerhetstillägg stoppar ' . OPPEN_PRISLAPP_PERMISSION . '.'
 		);
 	}
-	$mail = 'mailto:hej@prissignalen.se?subject=' . rawurlencode( 'Ny butik med Öppen prislapp' ) . '&body=' . rawurlencode( home_url( OPPEN_PRISLAPP_PERMISSION ) );
+	$mail = 'mailto:hej@prissignalen.se?subject=' . rawurlencode( 'Ny butik med Öppen prislapp' ) . '&body=' . rawurlencode( oppen_prislapp_site( OPPEN_PRISLAPP_PERMISSION ) );
 	?>
 	<h2><?php echo esc_html( $reached ? 'Priserna delas' : 'Prisfilen är klar' ); ?></h2>
 	<p>
@@ -99,8 +118,8 @@ function oppen_prislapp_show_status(): void {
 		<?php echo esc_html( $result['left'] ? sprintf( '%d varor är inte med, för att de saknar ett fast pris eller är av en sort som inte stöds.', $result['left'] ) : '' ); ?>
 	</p>
 	<p>
-		<a href="<?php echo esc_url( home_url( OPPEN_PRISLAPP_PERMISSION ) ); ?>">Butikens ja</a> ·
-		<a href="<?php echo esc_url( home_url( OPPEN_PRISLAPP_PRICES ) ); ?>">Prisfilen</a>
+		<a href="<?php echo esc_url( oppen_prislapp_site( OPPEN_PRISLAPP_PERMISSION ) ); ?>">Butikens ja</a> ·
+		<a href="<?php echo esc_url( oppen_prislapp_site( OPPEN_PRISLAPP_PRICES ) ); ?>">Prisfilen</a>
 	</p>
 	<p><a class="button" href="<?php echo esc_url( $mail ); ?>">Mejla Prissignalen för att komma med på listan</a></p>
 	<?php
@@ -112,15 +131,19 @@ function oppen_prislapp_show_page(): void {
 	echo '<div class="wrap"><h1>Öppen prislapp</h1>';
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended
 	if ( isset( $_GET['mistake'] ) ) {
-		foreach ( oppen_prislapp_mistakes( array( 'yes' => true ) + $store ) as $mistake ) {
+		foreach ( get_transient( 'oppen_prislapp_mistakes_' . get_current_user_id() ) ?: array() as $mistake ) {
 			oppen_prislapp_notice( 'error', $mistake );
 		}
+		oppen_prislapp_notice( 'info', 'Butikens priser delas inte.' );
 	} elseif ( isset( $_GET['saved'] ) ) {
 		oppen_prislapp_notice( 'success', $store['yes'] ? 'Sparat.' : 'Sparat. Butikens priser delas inte.' );
 	}
 	// phpcs:enable
 	foreach ( $obstacles as $obstacle ) {
 		oppen_prislapp_notice( 'error', $obstacle . ' Priserna kan inte delas förrän det är ändrat.' );
+	}
+	if ( $store['yes'] && OppenPrislapp::TERMS !== $store['terms'] ) {
+		oppen_prislapp_notice( 'warning', 'Villkoren har en ny version. Priserna delas igen när du har läst den och sparat sidan.' );
 	}
 	if ( oppen_prislapp_is_on() ) {
 		oppen_prislapp_show_status();

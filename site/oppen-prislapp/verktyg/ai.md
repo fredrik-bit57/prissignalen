@@ -53,25 +53,31 @@ Lägg filen på `https://butikens-adress/oppen-prislapp.json`, på samma webbpla
 Varje bibliotek är en enda fil utan beroenden. Hämta den till projektet, och skriv inte om den:
 
 - PHP 7.4 eller senare: https://prissignalen.se/oppen-prislapp/verktyg/OppenPrislapp.php
-- JavaScript, Node och webbläsare: https://prissignalen.se/oppen-prislapp/verktyg/oppen-prislapp.js
+- JavaScript, Node 22 eller senare och webbläsare: https://prissignalen.se/oppen-prislapp/verktyg/oppen-prislapp.js
 - Python 3.10 eller senare: https://prissignalen.se/oppen-prislapp/verktyg/oppen_prislapp.py
 
 ```php
 require 'OppenPrislapp.php';
 $products = array_map(['OppenPrislapp', 'product'], $rows);
-file_put_contents('priser.json', json_encode(OppenPrislapp::price_file($products, new DateTimeImmutable())));
+file_put_contents('priser.tmp', json_encode(OppenPrislapp::price_file($products, new DateTimeImmutable()), JSON_THROW_ON_ERROR));
+rename('priser.tmp', 'priser.json');
 ```
 
 ```js
+import { rename, writeFile } from "node:fs/promises";
 import { product, priceFile } from "./oppen-prislapp.js";
-await writeFile("priser.json", JSON.stringify(priceFile(rows.map(product), new Date())));
+await writeFile("priser.tmp", JSON.stringify(priceFile(rows.map(product), new Date())));
+await rename("priser.tmp", "priser.json");
 ```
 
 ```python
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 import oppen_prislapp as op
 text = json.dumps(op.price_file(map(op.product, rows), datetime.now(timezone.utc)), ensure_ascii=False)
+Path("priser.tmp").write_text(text, encoding="utf-8")
+Path("priser.tmp").replace("priser.json")
 ```
 
 `permission(store, prices)` gör filen med butikens ja i alla tre språken. `store` har `name`, `url`, `company` och om ni vill `org_number`, `contact` och `note`.
@@ -86,14 +92,18 @@ En vara är en rad med de här fälten, likadana i alla språk. Bara de fyra fö
 | `price` | Priset som alla betalar, i kronor med moms och utan pant. Ett tal eller en text som `"24.90"`. |
 | `gtin` | Streckkoden. Biblioteket säger ifrån om kontrollsiffran är fel. Lämna då bort den. |
 | `mpn`, `brand` | Tillverkarens artikelnummer, och varumärket. |
-| `in_stock` | `true` eller `false`. |
-| `campaign` | Ett lägre pris under en tid: `{ price, from, through, lowest_30_days }`. `price` på varan är då priset utan kampanj. Minst ett av datumen behövs. `lowest_30_days` är det lägsta priset de senaste 30 dagarna före sänkningen. |
+| `in_stock` | `true` eller `false`, inte 1, 0 eller text. |
+| `campaign` | Ett lägre pris under en tid: `{ price, from, through, lowest_30_days }`. `price` på varan är då priset utan kampanj, och högre. Minst ett av datumen behövs. `lowest_30_days` är det lägsta priset de senaste 30 dagarna före sänkningen. |
 | `regular_price` | Ordinarie pris, när varan är nedsatt utan datum. `price` är då det nedsatta priset. |
 | `member` | Medlemspris: `{ price, name, requirement, from, through }`. `requirement` säger vad som krävs, som "Gratis". |
 | `multibuy` | Flerköp: `{ count, price, from, through }`. Två för 45 kr är `{ count: 2, price: 45 }`. |
-| `pack` | Förpackningen, för jämförpris: `{ amount: 500, unit: "GRM", per_unit: "KGM" }`. Koder: KGM, GRM, LTR, MLT, MTR, C62 (styck). |
+| `pack` | Förpackningen, för jämförpris: `{ amount: 500, unit: "GRM", per_unit: "KGM" }`. Mängderna är tal. Koder: KGM, GRM, LTR, DLT, CLT, MLT, MTR, CMT, MMT, MTK (kvadratmeter), C62 (styck). |
 | `deposit` | Pant i kronor. |
 | `condition` | `used`, `refurbished` eller `damaged`. Lämna bort för nya varor. |
+
+Tomma värden räknas som att fältet saknas. Två varor får inte ha samma `sku`.
+
+Biblioteken stoppar med ett fel som börjar med varans `sku` när något inte stämmer. Hoppa över den varan och skriv felet i en logg, så att en enda vara inte stoppar hela filen. Är det många fel, rätta orsaken först.
 
 Datum är `2026-12-28`, och gäller hela dagen svensk tid, eller en tid med tidszon som `2026-12-28T08:00:00+01:00`.
 
@@ -101,7 +111,7 @@ Biblioteken klarar inte lösvikt eller olika priser i olika butiker. Läs om det
 
 ## Vanliga fel
 
-- **Moms.** Många system sparar priser utan moms. Räkna om till det pris kunden ser, med rätt momssats för varan.
+- **Moms.** Många system sparar priser utan moms. Räkna om till det pris kunden ser, med rätt momssats för varan. Avrunda som butiken gör, till exempel till hela kronor.
 - **Fel kund.** Läs priserna som en besökare som inte är inloggad. Personliga priser och företagspriser ska inte med.
 - **Kommande kampanjer.** Ta bara med dem om butiken vill visa dem i förväg.
 - **Gissningar.** Vet du inte ett värde, lämna bort fältet. Skriv aldrig noll. En vara utan pris ska inte vara med.

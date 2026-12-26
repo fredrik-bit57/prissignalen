@@ -11,6 +11,7 @@ if ( ! class_exists( 'OppenPrislapp' ) ) {
 final class OppenPrislapp {
 	const VERSION = '0.4';
 	const TERMS = 'https://prissignalen.se/oppen-prislapp/manifest-0.4.html';
+	const UNITS = array( 'GRM' => 'mass', 'KGM' => 'mass', 'MLT' => 'volume', 'CLT' => 'volume', 'DLT' => 'volume', 'LTR' => 'volume', 'MMT' => 'length', 'CMT' => 'length', 'MTR' => 'length', 'MTK' => 'area', 'C62' => 'pieces' );
 	const CONDITIONS = array( 'used' => 'UsedCondition', 'refurbished' => 'RefurbishedCondition', 'damaged' => 'DamagedCondition' );
 
 	/**
@@ -26,6 +27,7 @@ final class OppenPrislapp {
 		self::demand( self::is_https( $store['url'] ), 'store: url must start with https://' );
 		$number = $store['org_number'] ?? '';
 		self::demand( '' === $number || preg_match( '/^\d{6}-\d{4}$/D', $number ), 'store: org_number is written 556000-0000' );
+		self::demand( ! self::is_personal_number( $number ), 'store: org_number is a personal number, leave it out' );
 		self::demand( (bool) $prices, 'prices: at least one row is needed' );
 		foreach ( $prices as $row ) {
 			self::demand( self::filled( $row, 'format' ) && self::is_https( $row['url'] ?? '' ), 'prices: each row needs format and an https url' );
@@ -51,6 +53,8 @@ final class OppenPrislapp {
 
 	/** One product in the price file. The fields are described at https://prissignalen.se/oppen-prislapp/verktyg/ai.md */
 	public static function product( array $p ): array {
+		// Databases often give an empty text for what is not known, and that is the same as leaving it out.
+		$p   = array_filter( $p, fn( $value ) => null !== $value && '' !== $value );
 		$sku = isset( $p['sku'] ) ? trim( (string) $p['sku'] ) : '';
 		self::demand( '' !== $sku, 'sku is missing' );
 		self::demand( self::filled( $p, 'name' ), "$sku: name is missing" );
@@ -74,6 +78,7 @@ final class OppenPrislapp {
 
 		$offer = array( '@type' => 'Offer', 'url' => $p['url'] );
 		if ( isset( $p['in_stock'] ) ) {
+			self::demand( is_bool( $p['in_stock'] ), "$sku: in_stock is true or false" );
 			$offer['availability'] = 'https://schema.org/' . ( $p['in_stock'] ? 'InStock' : 'OutOfStock' );
 		}
 		if ( isset( $p['condition'] ) ) {
@@ -93,6 +98,11 @@ final class OppenPrislapp {
 	 */
 	public static function price_file( array $products, DateTimeInterface $modified ): array {
 		self::demand( (bool) $products, 'there are no products' );
+		$skus = array();
+		foreach ( $products as $product ) {
+			self::demand( ! isset( $skus[ $product['sku'] ] ), "{$product['sku']}: two products have this sku" );
+			$skus[ $product['sku'] ] = true;
+		}
 		return array(
 			'@context'        => 'https://schema.org',
 			'@type'           => 'DataFeed',
@@ -100,6 +110,11 @@ final class OppenPrislapp {
 			'dateModified'    => $modified->format( 'Y-m-d\TH:i:sP' ),
 			'dataFeedElement' => array_values( $products ),
 		);
+	}
+
+	/** The company number of a sole trader is a personal number. Its month is 01 to 12, and a company has at least 20 there. */
+	public static function is_personal_number( string $org_number ): bool {
+		return '' !== $org_number && (int) substr( $org_number, 2, 2 ) < 20;
 	}
 
 	public static function is_barcode( $value ): bool {
@@ -118,22 +133,29 @@ final class OppenPrislapp {
 		$prices = array( self::price( $p['price'] ?? null, "$sku: price" ) );
 		if ( isset( $p['pack'] ) ) {
 			$pack = $p['pack'];
-			self::demand( ( $pack['amount'] ?? 0 ) > 0 && self::filled( $pack, 'unit' ), "$sku: pack needs amount and unit" );
-			$prices[0]['referenceQuantity'] = self::quantity( $pack['amount'], $pack['unit'] ) + array(
-				'valueReference' => self::quantity( $pack['per_amount'] ?? 1, $pack['per_unit'] ?? $pack['unit'] ),
-			);
+			$unit = $pack['unit'] ?? '';
+			$per  = $pack['per_unit'] ?? $unit;
+			foreach ( array( $pack['amount'] ?? null, $pack['per_amount'] ?? 1 ) as $number ) {
+				self::demand( ( is_int( $number ) || is_float( $number ) ) && $number > 0, "$sku: the amounts in pack are numbers above zero" );
+			}
+			self::demand( isset( self::UNITS[ $unit ], self::UNITS[ $per ] ) && self::UNITS[ $unit ] === self::UNITS[ $per ], "$sku: the units in pack are " . implode( ', ', array_keys( self::UNITS ) ) . ', and both measure the same thing' );
+			$prices[0]['referenceQuantity'] = self::quantity( $pack['amount'], $unit ) + array( 'valueReference' => self::quantity( $pack['per_amount'] ?? 1, $per ) );
 		}
 		if ( isset( $p['campaign'] ) ) {
 			$campaign = $p['campaign'];
 			$dates = self::dates( $campaign, "$sku: campaign" );
 			self::demand( (bool) $dates, "$sku: a campaign needs from or through. Without dates, give the lower price as price" );
-			$prices[] = self::price( $campaign['price'] ?? null, "$sku: campaign" ) + $dates;
-			if ( isset( $campaign['lowest_30_days'] ) ) {
+			$lower = self::price( $campaign['price'] ?? null, "$sku: campaign" );
+			self::demand( (float) $lower['price'] < (float) $prices[0]['price'], "$sku: the price in campaign must be lower than price" );
+			$prices[] = $lower + $dates;
+			if ( '' !== ( $campaign['lowest_30_days'] ?? '' ) ) {
 				$prices[] = self::price( $campaign['lowest_30_days'], "$sku: lowest_30_days" ) + array( 'priceType' => 'https://schema.org/StrikethroughPrice' ) + $dates;
 			}
 		}
 		if ( isset( $p['regular_price'] ) ) {
-			$prices[] = self::price( $p['regular_price'], "$sku: regular_price" ) + array( 'priceType' => 'https://schema.org/RegularPrice' );
+			$regular = self::price( $p['regular_price'], "$sku: regular_price" );
+			self::demand( (float) $regular['price'] >= (float) $prices[0]['price'], "$sku: regular_price must not be lower than price" );
+			$prices[] = $regular + array( 'priceType' => 'https://schema.org/RegularPrice' );
 		}
 		if ( isset( $p['member'] ) ) {
 			$member = $p['member'];
@@ -160,7 +182,9 @@ final class OppenPrislapp {
 
 	/** Kronor as text with two decimals, because text cannot turn 24.90 into 24.899999. */
 	private static function amount( $value, string $where ): string {
-		self::demand( ( is_int( $value ) || is_float( $value ) || is_string( $value ) ) && preg_match( '/^\d+(\.\d+)?$/D', (string) $value ), "$where is not a number such as 24.90" );
+		// PHP 7 writes a decimal comma in some languages, but never in JSON.
+		$value = is_float( $value ) ? json_encode( $value ) : $value;
+		self::demand( ( is_int( $value ) || is_string( $value ) ) && preg_match( '/^\d+(\.\d+)?$/D', (string) $value ), "$where is not a number such as 24.90" );
 		$text = number_format( (float) $value, 2, '.', '' );
 		self::demand( (float) $text > 0, "$where must be more than zero" );
 		return $text;
@@ -173,12 +197,14 @@ final class OppenPrislapp {
 	private static function dates( array $given, string $where ): array {
 		$dates = array();
 		foreach ( array( 'from' => 'validFrom', 'through' => 'validThrough' ) as $key => $name ) {
-			if ( isset( $given[ $key ] ) ) {
+			if ( '' !== ( $given[ $key ] ?? '' ) ) {
 				$pattern = '/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2}))?$/D';
-				self::demand( is_string( $given[ $key ] ) && preg_match( $pattern, $given[ $key ] ), "$where: $key is a date, or a time with a time zone" );
+				self::demand( is_string( $given[ $key ] ) && preg_match( $pattern, $given[ $key ] ) && checkdate( (int) substr( $given[ $key ], 5, 2 ), (int) substr( $given[ $key ], 8, 2 ), (int) substr( $given[ $key ], 0, 4 ) ), "$where: $key is a date, or a time with a time zone" );
 				$dates[ $name ] = $given[ $key ];
 			}
 		}
+		$both = 2 === count( $dates );
+		self::demand( ! $both || substr( $dates['validFrom'], 0, 10 ) <= substr( $dates['validThrough'], 0, 10 ), "$where: through is before from" );
 		return $dates;
 	}
 

@@ -7,6 +7,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 delete_option( 'oppen_prislapp_store' );
 delete_option( 'oppen_prislapp_result' );
+delete_option( 'oppen_prislapp_run' );
 
 $folder = trailingslashit( wp_upload_dir( null, false )['basedir'] ) . 'oppen-prislapp/';
 foreach ( (array) glob( $folder . '*' ) as $file ) {

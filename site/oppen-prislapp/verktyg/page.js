@@ -11,7 +11,8 @@ get("permission-form").addEventListener("submit", (event) => {
   link.href = URL.createObjectURL(new Blob([`${JSON.stringify(file, null, 2)}\n`], { type: "application/json" }));
   link.download = "oppen-prislapp.json";
   link.click();
-  URL.revokeObjectURL(link.href);
+  // Safari starts the download a moment later, and needs the file until then.
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
   get("made").textContent = `${t("Filen är hämtad. Lägg den på", "The file is downloaded. Put it at")} ${file.store.url}/oppen-prislapp.json`;
 });
 

@@ -54,25 +54,31 @@ Put the file at `https://the-stores-address/oppen-prislapp.json`, on the same we
 Each library is a single file without dependencies. Download it to the project, and do not rewrite it:
 
 - PHP 7.4 or later: https://prissignalen.se/oppen-prislapp/verktyg/OppenPrislapp.php
-- JavaScript, Node and browsers: https://prissignalen.se/oppen-prislapp/verktyg/oppen-prislapp.js
+- JavaScript, Node 22 or later and browsers: https://prissignalen.se/oppen-prislapp/verktyg/oppen-prislapp.js
 - Python 3.10 or later: https://prissignalen.se/oppen-prislapp/verktyg/oppen_prislapp.py
 
 ```php
 require 'OppenPrislapp.php';
 $products = array_map(['OppenPrislapp', 'product'], $rows);
-file_put_contents('priser.json', json_encode(OppenPrislapp::price_file($products, new DateTimeImmutable())));
+file_put_contents('priser.tmp', json_encode(OppenPrislapp::price_file($products, new DateTimeImmutable()), JSON_THROW_ON_ERROR));
+rename('priser.tmp', 'priser.json');
 ```
 
 ```js
+import { rename, writeFile } from "node:fs/promises";
 import { product, priceFile } from "./oppen-prislapp.js";
-await writeFile("priser.json", JSON.stringify(priceFile(rows.map(product), new Date())));
+await writeFile("priser.tmp", JSON.stringify(priceFile(rows.map(product), new Date())));
+await rename("priser.tmp", "priser.json");
 ```
 
 ```python
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 import oppen_prislapp as op
 text = json.dumps(op.price_file(map(op.product, rows), datetime.now(timezone.utc)), ensure_ascii=False)
+Path("priser.tmp").write_text(text, encoding="utf-8")
+Path("priser.tmp").replace("priser.json")
 ```
 
 `permission(store, prices)` makes the permission file in all three languages. `store` has `name`, `url`, `company` and, if you want, `org_number`, `contact` and `note`.
@@ -87,14 +93,18 @@ A product is a row with these fields, the same in every language. Only the first
 | `price` | The price everyone pays, in Swedish kronor including VAT and without deposit. A number, or text such as `"24.90"`. |
 | `gtin` | The barcode. The library tells you if the check digit is wrong. In that case, leave it out. |
 | `mpn`, `brand` | The manufacturer's part number, and the brand. |
-| `in_stock` | `true` or `false`. |
-| `campaign` | A lower price for a time: `{ price, from, through, lowest_30_days }`. `price` on the product is then the price without the campaign. At least one of the dates is needed. `lowest_30_days` is the lowest price in the 30 days before the reduction. |
+| `in_stock` | `true` or `false`, not 1, 0 or text. |
+| `campaign` | A lower price for a time: `{ price, from, through, lowest_30_days }`. `price` on the product is then the price without the campaign, and higher. At least one of the dates is needed. `lowest_30_days` is the lowest price in the 30 days before the reduction. |
 | `regular_price` | The regular price, when the product is reduced without dates. `price` is then the reduced price. |
 | `member` | Member price: `{ price, name, requirement, from, through }`. `requirement` says what is required, such as "Gratis" (free). |
 | `multibuy` | Multibuy: `{ count, price, from, through }`. Two for 45 kr is `{ count: 2, price: 45 }`. |
-| `pack` | The pack, for the unit price: `{ amount: 500, unit: "GRM", per_unit: "KGM" }`. Codes: KGM, GRM, LTR, MLT, MTR, C62 (pieces). |
+| `pack` | The pack, for the unit price: `{ amount: 500, unit: "GRM", per_unit: "KGM" }`. The amounts are numbers. Codes: KGM, GRM, LTR, DLT, CLT, MLT, MTR, CMT, MMT, MTK (square metres), C62 (pieces). |
 | `deposit` | Deposit (pant) in kronor. |
 | `condition` | `used`, `refurbished` or `damaged`. Leave out for new products. |
+
+Empty values count as the field being left out. Two products cannot have the same `sku`.
+
+The libraries stop with an error that starts with the product's `sku` when something is wrong. Skip that product and write the error to a log, so that a single product does not stop the whole file. If there are many errors, fix the cause first.
 
 Dates are `2026-12-28`, and cover the whole day in Swedish time, or a time with a time zone such as `2026-12-28T08:00:00+01:00`.
 
@@ -102,7 +112,7 @@ The libraries do not handle products sold by weight or different prices in diffe
 
 ## Common mistakes
 
-- **VAT.** Many systems store prices without VAT. Convert to the price the customer sees, with the right VAT rate for the product.
+- **VAT.** Many systems store prices without VAT. Convert to the price the customer sees, with the right VAT rate for the product. Round as the store does, for example to whole kronor.
 - **Wrong customer.** Read the prices as a visitor who is not logged in. Personal prices and business prices should not be included.
 - **Coming campaigns.** Only include them if the store wants to show them in advance.
 - **Guesses.** If you do not know a value, leave the field out. Never write zero. A product without a price should not be included.

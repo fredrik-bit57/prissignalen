@@ -4,7 +4,7 @@ Tags: woocommerce, price, feed, schema.org, sweden
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,13 @@ Standarden: https://prissignalen.se/oppen-prislapp/
 3. Fyll i företaget och kryssa i butikens ja.
 
 == Changelog ==
+
+= 0.1.1 =
+* Priser avrundas som i butiken.
+* Prisfilen tas bort när butiken slutar dela, och delas inte om den är äldre än två dygn.
+* Uppdateringen startar igen av sig själv om den har stannat, till exempel när tillägget har varit avstängt.
+* Ett personnummer kan inte längre sparas som organisationsnummer.
+* Inget delas från en butik som inte har öppnat än.
 
 = 0.1.0 =
 * Första versionen.

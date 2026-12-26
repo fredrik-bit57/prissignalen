@@ -47,6 +47,10 @@ const isPublicKey = (value) => isText(value) && /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{
 
 function checkOrgNumber(owner, where, errors) {
   if (owner?.org_number !== undefined && !/^\d{6}-\d{4}$/.test(owner.org_number)) errors.push(say(`${where}"org_number" ska skrivas som 556000-0000.`, `${where}"org_number" is written 556000-0000.`));
+  // The month of a personal number is 01 to 12. A company has at least 20 there.
+  else if (owner?.org_number !== undefined && Number(owner.org_number.slice(2, 4)) < 20) {
+    errors.push(say(`${where}"org_number" är ett personnummer. Ta bort det ur filen.`, `${where}"org_number" is a personal number. Remove it from the file.`));
+  }
 }
 
 function checkPlace(source, where, errors) {

@@ -108,6 +108,7 @@ test("the company that says yes is named", () => {
   const { store } = JSON.parse(example("example-permission"));
   oneError(permission({ store: { ...store, company: undefined } }), /company/);
   oneError(permission({ store: { ...store, org_number: "5599999999" } }), /org_number/);
+  oneError(permission({ store: { ...store, org_number: "850101-1234" } }), /personnummer/);
   assert.deepEqual(check(permission({ store: { ...store, org_number: undefined } })).errors, []);
 });
 

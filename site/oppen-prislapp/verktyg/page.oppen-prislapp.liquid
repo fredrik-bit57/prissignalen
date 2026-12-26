@@ -19,11 +19,11 @@
 {%- assign saknas = "" -%}
 
 {%- assign manifest = "https://prissignalen.se/oppen-prislapp/manifest-0.4.html" -%}
-{%- assign per_page = 250 -%}
+{%- assign per_page = 50 -%}
 {%- if ja != true or foretag == blank -%}
   {"error": "Butiken har inte sagt ja till Öppen prislapp."}
 {%- elsif page.handle == "oppen-prislapp" -%}
-  {%- assign pages = collections.all.all_products_count | divided_by: 250.0 | ceil | at_least: 1 -%}
+  {%- assign pages = collections.all.all_products_count | divided_by: 50.0 | ceil | at_least: 1 -%}
   {
     "version": "0.4",
     "terms": {{ manifest | json }},
@@ -80,7 +80,9 @@
           {%- assign unit = "" -%}
           {%- if variant.unit_price_measurement -%}
             {%- assign size = variant.unit_price_measurement -%}
-            {%- case size.quantity_unit -%}
+            {%- assign quantity_unit = size.quantity_unit | downcase -%}
+            {%- assign reference_unit = size.reference_unit | downcase -%}
+            {%- case quantity_unit -%}
               {%- when "g" -%}{%- assign unit = "GRM" -%}
               {%- when "kg" -%}{%- assign unit = "KGM" -%}
               {%- when "ml" -%}{%- assign unit = "MLT" -%}
@@ -91,7 +93,7 @@
               {%- when "m2" -%}{%- assign unit = "MTK" -%}
             {%- endcase -%}
             {%- assign per = "" -%}
-            {%- case size.reference_unit -%}
+            {%- case reference_unit -%}
               {%- when "g" -%}{%- assign per = "GRM" -%}
               {%- when "kg" -%}{%- assign per = "KGM" -%}
               {%- when "ml" -%}{%- assign per = "MLT" -%}

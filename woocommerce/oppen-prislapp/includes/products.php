@@ -7,13 +7,14 @@ defined( 'ABSPATH' ) || exit;
 
 const OPPEN_PRISLAPP_TYPES = array( 'simple', 'variable' );
 
-/** The price a private customer in Sweden pays, however the store has chosen to enter its prices. */
+/** The price a private customer in Sweden sees, however the store has chosen to enter its prices. */
 function oppen_prislapp_with_vat( WC_Product $product, $price ): string {
 	$price = (float) $price;
 	if ( wc_tax_enabled() && $product->is_taxable() && ! wc_prices_include_tax() ) {
 		$price += array_sum( WC_Tax::calc_exclusive_tax( $price, WC_Tax::get_base_tax_rates( $product->get_tax_class() ) ) );
 	}
-	return number_format( $price, 2, '.', '' );
+	// A store that shows whole kronor also charges whole kronor.
+	return number_format( round( $price, min( 2, wc_get_price_decimals() ) ), 2, '.', '' );
 }
 
 /** The fields of OppenPrislapp::product(), or null when the product has no price that everyone can pay. */
@@ -99,8 +100,9 @@ function oppen_prislapp_lines( WC_Product $product ): array {
 				$lines[] = wp_json_encode( OppenPrislapp::product( $found ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 				continue;
 			}
-		} catch ( InvalidArgumentException $error ) {
-			wc_get_logger()->warning( $error->getMessage(), array( 'source' => 'oppen-prislapp' ) );
+			// Another plugin can fail on a single product, and that must not stop all the others.
+		} catch ( Throwable $error ) {
+			wc_get_logger()->warning( $one->get_id() . ': ' . $error->getMessage(), array( 'source' => 'oppen-prislapp' ) );
 		}
 		++$left;
 	}

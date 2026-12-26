@@ -4,10 +4,12 @@
 
 export const VERSION = "0.4";
 export const TERMS = "https://prissignalen.se/oppen-prislapp/manifest-0.4.html";
+const UNITS = { GRM: "mass", KGM: "mass", MLT: "volume", CLT: "volume", DLT: "volume", LTR: "volume", MMT: "length", CMT: "length", MTR: "length", MTK: "area", C62: "pieces" };
 const CONDITIONS = { used: "UsedCondition", refurbished: "RefurbishedCondition", damaged: "DamagedCondition" };
 
 const demand = (holds, problem) => { if (!holds) throw new Error(problem); };
 const isFilled = (value) => typeof value === "string" && value.trim() !== "";
+const isBlank = (value) => value == null || value === "";
 const isHttps = (value) => typeof value === "string" && /^https:\/\/./.test(value);
 
 export function isBarcode(value) {
@@ -24,6 +26,8 @@ export function permission(store, prices) {
   for (const key of ["name", "url", "company"]) demand(isFilled(store[key]), `store: ${key} is missing`);
   demand(isHttps(store.url), "store: url must start with https://");
   demand(!store.org_number || /^\d{6}-\d{4}$/.test(store.org_number), "store: org_number is written 556000-0000");
+  // The month of a personal number is 01 to 12. A company has at least 20 there.
+  demand(!store.org_number || Number(store.org_number.slice(2, 4)) >= 20, "store: org_number is a personal number, leave it out");
   demand(prices.length, "prices: at least one row is needed");
   for (const row of prices) demand(isFilled(row.format) && isHttps(row.url), "prices: each row needs format and an https url");
   const { name, url, company, org_number, contact, note } = store;
@@ -39,12 +43,15 @@ export function permission(store, prices) {
 }
 
 // One product in the price file. The fields are described at https://prissignalen.se/oppen-prislapp/verktyg/ai.md
-export function product(p) {
+export function product(fields) {
+  // Databases often give an empty text for what is not known, and that is the same as leaving it out.
+  const p = Object.fromEntries(Object.entries(fields).filter(([, value]) => !isBlank(value)));
   const sku = String(p.sku ?? "").trim();
   demand(sku, "sku is missing");
   demand(isFilled(p.name), `${sku}: name is missing`);
   demand(isHttps(p.url), `${sku}: url must start with https://`);
   demand(p.gtin == null || isBarcode(p.gtin), `${sku}: gtin is not a valid barcode`);
+  demand(p.in_stock == null || typeof p.in_stock === "boolean", `${sku}: in_stock is true or false`);
   demand(p.condition == null || CONDITIONS[p.condition], `${sku}: condition is used, refurbished or damaged`);
   return {
     "@type": "Product",
@@ -69,6 +76,11 @@ export function product(p) {
 // products: from product(). modified: a Date, when the prices were right.
 export function priceFile(products, modified) {
   demand(products.length, "there are no products");
+  const skus = new Set();
+  for (const { sku } of products) {
+    demand(!skus.has(sku), `${sku}: two products have this sku`);
+    skus.add(sku);
+  }
   return {
     "@context": "https://schema.org",
     "@type": "DataFeed",
@@ -82,18 +94,25 @@ function prices(p, sku) {
   const all = [price(p.price, `${sku}: price`)];
   if (p.pack != null) {
     const { amount: size, unit, per_amount = 1, per_unit = unit } = p.pack;
-    demand(size > 0 && isFilled(unit), `${sku}: pack needs amount and unit`);
+    for (const number of [size, per_amount]) demand(typeof number === "number" && number > 0, `${sku}: the amounts in pack are numbers above zero`);
+    demand(UNITS[unit] && UNITS[unit] === UNITS[per_unit], `${sku}: the units in pack are ${Object.keys(UNITS).join(", ")}, and both measure the same thing`);
     all[0].referenceQuantity = { ...quantity(size, unit), valueReference: quantity(per_amount, per_unit) };
   }
   if (p.campaign != null) {
     const when = dates(p.campaign, `${sku}: campaign`);
     demand(Object.keys(when).length, `${sku}: a campaign needs from or through. Without dates, give the lower price as price`);
-    all.push({ ...price(p.campaign.price, `${sku}: campaign`), ...when });
-    if (p.campaign.lowest_30_days != null) {
+    const campaign = price(p.campaign.price, `${sku}: campaign`);
+    demand(Number(campaign.price) < Number(all[0].price), `${sku}: the price in campaign must be lower than price`);
+    all.push({ ...campaign, ...when });
+    if (!isBlank(p.campaign.lowest_30_days)) {
       all.push({ ...price(p.campaign.lowest_30_days, `${sku}: lowest_30_days`), priceType: "https://schema.org/StrikethroughPrice", ...when });
     }
   }
-  if (p.regular_price != null) all.push({ ...price(p.regular_price, `${sku}: regular_price`), priceType: "https://schema.org/RegularPrice" });
+  if (p.regular_price != null) {
+    const regular = price(p.regular_price, `${sku}: regular_price`);
+    demand(Number(regular.price) >= Number(all[0].price), `${sku}: regular_price must not be lower than price`);
+    all.push({ ...regular, priceType: "https://schema.org/RegularPrice" });
+  }
   if (p.member != null) {
     demand(isFilled(p.member.name) && isFilled(p.member.requirement), `${sku}: member needs name and requirement`);
     all.push({
@@ -121,17 +140,25 @@ const quantity = (value, unitCode) => ({ "@type": "QuantitativeValue", value, un
 // Kronor as text with two decimals, because text cannot turn 24.90 into 24.899999.
 function amount(value, where) {
   demand(["number", "string"].includes(typeof value) && /^\d+(\.\d+)?$/.test(value), `${where} is not a number such as 24.90`);
-  const text = Number(value).toFixed(2);
+  // Rounded from the decimals as they are written. toFixed alone makes 1.005 into 1.00.
+  const text = Number(`${Math.round(Number(`${value}e2`))}e-2`).toFixed(2);
   demand(Number(text) > 0, `${where} must be more than zero`);
   return text;
+}
+
+// JavaScript turns 31 February into 3 March, so the day is compared with what was written.
+function isDay(value) {
+  const day = String(value).slice(0, 10);
+  return !Number.isNaN(Date.parse(day)) && new Date(day).toISOString().startsWith(day);
 }
 
 function dates(given, where) {
   const found = {};
   for (const [key, name] of [["from", "validFrom"], ["through", "validThrough"]]) {
-    if (given[key] == null) continue;
-    demand(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2}))?$/.test(given[key]), `${where}: ${key} is a date, or a time with a time zone`);
+    if (isBlank(given[key])) continue;
+    demand(isDay(given[key]) && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2}))?$/.test(given[key]), `${where}: ${key} is a date, or a time with a time zone`);
     found[name] = given[key];
   }
+  demand(!(found.validFrom?.slice(0, 10) > found.validThrough?.slice(0, 10)), `${where}: through is before from`);
   return found;
 }
