@@ -13,7 +13,7 @@ const PRICE_FIELDS = [
 // What a price can be for: a kilo, a litre, a metre or one item. Without unitCode it is for one item.
 const PRICE_PER = ["KGM", "LTR", "MTR", "C62"];
 
-// The official categories. Their names are in kategorier.json, and tests/standard.test.js checks that the two agree.
+// The suggested categories. A store can use others, and then only gets a tip. Their names are in kategorier.json, and tests/standard.test.js checks that the two agree.
 export const CATEGORIES = `
   mat mejeri mjolk yoghurt ost smor agg kott fisk frukt-gront brod pasta ris flingor fardigmat saser skafferi
   godis barnmat dryck kaffe te hygien stad djur elektronik tv horlurar hogtalare mobil smartklocka surfplatta
@@ -88,9 +88,16 @@ function repeats(values) {
   return [...new Set(known.filter((value, i) => known.indexOf(value) !== i))];
 }
 
+// Not a mistake. A code from the list only makes it easier for services to know what the product is.
+function ownCategories(names) {
+  const some = [...names].slice(0, 5).join(", ");
+  return say(`Tips: ${some} finns inte bland de föreslagna kategorierna. Det går bra, men med en av de föreslagna koderna hittar fler tjänster varan.`, `Tip: ${some} is not among the suggested categories. That is fine, but with one of the suggested codes more services can find the product.`);
+}
+
 function checkStoreFile(file) {
   const errors = [];
   const advice = [];
+  const own = new Set();
   if (file.version !== VERSION) errors.push(say(`"version" ska vara "${VERSION}".`, `"version" must be "${VERSION}".`));
   if (!isObject(file.store) || !isText(file.store.name)) errors.push(say(`"store" ska ha butikens namn i "name".`, `"store" needs the store's name in "name".`));
   if (!isObject(file.store) || !isHttps(file.store.url)) errors.push(say(`"store" ska ha butikens adress i "url", och den ska börja med https://.`, `"store" needs the store's address in "url", and it must start with https://.`));
@@ -114,9 +121,8 @@ function checkStoreFile(file) {
     if (!isHttps(source.url)) errors.push(say(`${where}: "url" ska börja med https://.`, `${where}: "url" must start with https://.`));
     checkPlace(source, where, errors);
     if (source.categories !== undefined) {
-      const wrong = list(source.categories).filter((code) => !CATEGORIES.includes(code));
-      if (!Array.isArray(source.categories) || !source.categories.length) errors.push(say(`${where}: "categories" ska vara en lista med koder.`, `${where}: "categories" must be a list of codes.`));
-      else if (wrong.length) errors.push(say(`${where}: "categories" får bara ha koder från standardens lista, inte ${wrong.join(", ")}.`, `${where}: "categories" may only have codes from the standard's list, not ${wrong.join(", ")}.`));
+      if (!Array.isArray(source.categories) || !source.categories.length || !source.categories.every(isText)) errors.push(say(`${where}: "categories" ska vara en lista med texter.`, `${where}: "categories" must be a list of texts.`));
+      else for (const name of source.categories) if (!CATEGORIES.includes(name)) own.add(name);
     }
     if (source.signature === undefined) return;
     if (!isHttps(source.signature)) errors.push(say(`${where}: "signature" ska vara adressen till signaturen och börja med https://.`, `${where}: "signature" must be the address of the signature and start with https://.`));
@@ -139,6 +145,7 @@ function checkStoreFile(file) {
   if (formats.includes("google-local-inventory") && !formats.includes("google-products")) {
     errors.push(say(`"google-local-inventory" har inga varunamn. Lägg till "google-products" också.`, `"google-local-inventory" has no product names. Add "google-products" too.`));
   }
+  if (own.size) advice.push(ownCategories(own));
   return { kind: "store", errors, advice };
 }
 
@@ -249,7 +256,7 @@ function checkPriceFile(file) {
     for (const category of list(product.category)) {
       if (isText(category)) { if (!CATEGORIES.includes(category)) own.add(category); }
       else if (!isObject(category) || !isText(String(category.codeValue ?? "")) || !isHttps(category.inCodeSet)) {
-        errors.push(say(`${where}: "category" ska vara en kod från standardens lista, en egen text, eller en "CategoryCode" med "codeValue" och "inCodeSet".`, `${where}: "category" must be a code from the standard's list, a text of your own, or a "CategoryCode" with "codeValue" and "inCodeSet".`));
+        errors.push(say(`${where}: "category" ska vara en text, eller en "CategoryCode" med "codeValue" och "inCodeSet".`, `${where}: "category" must be a text, or a "CategoryCode" with "codeValue" and "inCodeSet".`));
       }
     }
     const offers = list(product.offers);
@@ -278,7 +285,7 @@ function checkPriceFile(file) {
   const unknown = [...units].filter((unit) => !UNITS.includes(unit));
   if (unknown.length) advice.push(say(`Kontrollera "unitCode": ${unknown.join(", ")}. Vanliga koder är KGM, GRM, LTR, MLT, MTR och C62 (styck).`, `Check "unitCode": ${unknown.join(", ")}. Common codes are KGM, GRM, LTR, MLT, MTR and C62 (pieces).`));
   if (others.size) advice.push(say(`${[...others].slice(0, 5).join(", ")} i ett pris finns inte i standarden. Tjänster som inte känner till fältet hoppar över priset.`, `${[...others].slice(0, 5).join(", ")} in a price is not in the standard. Services that do not know the field skip the price.`));
-  if (own.size) advice.push(say(`Egna kategorier, som inte alla tjänster använder: ${[...own].slice(0, 5).join(", ")}.`, `Categories of your own, which not every service uses: ${[...own].slice(0, 5).join(", ")}.`));
+  if (own.size) advice.push(ownCategories(own));
   if (repeated.size) advice.push(say(`Samma "sku" finns på flera varor: ${[...repeated].slice(0, 5).join(", ")}.`, `Several products have the same "sku": ${[...repeated].slice(0, 5).join(", ")}.`));
   if (withoutBarcode) advice.push(say(`${withoutBarcode} av ${products.length} varor saknar "gtin". Med streckkod går varan att jämföra säkert.`, `${withoutBarcode} of ${products.length} products have no "gtin". With a barcode, the product can be compared reliably.`));
   return { kind: "prices", errors, advice };

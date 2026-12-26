@@ -23,7 +23,7 @@ final class OppenPrislapp {
 	 * @param array $store  name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
 	 * @param array $prices Rows with format and url. A price file for one shop also has shop, with code and name, and if wanted
 	 *                      address, company and org_number. One for home delivery to an area has area, a name.
-	 *                      A file with only some of the products can have categories, a list of official codes.
+	 *                      A file with only some of the products can have categories, a list of texts.
 	 */
 	public static function store_file( array $store, array $prices ): array {
 		foreach ( array( 'name', 'url', 'company' ) as $key ) {
@@ -36,7 +36,7 @@ final class OppenPrislapp {
 		$shops = array();
 		foreach ( $prices as $row ) {
 			self::demand( self::filled( $row, 'format' ) && self::is_https( $row['url'] ?? '' ), 'prices: each row needs format and an https url' );
-			self::demand( ! isset( $row['categories'] ) || self::is_texts( $row['categories'] ), 'prices: categories is a list of codes' );
+			self::demand( ! isset( $row['categories'] ) || self::is_texts( $row['categories'] ), 'prices: categories is a list of texts' );
 			if ( ! isset( $row['shop'] ) && ! isset( $row['area'] ) ) {
 				continue;
 			}

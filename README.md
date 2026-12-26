@@ -49,7 +49,7 @@ The page itself is the base: `oppen-prislapp.json` and a price file with product
 
 ### Categories
 
-`site/oppen-prislapp/kategorier.json` is the official list, shown on `kategorier.html` and `en/oppen-prislapp/categories.html`. How categories work is addition 8, but the list is separate and grows without a new addition or version. A code is never removed and never gets a new meaning. For a new one, also add it to `check.js`, the tables on both of those pages, both `ai.md`, `site/english.js` and `processor/tags.toml` in `prissignalen-api`. `tests/standard.test.js` checks everything but the last.
+`site/oppen-prislapp/kategorier.json` is a list of suggested categories, shown on `kategorier.html` and `en/oppen-prislapp/categories.html`. It is not a part of the standard: addition 8 only says how a store states a category, and a store's own names are just as valid. The file checker gives a tip about them, never an error. The list grows without a new addition or version. A code is never removed and never gets a new meaning. For a new one, also add it to `check.js`, the tables on both of those pages, both `ai.md`, `site/english.js` and `processor/tags.toml` in `prissignalen-api`. `tests/standard.test.js` checks everything but the last.
 
 ### Trying before joining
 

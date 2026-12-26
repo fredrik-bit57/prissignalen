@@ -189,7 +189,7 @@ test("a price has whole öre, so that a rounding mistake is noticed", () => {
   oneError(priced(24.899999), /två decimaler/);
 });
 
-test("the official categories are the same everywhere", async () => {
+test("the suggested categories are the same everywhere", async () => {
   const { categories } = JSON.parse(read("kategorier.json"));
   const { CATEGORIES } = await import("../site/oppen-prislapp/check.js");
   const { TAGS } = await import("../site/english.js");
@@ -207,7 +207,7 @@ test("the official categories are the same everywhere", async () => {
   }
 });
 
-test("a product can have official categories, its own and Google's, and a file only official ones", () => {
+test("a product can have suggested categories, its own and Google's, and so can a file", () => {
   const google = { "@type": "CategoryCode", codeValue: "418", inCodeSet: "https://www.google.com/x" };
   const { errors, advice } = check(prices((p) => { p.category = ["mjolk", "Lokala varor", google]; }));
   assert.deepEqual(errors, []);
@@ -215,6 +215,9 @@ test("a product can have official categories, its own and Google's, and a file o
   oneError(prices((p) => { p.category = 418; }), /category/);
   const row = { format: "price-file", url: "https://a.example/p" };
   assert.deepEqual(check(storeFile({ prices: [{ ...row, categories: ["mat"] }] })).errors, []);
-  oneError(storeFile({ prices: [{ ...row, categories: ["Lokala varor"] }] }), /Lokala varor/);
+  const ownNames = check(storeFile({ prices: [{ ...row, categories: ["Lokala varor"] }] }));
+  assert.deepEqual(ownNames.errors, []);
+  assert.match(ownNames.advice.join(), /Tips: Lokala varor/);
+  oneError(storeFile({ prices: [{ ...row, categories: [418] }] }), /lista/);
   oneError(storeFile({ prices: [{ ...row, categories: "mat" }] }), /lista/);
 });

@@ -1,7 +1,7 @@
 // English names for what the API only names in Swedish, by id. Anything missing here is shown in Swedish.
 // Exact products keep the name their store gives them.
 
-// The categories in processor/tags.toml, in prissignalen-api. All but USB are also the official ones, in oppen-prislapp/kategorier.json.
+// The categories in processor/tags.toml, in prissignalen-api. All but USB are also suggested to stores, in oppen-prislapp/kategorier.json.
 export const TAGS = {
   mat: "Food",
   mejeri: "Dairy",

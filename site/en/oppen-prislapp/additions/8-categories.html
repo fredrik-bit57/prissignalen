@@ -15,8 +15,9 @@
       <p class="quiet"><a href="../#additions">Addition 8</a></p>
       <h1>Categories</h1>
       <p class="lead">Makes products easier to find. A large store can also divide its prices by category.</p>
-      <p>The codes are in <a href="../categories.html">the list of categories</a>. It is separate from the version of the standard, so that new categories can be added at any time.</p>
-      <p>Put the product’s codes in <code>category</code>. Choose the category that fits best. A product in <code>mjolk</code> (milk) also counts as <code>mejeri</code> (dairy) and <code>mat</code> (food), so those can be left out.</p>
+      <p>The addition only says how a store states a category, not which categories there are. The store’s own names are just as valid as any others.</p>
+      <p>For those who want to use the same categories as others, there is a <a href="../categories.html">list of suggestions</a> with short codes. The list is kept beside the standard, and Prissignalen uses the codes when they are there.</p>
+      <p>Put the product’s categories in <code>category</code>, as text. They can be codes from the list, names of your own or both. Of the codes, the one that fits best is enough: a product in <code>mjolk</code> (milk) also counts as <code>mejeri</code> (dairy) and <code>mat</code> (food).</p>
       <pre><code id="example-categories">"category": [
   "mjolk",
   "Lokala varor",
@@ -26,9 +27,9 @@
     "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt"
   }
 ]</code></pre>
-      <p>The store can add categories of its own as plain text, such as “Lokala varor” (local products) in the example. Not every service uses them. Stores that already have Google’s categories can include the number as in the example, where 418 is Google’s number for milk.</p>
+      <p>In the example, “mjolk” is a code from the list and “Lokala varor” (local products) is the store’s own category. A service may not recognise every category, and then skips those it does not know. Stores that already have Google’s categories can include the number as in the example, where 418 is Google’s number for milk.</p>
       <h2>One price file per category</h2>
-      <p>For most stores, a single price file is easiest. A store that divides its products between several files can say in <code>categories</code> which categories each file has. A service can then fetch only what it needs. Only codes from the list are used here. A file without <code>categories</code> can have anything in it. Each product should only be in one of these files.</p>
+      <p>For most stores, a single price file is easiest. A store that divides its products between several files can say in <code>categories</code> which categories each file has. A service can then fetch only what it needs. Both codes from the list and names of your own work here too. A file without <code>categories</code> can have anything in it. Each product should only be in one of these files.</p>
       <pre><code id="example-split">"prices": [
   { "format": "price-file", "url": "https://www.butiken.example/priser/mat.json", "categories": ["mat"] },
   { "format": "price-file", "url": "https://www.butiken.example/priser/hem.json", "categories": ["stad", "hygien"] },

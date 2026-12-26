@@ -33,7 +33,7 @@ function checkOrgNumber(number, where) {
 // store: name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
 // prices: rows with format and url. A price file for one shop also has shop: { code, name } and if wanted address,
 // company and org_number. One for home delivery to an area has area, a name. A file with only some of the products can
-// have categories, a list of official codes.
+// have categories, a list of texts.
 export function storeFile(store, prices) {
   for (const key of ["name", "url", "company"]) demand(isFilled(store[key]), `store: ${key} is missing`);
   demand(isHttps(store.url), "store: url must start with https://");
@@ -42,7 +42,7 @@ export function storeFile(store, prices) {
   const shops = new Map();
   for (const { format, url, shop, area, categories } of prices) {
     demand(isFilled(format) && isHttps(url), "prices: each row needs format and an https url");
-    demand(categories == null || isTexts(categories), "prices: categories is a list of codes");
+    demand(categories == null || isTexts(categories), "prices: categories is a list of texts");
     if (shop == null && area == null) continue;
     demand(format === "price-file", "prices: only a price-file can have shop or area");
     demand(shop == null || area == null, "prices: a row has shop or area, not both");

@@ -62,7 +62,7 @@ def store_file(store: dict, prices: list[dict]) -> dict:
     store: name, url, company, and if wanted org_number, contact and note (what is missing from the prices).
     prices: rows with format and url. A price file for one shop also has shop, with code and name, and if wanted
     address, company and org_number. One for home delivery to an area has area, a name. A file with only some of the
-    products can have categories, a list of official codes.
+    products can have categories, a list of texts.
     """
     for key in ("name", "url", "company"):
         _demand(_filled(store.get(key)), f"store: {key} is missing")
@@ -73,7 +73,7 @@ def store_file(store: dict, prices: list[dict]) -> dict:
     shops = {}
     for row in prices:
         _demand(_filled(row.get("format")) and _https(row.get("url")), "prices: each row needs format and an https url")
-        _demand(row.get("categories") is None or _texts(row["categories"]), "prices: categories is a list of codes")
+        _demand(row.get("categories") is None or _texts(row["categories"]), "prices: categories is a list of texts")
         shop, area = row.get("shop"), row.get("area")
         if shop is None and area is None:
             continue
