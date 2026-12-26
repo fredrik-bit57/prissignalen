@@ -114,8 +114,8 @@ function oppen_prislapp_show_status(): void {
 	?>
 	<h2><?php echo esc_html( $reached ? 'Priserna delas' : 'Prisfilen är klar' ); ?></h2>
 	<p>
-		<?php echo esc_html( sprintf( '%d priser är med, senast uppdaterade %s. Filen uppdateras en gång i timmen.', $result['count'], wp_date( 'j F H:i', $result['time'] ) ) ); ?>
-		<?php echo esc_html( $result['left'] ? sprintf( '%d varor är inte med, för att de saknar ett fast pris eller är av en sort som inte stöds.', $result['left'] ) : '' ); ?>
+		<?php echo esc_html( sprintf( 'Antal priser i filen: %d. Senast uppdaterad %s. Filen uppdateras en gång i timmen.', $result['count'], wp_date( 'j F H:i', $result['time'] ) ) ); ?>
+		<?php echo esc_html( $result['left'] ? sprintf( 'Antal varor som inte är med: %d. De saknar ett fast pris eller är av en sort som inte stöds.', $result['left'] ) : '' ); ?>
 	</p>
 	<p>
 		<a href="<?php echo esc_url( oppen_prislapp_site( OPPEN_PRISLAPP_STORE ) ); ?>">Butikens fil</a> ·
@@ -149,7 +149,7 @@ function oppen_prislapp_show_page(): void {
 		oppen_prislapp_show_status();
 	}
 	?>
-	<p>Med Öppen prislapp får vem som helst läsa, jämföra och följa butikens priser. Tillägget delar varornas namn, artikelnummer, streckkod, pris, lagerstatus och adress. Kommande reor delas inte förrän de har börjat.</p>
+	<p>Öppen prislapp är en gemensam standard, så att alla butiker kan dela sina priser på samma sätt. När du slår på delningen får vem som helst läsa, jämföra och följa butikens priser. Tillägget delar varornas namn, artikelnummer, streckkod, pris, lagerstatus och adress. Kommande reor delas inte förrän de har börjat.</p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="oppen_prislapp">
 		<?php wp_nonce_field( 'oppen_prislapp' ); ?>

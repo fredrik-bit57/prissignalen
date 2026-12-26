@@ -154,3 +154,9 @@ test("listed stores have a name, an address and a date, in alphabetical order", 
   for (const store of stores) assert.ok(store.name && store.url.startsWith("https://") && /^\d{4}-\d{2}-\d{2}$/.test(store.since));
   assert.deepEqual(stores.map((s) => s.name), stores.map((s) => s.name).sort((a, b) => a.localeCompare(b, "sv")));
 });
+
+test("a price has whole öre, so that a rounding mistake is noticed", () => {
+  const priced = (price) => prices((p) => { p.offers[0].priceSpecification[0].price = price; });
+  for (const price of [24.9, "24.90", 24, "24.900"]) assert.deepEqual(check(priced(price)).errors, [], String(price));
+  oneError(priced(24.899999), /två decimaler/);
+});

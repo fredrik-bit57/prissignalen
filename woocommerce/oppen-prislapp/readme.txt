@@ -4,13 +4,15 @@ Tags: woocommerce, price, feed, schema.org, sweden
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Delar butikens priser öppet enligt standarden Öppen prislapp. Inget delas förrän du slår på det.
 
 == Description ==
+
+Öppen prislapp är en gemensam standard, så att alla butiker kan dela sina priser på samma sätt.
 
 Tillägget lägger två filer på webbplatsen: en som visar var priserna finns, och en prisfil som uppdateras en gång i timmen.
 
@@ -31,6 +33,9 @@ Standarden: https://prissignalen.se/oppen-prislapp/
 3. Fyll i företaget, kryssa i Dela priserna öppet och spara.
 
 == Changelog ==
+
+= 0.2.1 =
+* Tydligare texter.
 
 = 0.2.0 =
 * Följer Öppen prislapp 0.5. Har du delat priser med en äldre version behöver du slå på det igen.

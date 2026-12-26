@@ -1,6 +1,6 @@
 # Öppen prislapp 0.5: instructions for AI assistants
 
-You are helping an online store that sells in Sweden to share its prices openly, following the standard Öppen prislapp ("open price tag"). The goal is two things on the store's website: the file `/oppen-prislapp.json`, which shows where the prices are, and prices that can be read.
+You are helping an online store that sells in Sweden to share its prices openly, following the standard Öppen prislapp ("open price tag"). The idea is that all stores can share their prices in the same way. The goal is two things on the store's website: the file `/oppen-prislapp.json`, which shows where the prices are, and prices that can be read.
 
 The whole standard: https://prissignalen.se/en/oppen-prislapp/
 
@@ -20,7 +20,7 @@ The whole standard: https://prissignalen.se/en/oppen-prislapp/
 | A product file for Google at an open address | Only add `oppen-prislapp.json` with the format `google-products`. First check that the file does not have `cost_of_goods_sold` or anything else that is not for everyone. |
 | Product pages with schema.org markup, `Product` with `Offer` and a price in the source code | Only add the file with the format `product-pages` and the address of the sitemap. Prissignalen reads at most 300 products per store that way, so a price file is better for larger stores. |
 | Its own code, or a platform where you can run code | Make a price file with one of the code libraries below. |
-| A rented platform where a file cannot be put at the top of the website | Try a redirect from `/oppen-prislapp.json` to the file's address. If that does not work either, ask the platform's support for help. |
+| A rented platform where a file cannot be put in the root folder of the website | Try a redirect from `/oppen-prislapp.json` to the file's address. If that does not work either, ask the platform's support for help. |
 
 ## The file oppen-prislapp.json
 
@@ -117,7 +117,7 @@ The libraries do not handle products sold by weight or different prices in diffe
 - **Coming campaigns.** Only include them if the store wants to show them in advance.
 - **Guesses.** If you do not know a value, leave the field out. Never write zero. A product without a price should not be included.
 - **Too much data.** No purchase prices, stock levels, customers or orders.
-- **Old file.** Rewrite the file at least every day, preferably every hour. Write to a temporary file and rename it, so that nobody reads half a file.
+- **Old file.** Rewrite the file at least every day, preferably every hour, also when no prices have changed. Prissignalen does not use a price file that is older than seven days. Write to a temporary file and rename it, so that nobody reads half a file.
 - **Blocking.** It must be possible to fetch the files without logging in. Make sure that `robots.txt`, firewalls and bot protection let them through.
 
 ## Check before you say it is done

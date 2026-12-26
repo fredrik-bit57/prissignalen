@@ -1,6 +1,6 @@
 # Öppen prislapp 0.5: instruktion för AI-assistenter
 
-Du hjälper en svensk nätbutik att dela sina priser öppet enligt standarden Öppen prislapp. Målet är två saker på butikens webbplats: filen `/oppen-prislapp.json`, som visar var priserna finns, och priser som går att läsa.
+Du hjälper en svensk nätbutik att dela sina priser öppet enligt standarden Öppen prislapp. Tanken med standarden är att alla butiker ska kunna dela sina priser på samma sätt. Resultatet ska vara två saker på butikens webbplats: filen `/oppen-prislapp.json`, som visar var priserna finns, och priser som går att läsa.
 
 Hela standarden: https://prissignalen.se/oppen-prislapp/
 
@@ -20,7 +20,7 @@ Hela standarden: https://prissignalen.se/oppen-prislapp/
 | En produktfil till Google på en öppen adress | Lägg bara till `oppen-prislapp.json` med formatet `google-products`. Kontrollera först att filen inte har `cost_of_goods_sold` eller annat som inte är för alla. |
 | Produktsidor med schema.org-märkning, `Product` med `Offer` och pris i källkoden | Lägg bara till filen med formatet `product-pages` och adressen till sidkartan. Prissignalen läser högst 300 varor per butik på det sättet, så en prisfil är bättre för större butiker. |
 | Egen kod, eller en plattform där ni kan köra kod | Gör en prisfil med ett av kodbiblioteken nedan. |
-| En hyrd plattform där det inte går att lägga en fil högst upp på webbplatsen | Prova en omdirigering från `/oppen-prislapp.json` till filens adress. Går inte det heller, be plattformens support om hjälp. |
+| En hyrd plattform där det inte går att lägga en fil i webbplatsens rotkatalog | Prova en omdirigering från `/oppen-prislapp.json` till filens adress. Går inte det heller, be plattformens support om hjälp. |
 
 ## Filen oppen-prislapp.json
 
@@ -91,7 +91,7 @@ En vara är en rad med de här fälten, likadana i alla språk. Bara de fyra fö
 | `name` | Varans namn. Ta med varianten, som "Tröja, röd, M". |
 | `url` | Varans sida, med https. |
 | `price` | Priset som alla betalar, i kronor med moms och utan pant. Ett tal eller en text som `"24.90"`. |
-| `gtin` | Streckkoden. Biblioteket säger ifrån om kontrollsiffran är fel. Lämna då bort den. |
+| `gtin` | Streckkoden. Biblioteket ger ett fel om kontrollsiffran är fel. Lämna då bort den. |
 | `mpn`, `brand` | Tillverkarens artikelnummer, och varumärket. |
 | `in_stock` | `true` eller `false`, inte 1, 0 eller text. |
 | `campaign` | Ett lägre pris under en tid: `{ price, from, through, lowest_30_days }`. `price` på varan är då priset utan kampanj, och högre. Minst ett av datumen behövs. `lowest_30_days` är det lägsta priset de senaste 30 dagarna före sänkningen. |
@@ -113,11 +113,11 @@ Biblioteken klarar inte lösvikt eller olika priser i olika butiker. Läs om det
 ## Vanliga fel
 
 - **Moms.** Många system sparar priser utan moms. Räkna om till det pris kunden ser, med rätt momssats för varan. Avrunda som butiken gör, till exempel till hela kronor.
-- **Fel kund.** Läs priserna som en besökare som inte är inloggad. Personliga priser och företagspriser ska inte med.
+- **Fel kund.** Läs priserna som en besökare som inte är inloggad. Personliga priser och företagspriser ska inte vara med.
 - **Kommande kampanjer.** Ta bara med dem om butiken vill visa dem i förväg.
 - **Gissningar.** Vet du inte ett värde, lämna bort fältet. Skriv aldrig noll. En vara utan pris ska inte vara med.
 - **För mycket data.** Inga inköpspriser, lagersaldon, kunder eller ordrar.
-- **Gammal fil.** Skriv om filen minst varje dag, helst varje timme. Skriv till en tillfällig fil och byt namn, så att ingen läser en halv fil.
+- **Gammal fil.** Skriv om filen minst varje dag, helst varje timme, även när inga priser har ändrats. Prissignalen använder inte en prisfil som är äldre än sju dygn. Skriv till en tillfällig fil och byt namn, så att ingen läser en halv fil.
 - **Blockering.** Filerna ska gå att hämta utan inloggning. Se till att `robots.txt`, brandväggar och botskydd släpper igenom dem.
 
 ## Kontrollera innan du säger att det är klart

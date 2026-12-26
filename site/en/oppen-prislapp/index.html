@@ -24,13 +24,13 @@
       <h2>Stores that have joined</h2>
       <div id="stores"><p>No store has joined yet. The standard is new.</p></div>
 
-      <h2>Why it is needed</h2>
+      <h2>Why the standard is needed</h2>
       <p>There are already ways to describe prices. Many stores mark up their pages with schema.org or send a product file to Google. What is missing is a clear answer: may others collect the prices, keep them and show how they change?</p>
-      <p>Öppen prislapp adds that answer, and otherwise uses the formats that already exist. The aim is also a common standard, so that stores can share their prices in a uniform way.</p>
+      <p>Öppen prislapp adds that answer, and otherwise uses the formats that already exist. The aim is also a common standard, so that all stores can share their prices in the same way.</p>
 
-      <h2>What the store does</h2>
+      <h2>How a store joins</h2>
       <p><strong>The easiest way is to start with <a href="tools/">the tools</a>.</strong> There is a plugin for WooCommerce, a template for Shopify, code for developers and ready-made instructions for AI assistants. The rest of this page describes what the files look like.</p>
-      <p>Put the file <code>oppen-prislapp.json</code> at the top of the website, for example <code>https://www.butiken.example/oppen-prislapp.json</code>. It says that the prices may be used and where they are. The file only covers the website it is on, and that must be the same website as in <code>url</code> under <code>store</code>. The prices may be at another address.</p>
+      <p>Put the file <code>oppen-prislapp.json</code> in the root folder of the website, so that its address is like <code>https://www.butiken.example/oppen-prislapp.json</code>. It shows that the prices may be used and where they are. The file only covers the website it is on, and that must be the same website as in <code>url</code> under <code>store</code>. The prices may be at another address.</p>
       <p>The examples are the same as on the Swedish page, so names and products in them are in Swedish.</p>
       <pre><code id="example-store">{
   "version": "0.5",
@@ -55,7 +55,7 @@
           <tr><th><code>store</code></th><td data-label="Meaning">The store’s name, the website’s address in <code>url</code> and the company behind the store in <code>company</code>. The Swedish organisation number is optional. Sole traders should leave it out, because it is their personal identity number.</td></tr>
           <tr><th><code>standard</code></th><td data-label="Meaning">The address of the Swedish page about how Öppen prislapp works, exactly as in the example. It tells everyone what they may do with the prices. There is <a href="how-it-works-0.5.html">a translation</a> to read.</td></tr>
           <tr><th><code>covers</code></th><td data-label="Meaning"><code>all</code> when every product is included, otherwise <code>part</code>. In that case, say in <code>note</code> what is missing.</td></tr>
-          <tr><th><code>contact</code></th><td data-label="Meaning">Where anyone who finds a mistake can write. Use a shared address, not a person’s.</td></tr>
+          <tr><th><code>contact</code></th><td data-label="Meaning">Optional. Email address for anyone who finds a mistake. Use a shared address, not a person’s.</td></tr>
           <tr><th><code>prices</code></th><td data-label="Meaning">Where the prices are. Choose one or more of the ways below.</td></tr>
         </tbody>
       </table>
@@ -178,10 +178,11 @@
 }</code></pre>
       <button type="button" data-example="example-prices">Try the example in the checker</button>
 
-      <h2>What goes where</h2>
+      <h2>How to give the information</h2>
+      <p>At the top of the price file are <code>license</code>, with the same address as in <code>standard</code>, and <code>dateModified</code>, the time when the prices were right, with a time zone. Update <code>dateModified</code> every day, also when no prices have changed. That shows that the prices still apply.</p>
       <p>All prices are in Swedish kronor including VAT, but without deposit. Leave out what you do not know, instead of writing zero.</p>
       <p>Dates apply from the start of the first day to the end of the last day, Swedish time. Quantities use the UN codes in <code>unitCode</code>: <code>KGM</code> for kilograms, <code>GRM</code> grams, <code>LTR</code> litres, <code>MLT</code> millilitres, <code>MTR</code> metres and <code>C62</code> pieces.</p>
-      <p>Every offer has at least one price that is open to everyone, usually without dates. Coming and current campaigns are added as prices of their own, with dates. A price with dates goes before one without. Two campaign prices for everyone may not apply at the same time.</p>
+      <p>Every offer has at least one price that is open to everyone, usually without dates. Coming and current campaigns are added as prices of their own, with dates. A price with dates takes precedence over one without. Two campaign prices for everyone may not apply at the same time.</p>
       <table class="fields">
         <thead><tr><th>Information</th><th>Your own price file</th><th>Google’s file</th></tr></thead>
         <tbody>
@@ -270,7 +271,7 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
     </main>
     <footer>
       <p>Prissignalen created the standard, but anyone may use it.</p>
-      <p>Prissignalen reads the stores’ prices once a day. From product pages we have time for at most 300 products per store, and from a file 5,000. We do not read used products or products sold by weight yet.</p>
+      <p>Prissignalen reads the stores’ prices once a day. From product pages we read at most 300 products per store, and from files at most 5,000 prices. A price file that has not been updated for seven days is not used. We do not read used products or products sold by weight yet.</p>
       <p>This is a translation. If it differs from <a href="../../oppen-prislapp/" hreflang="sv">the Swedish page</a>, the Swedish page applies.</p>
     </footer>
   </body>

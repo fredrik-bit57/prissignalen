@@ -30,6 +30,8 @@ function isDate(value) {
 }
 
 const isNumber = (value) => (typeof value === "number" || (typeof value === "string" && /^\d+(\.\d+)?$/.test(value))) && Number(value) > 0;
+// A price in whole öre. The reader refuses 24.899999, which is what a rounding mistake looks like.
+const isPrice = (value) => isNumber(value) && /^\d+(\.\d{1,2}0*)?$/.test(String(value));
 const isQuantity = (value) => isObject(value) && isNumber(value.value) && isText(value.unitCode);
 const UNITS = ["C62", "GRM", "KGM", "MLT", "CLT", "DLT", "LTR", "MMT", "CMT", "MTR", "MTK"];
 const FAMILY = { GRM: "mass", KGM: "mass", MLT: "volume", CLT: "volume", DLT: "volume", LTR: "volume", MMT: "length", CMT: "length", MTR: "length" };
@@ -143,7 +145,7 @@ function checkOpenPrices(specs, now, where, errors, advice) {
 
 function checkExtras(product, where, errors) {
   for (const extra of list(product.additionalProperty)) {
-    if (extra?.propertyID === "pant" && !(isNumber(extra.value) && extra.unitText === "SEK")) {
+    if (extra?.propertyID === "pant" && !(isPrice(extra.value) && extra.unitText === "SEK")) {
       errors.push(say(`${where}: "pant" ska ha ett belopp större än noll i "value", och "unitText" ska vara "SEK".`, `${where}: "pant" (deposit) needs an amount greater than zero in "value", and "unitText" must be "SEK".`));
     }
     if (extra?.propertyID === "losvikt" && extra.value !== true) errors.push(say(`${where}: "losvikt" ska ha "value": true, annars lämnas den bort.`, `${where}: "losvikt" (sold by weight) must have "value": true, or be left out.`));
@@ -154,8 +156,8 @@ const CONDITIONS = ["NewCondition", "UsedCondition", "RefurbishedCondition", "Da
 const PRICE_TYPES = ["StrikethroughPrice", "RegularPrice"];
 
 function checkPrice(spec, where, errors, units) {
-  if (!isNumber(spec.price)) {
-    errors.push(say(`${where}: "price" ska vara ett tal större än noll, med punkt som decimaltecken.`, `${where}: "price" must be a number greater than zero, with a point as the decimal separator.`));
+  if (!isPrice(spec.price)) {
+    errors.push(say(`${where}: "price" ska vara ett tal större än noll, med punkt som decimaltecken och högst två decimaler.`, `${where}: "price" must be a number greater than zero, with a point as the decimal separator and at most two decimals.`));
   }
   if (spec.priceCurrency !== "SEK") errors.push(say(`${where}: "priceCurrency" ska vara "SEK".`, `${where}: "priceCurrency" must be "SEK".`));
   for (const field of ["validFrom", "validThrough"]) {

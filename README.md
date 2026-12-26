@@ -37,7 +37,7 @@ The site is in Swedish, with an English version under `site/en/`. The code is sh
 
 ## Öppen prislapp
 
-`site/oppen-prislapp/` is the developer page for an open standard that lets stores share their prices, with a page about how it works and a file checker. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. What taking part means is in `sa-fungerar-det-0.5.html`. The substance of a published version is never changed; a new one gets a new file.
+`site/oppen-prislapp/` is the developer page for an open, common standard that lets all stores share their prices in the same way, with a page about how it works and a file checker. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. What taking part means is in `sa-fungerar-det-0.5.html`. The substance of a published version is never changed; a new one gets a new file.
 
 ### Tools for stores
 
