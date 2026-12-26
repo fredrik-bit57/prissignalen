@@ -16,6 +16,7 @@ table.fields th code { white-space: nowrap; }
   table.fields :is(th, td) { display: block; padding: 0; border: 0; }
   table.fields td::before { content: attr(data-label) ": "; color: var(--quiet); }
   table.additions :is(th, th + td) { display: inline; }
+  table.fields.additions th { padding-right: 0.5rem; }
   table.additions th + td::before { content: none; }
 }
 /* The search box on the front page has a magnifying glass, which these fields do not need. */
