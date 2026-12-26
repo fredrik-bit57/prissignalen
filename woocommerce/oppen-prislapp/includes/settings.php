@@ -152,7 +152,7 @@ function oppen_prislapp_show_page(): void {
 		oppen_prislapp_show_status();
 	}
 	?>
-	<p>Öppen prislapp är en gemensam standard, så att alla butiker kan dela sina priser på samma sätt. När du delar priserna får vem som helst läsa, jämföra och följa butikens priser. Tillägget delar varornas namn, artikelnummer, streckkod, pris, lagerstatus och adress. Kommande reor delas inte förrän de har börjat.</p>
+	<p>Öppen prislapp är en gemensam standard, så att alla butiker kan dela sina priser på samma sätt. När du delar priserna får vem som helst läsa, jämföra och följa butikens priser. Tillägget delar varornas namn, artikelnummer, streckkod, pris, lagerstatus och adress, och kategori om du har valt det längre ner. Kommande reor delas inte förrän de har börjat.</p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="oppen_prislapp">
 		<?php wp_nonce_field( 'oppen_prislapp' ); ?>
@@ -187,6 +187,8 @@ function oppen_prislapp_show_page(): void {
 			</tr>
 		</table>
 		<?php submit_button( 'Spara' ); ?>
-	</form></div>
+	</form>
 	<?php
+	oppen_prislapp_show_categories();
+	echo '</div>';
 }

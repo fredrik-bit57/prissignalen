@@ -4,7 +4,7 @@ Tags: woocommerce, price, feed, schema.org, sweden
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ Tillägget lägger två filer på webbplatsen: en som visar var priserna finns, 
 * Priserna är i kronor med moms, också när butiken skriver in dem utan.
 * En rea delas när den har börjat, inte före.
 * Varianter blir egna varor.
+* Butikens kategorier kan kopplas till standardens. Det är frivilligt.
 * Dolda och lösenordsskyddade varor är inte med. Inga kunduppgifter eller ordrar läses.
 * Tillägget skickar ingenting till någon. Den som vill ha priserna hämtar filerna.
 
@@ -33,6 +34,9 @@ Standarden: https://prissignalen.se/oppen-prislapp/
 3. Fyll i företaget, välj Testa eller Dela priserna öppet och spara.
 
 == Changelog ==
+
+= 0.4.0 =
+* Butikens kategorier kan kopplas till standardens kategorier.
 
 = 0.3.0 =
 * Nytt läge för att testa innan butiken ansluter sig.

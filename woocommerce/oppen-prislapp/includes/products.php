@@ -49,6 +49,10 @@ function oppen_prislapp_describe( WC_Product $product, ?WC_Product $parent = nul
 			$found['brand'] = html_entity_decode( $brands[0], ENT_QUOTES, 'UTF-8' );
 		}
 	}
+	$categories = oppen_prislapp_categories_of( $parent ? $parent : $product );
+	if ( $categories ) {
+		$found['categories'] = $categories;
+	}
 	return oppen_prislapp_sale( $product, $found );
 }
 

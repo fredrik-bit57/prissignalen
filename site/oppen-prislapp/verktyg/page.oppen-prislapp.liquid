@@ -17,6 +17,15 @@
 {%- assign kontakt = "" -%}
 {%- comment -%} Skriv här om något saknas i priserna, till exempel "Varor på beställning är inte med." {%- endcomment -%}
 {%- assign saknas = "" -%}
+{%- comment -%}
+  Frivilligt: skriv en rad för varje produkttyp eller produktserie som passar någon av standardens
+  kategorier, med namnet först och koden sist. Till exempel:
+    Mjölk och fil = mejeri
+    Gamingmöss = datormus
+  Koderna finns på https://prissignalen.se/oppen-prislapp/#kategorier
+{%- endcomment -%}
+{%- capture kategorier -%}
+{%- endcapture -%}
 
 {%- assign standard = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html" -%}
 {%- assign per_page = 50 -%}
@@ -43,6 +52,7 @@
     ]
   }
 {%- else -%}
+  {%- assign category_rows = kategorier | strip | newline_to_br | split: "<br />" -%}
   {%- assign zone = "now" | date: "%z" -%}
   {%- assign hours = zone | slice: 0, 3 -%}
   {%- assign minutes = zone | slice: 3, 2 -%}
@@ -56,6 +66,14 @@
     {%- paginate collections.all.products by per_page -%}
       {%- for product in collections.all.products -%}
         {%- if product.gift_card? -%}{%- continue -%}{%- endif -%}
+        {%- assign groups = product.collections | map: "title" | join: "|" | append: "|" | append: product.type | downcase | split: "|" -%}
+        {%- assign codes = "" -%}
+        {%- for row in category_rows -%}
+          {%- assign code = row | split: "=" | last | strip -%}
+          {%- assign group = row | split: "=" | first | strip | downcase -%}
+          {%- if row contains "=" and code != "" and groups contains group -%}{%- assign codes = codes | append: "|" | append: code -%}{%- endif -%}
+        {%- endfor -%}
+        {%- assign codes = codes | remove_first: "|" | split: "|" | uniq -%}
         {%- for variant in product.variants -%}
           {%- if variant.price <= 0 -%}{%- continue -%}{%- endif -%}
           {%- assign name = product.title -%}
@@ -112,6 +130,7 @@
             "name": {{ name | json }},
             {% if product.vendor != blank -%}"brand": {"@type": "Brand", "name": {{ product.vendor | json }}},{%- endif %}
             {% if sum > 0 and rest == 0 and other == "" -%}"gtin": {{ gtin | json }},{%- endif %}
+            {% if codes.size > 0 -%}"category": {{ codes | json }},{%- endif %}
             "offers": [{
               "@type": "Offer",
               "url": {{ shop.secure_url | append: variant.url | json }},

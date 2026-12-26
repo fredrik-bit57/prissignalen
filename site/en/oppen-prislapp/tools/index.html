@@ -28,6 +28,7 @@
         <li>In WordPress, go to Plugins, Add New Plugin, Upload Plugin. Choose the file and activate it.</li>
         <li>Go to WooCommerce, Öppen prislapp. Fill in the company, choose <strong lang="sv">Testa</strong> (test) or <strong lang="sv">Dela priserna öppet</strong> (share the prices openly) and press <span lang="sv">Spara</span> (save).</li>
       </ol>
+      <p>On the same page, under <span lang="sv">Kategorier</span>, you can match the store’s categories to <a href="../#categories">the categories in the standard</a>. This is optional.</p>
       <p class="quiet">Tested with WordPress 6.5 to 7.2 and WooCommerce 9.2 to 11.4. Unit prices, deposits, member prices and multibuy offers are not included yet.</p>
 
       <h2 id="shopify">Shopify</h2>
@@ -38,6 +39,7 @@
         <li>Add two pages that use the template, with the names <code>oppen-prislapp</code> and <code>oppen-prislapp-priser</code>.</li>
         <li>Add a URL redirect from <code>/oppen-prislapp.json</code> to <code>/pages/oppen-prislapp</code>.</li>
       </ol>
+      <p>To include <a href="../#categories">categories</a>, write under <code>kategorier</code> at the top of the template which code fits your product types or collections, one per line, such as <code>Gaming mice = datormus</code>. This is optional.</p>
       <p>To <a href="../#test">test first</a>, make the redirect from <code>/oppen-prislapp-test.json</code>, and change it when everything works.</p>
       <p class="quiet">The template is tested with made-up products, but not in a real Shopify store. If you change themes, it has to be added again. Shopify’s compare-at price is not included, because it does not say what the product has cost.</p>
 

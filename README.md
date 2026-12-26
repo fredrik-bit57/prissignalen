@@ -57,6 +57,6 @@ A store can publish the same file as `oppen-prislapp-test.json`. Nobody reads it
 - `page.oppen-prislapp.liquid` is a page template for Shopify.
 - `ai.md` is the text a store gives its AI assistant. Its table of fields describes the libraries, so change them together.
 
-The WooCommerce plugin is in `woocommerce/`. `woocommerce/build.sh` packs it with the PHP library, and publishing does that too, so the zip file is not in the repository. For a new version, change the number in `oppen-prislapp.php` and `readme.txt`.
+The WooCommerce plugin is in `woocommerce/`. `woocommerce/build.sh` packs it with the PHP library and `kategorier.json`, and publishing does that too, so the zip file is not in the repository. For a new version, change the number in `oppen-prislapp.php` and `readme.txt`.
 
 The plugin is licensed under GPL 2 or later, as WordPress asks for. The libraries and the Shopify template are under the MIT license.
