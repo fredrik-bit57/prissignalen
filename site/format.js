@@ -38,19 +38,12 @@ export function verdictText({ level, usual_ore, days }) {
   return { lower: "Lägre än vanligt. ", usual: "Ungefär som vanligt. ", higher: "Högre än vanligt. " }[level] + usual;
 }
 
-export function shippingText(offer, branch) {
-  if (branch && branch.kind !== "delivery_area") return "Pris i butik";
-  if (offer.shipping_ore === null) return "Vi vet inte vad frakten kostar";
-  if (offer.shipping_ore === 0) return "Fri frakt";
-  return `Varav frakt ${kr(offer.shipping_ore)}`;
-}
-
 export const unitPrice = ({ ore, per }) => `${kr(ore)}/${per === "l" ? "liter" : per}`;
 
-export function offerNotes(offer, branch) {
-  const notes = [shippingText(offer, branch)];
+export function offerNotes(offer) {
+  const notes = [];
   // Only for a description, such as "Mellanmjölk, 1,5 liter", where the product can differ between stores.
-  if (offer.product_name) notes.unshift(offer.product_name);
+  if (offer.product_name) notes.push(offer.product_name);
   if (offer.unit_price) notes.push(`Jämförpris ${unitPrice(offer.unit_price)}`);
   // Older answers do not have these two.
   if (offer.deposit_ore) notes.push(`Pant ${kr(offer.deposit_ore)} tillkommer`);

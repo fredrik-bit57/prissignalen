@@ -1,6 +1,6 @@
 # Prissignalen: presentation
 
-The last of three systems, and the only one visitors see: a search box, tags to browse by, and one page per product with its price over time. It only knows the Products API from `prissignalen-api`.
+The last of three systems, and the only one visitors see: a search box, categories to browse by (called tags in the code and the API), and one page per product with its price over time. It only knows the Products API from `prissignalen-api`.
 
 Plain HTML, CSS and JavaScript. There is nothing to install or build, no ads and no tracking.
 
@@ -23,7 +23,7 @@ Every change on `main` is tested and then published to https://prissignalen.se/ 
 ## Kept on purpose
 
 - When the data is made up, a notice at the top says so.
-- The order of stores depends only on price.
+- The order of stores depends only on price. Delivery is not shown or counted.
 - Links go straight to the store, without tracking.
 - A day without a price is a gap in the graph, never a guess.
 

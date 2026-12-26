@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { axisTicks, kr, lastDays, offerNotes, search, shippingText, unbroken, usedTags, verdictText } from "../site/format.js";
+import { axisTicks, kr, lastDays, offerNotes, search, unbroken, usedTags, verdictText } from "../site/format.js";
 
 const plain = (text) => text.replace(/\s/g, " ");
 
@@ -48,22 +48,16 @@ test("the price axis surrounds the prices, also when they never change", () => {
 
 test("conditional prices are named", () => {
   const offer = {
-    shipping_ore: 0, unit_price: { ore: 3250, per: "kg" },
+    unit_price: { ore: 3250, per: "kg" },
     member_price_ore: 1100, multibuy_quantity: 3, multibuy_total_ore: 3000,
   };
-  assert.deepEqual(offerNotes(offer, { kind: "shop" }).map(plain), ["Pris i butik", "Jämförpris 32,50 kr/kg", "Medlemspris 11 kr", "3 för 30 kr"]);
+  assert.deepEqual(offerNotes(offer).map(plain), ["Jämförpris 32,50 kr/kg", "Medlemspris 11 kr", "3 för 30 kr"]);
 });
 
 test("deposit and a limit are told, and older answers without them still work", () => {
-  const offer = { shipping_ore: 0, member_price_ore: null, multibuy_quantity: null };
-  assert.deepEqual(offerNotes({ ...offer, deposit_ore: 200, max_per_customer: 2 }).map(plain), ["Fri frakt", "Pant 2 kr tillkommer", "Högst 2 per kund"]);
-  assert.deepEqual(offerNotes(offer), ["Fri frakt"]);
-});
-
-test("home delivery is not called a shop price", () => {
-  const area = { kind: "delivery_area" };
-  assert.equal(shippingText({ shipping_ore: null }, area), "Vi vet inte vad frakten kostar");
-  assert.equal(plain(shippingText({ shipping_ore: 5900 }, undefined)), "Varav frakt 59 kr");
+  const offer = { member_price_ore: null, multibuy_quantity: null };
+  assert.deepEqual(offerNotes({ ...offer, deposit_ore: 200, max_per_customer: 2 }).map(plain), ["Pant 2 kr tillkommer", "Högst 2 per kund"]);
+  assert.deepEqual(offerNotes(offer), []);
 });
 
 test("unknown prices get no verdict", () => {
@@ -73,8 +67,8 @@ test("unknown prices get no verdict", () => {
 
 test("a description names the product each price is for", () => {
   const offer = {
-    product_name: "Coop Mellanmjölk", shipping_ore: null, unit_price: { ore: 1063, per: "l" },
+    product_name: "Coop Mellanmjölk", unit_price: { ore: 1063, per: "l" },
     member_price_ore: null, multibuy_quantity: null, multibuy_total_ore: null,
   };
-  assert.deepEqual(offerNotes(offer, { kind: "shop" }).map(plain), ["Coop Mellanmjölk", "Pris i butik", "Jämförpris 10,63 kr/liter"]);
+  assert.deepEqual(offerNotes(offer).map(plain), ["Coop Mellanmjölk", "Jämförpris 10,63 kr/liter"]);
 });

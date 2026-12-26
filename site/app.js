@@ -32,7 +32,7 @@ function whereText(day) {
 }
 
 function tagLinks(shown) {
-  return el("ul", { class: "tags" }, shown.map((tag) => el("li", {}, el("a", { href: `#/tagg/${tag.id}` }, tag.name))));
+  return el("ul", { class: "tags" }, shown.map((tag) => el("li", {}, el("a", { href: `#/kategori/${tag.id}` }, tag.name))));
 }
 
 function startPage() {
@@ -40,7 +40,7 @@ function startPage() {
   return [
     el("p", {}, "Skriv vad du letar efter, så visar vi priset nu och hur det har ändrats."),
     el("p", { class: "quiet" }, `Vi följer ${listed.length} varor hos ${names}.`),
-    tags.length ? [el("h2", {}, "Eller välj en tagg"), tagLinks(tags)] : null,
+    tags.length ? [el("h2", {}, "Eller välj en kategori"), tagLinks(tags)] : null,
   ];
 }
 
@@ -68,7 +68,7 @@ function productList(found, most = found.length) {
 
 function tagPage(id) {
   const tag = tags.find((known) => known.id === id);
-  if (!tag) return [el("p", {}, "Den här taggen finns inte hos oss.")];
+  if (!tag) return [el("p", {}, "Den här kategorin finns inte hos oss.")];
   return [el("h1", {}, tag.name), productList(listed.filter((product) => product.tags.includes(id)))];
 }
 
@@ -87,10 +87,10 @@ function offerRow(offer) {
   const name = shopName(offer);
   // The address comes from a store, so only ordinary web links are made clickable.
   const link = /^https?:\/\//.test(offer.url) ? el("a", { href: offer.url, rel: "noopener noreferrer" }, name) : name;
-  const notes = offerNotes(offer, findBranch(offer));
+  const notes = offerNotes(offer);
   if (offer.in_stock === false) notes.unshift("Slut i lager");
   if (offer.observed_on !== meta.latest_day) notes.push(`Pris från ${longDate(offer.observed_on)}`);
-  return el("li", {}, el("span", {}, link), el("span", { class: "price" }, kr(offer.total_ore)), el("p", { class: "quiet" }, notes.join(" · ")));
+  return el("li", {}, el("span", {}, link), el("span", { class: "price" }, kr(offer.price_ore)), notes.length ? el("p", { class: "quiet" }, notes.join(" · ")) : null);
 }
 
 function historySection(history) {
@@ -156,27 +156,29 @@ async function productPage(id) {
     product.offers.length
       ? el("ul", { class: "offers" }, product.offers.map(offerRow))
       : el("p", {}, "Ingen av våra butiker har varan just nu."),
-    el("p", { class: "quiet" }, "Priserna är med frakt när vi vet vad den kostar. Medlemspriser och mängdrabatter räknas inte in i lägsta pris."),
+    el("p", { class: "quiet" }, "Medlemspriser och mängdrabatter räknas inte in i lägsta pris."),
   ];
 }
 
 let latest = 0;
 async function render({ focus = false } = {}) {
   const turn = ++latest;
-  const [, page, value = ""] = location.hash.split("/");
+  const [, address, value = ""] = location.hash.split("/");
+  // Links from before 26 December 2026 say "tagg".
+  const page = address === "tagg" ? "kategori" : address;
   let text = "";
   try {
     text = decodeURIComponent(value);
   } catch {
     // A broken link is treated as an empty search.
   }
-  const query = page === "tagg" ? "" : text;
+  const query = page === "kategori" ? "" : text;
   if (page !== "vara" && input.value.trim() !== query) input.value = query;
 
   let content;
   try {
     if (page === "vara") content = await productPage(text);
-    else if (page === "tagg") content = tagPage(text);
+    else if (page === "kategori") content = tagPage(text);
     else if (text) content = resultsPage(text);
     else content = startPage();
   } catch (error) {
@@ -188,7 +190,7 @@ async function render({ focus = false } = {}) {
   view.replaceChildren(...content.flat(Infinity).filter(Boolean));
   const heading = view.querySelector("h1")?.textContent;
   document.title = heading ? `${heading} | Prissignalen` : "Prissignalen";
-  if (focus && (page === "vara" || page === "tagg")) {
+  if (focus && (page === "vara" || page === "kategori")) {
     scrollTo(0, 0);
     view.focus({ preventScroll: true });
   }
