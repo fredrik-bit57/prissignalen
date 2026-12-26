@@ -24,6 +24,8 @@
     Gamingmöss = datormus
   Förslagen finns på https://prissignalen.se/oppen-prislapp/kategorier.html
 {%- endcomment -%}
+{%- comment -%} Butikens egna namn på produkttyper och produktserier följer med. Ändra till false för att stänga av det. {%- endcomment -%}
+{%- assign egna_namn = true -%}
 {%- capture kategorier -%}
 {%- endcapture -%}
 
@@ -75,6 +77,21 @@
           {%- assign group = row | split: "=" | first | strip | downcase -%}
           {%- if row contains "=" and code != "" and groups contains group -%}{%- assign codes = codes | append: "|" | append: code -%}{%- endif -%}
         {%- endfor -%}
+        {%- if egna_namn -%}
+          {%- assign names = "|" | append: product.type -%}
+          {%- for collection in product.collections -%}
+            {%- unless collection.handle == "frontpage" or collection.handle == "all" -%}{%- assign names = names | append: "|" | append: collection.title -%}{%- endunless -%}
+          {%- endfor -%}
+          {%- assign names = names | split: "|" -%}
+          {%- for own in names -%}
+            {%- assign own_name = own | strip -%}
+            {%- assign small = own_name | downcase -%}
+            {%- if own_name == "" -%}{%- continue -%}{%- endif -%}
+            {%- comment -%} Koderna har små bokstäver. Butikens eget "spel" kan vara sällskapsspel, och ska inte tas för en kod. {%- endcomment -%}
+            {%- if own_name == small -%}{%- assign own_name = own_name | capitalize -%}{%- endif -%}
+            {%- assign codes = codes | append: "|" | append: own_name -%}
+          {%- endfor -%}
+        {%- endif -%}
         {%- assign codes = codes | remove_first: "|" | split: "|" | uniq -%}
         {%- for variant in product.variants -%}
           {%- if variant.price <= 0 -%}{%- continue -%}{%- endif -%}

@@ -9,6 +9,7 @@ delete_option( 'oppen_prislapp_store' );
 delete_option( 'oppen_prislapp_result' );
 delete_option( 'oppen_prislapp_run' );
 delete_option( 'oppen_prislapp_categories' );
+delete_option( 'oppen_prislapp_own_names' );
 
 $folder = trailingslashit( wp_upload_dir( null, false )['basedir'] ) . 'oppen-prislapp/';
 foreach ( (array) glob( $folder . '*' ) as $file ) {

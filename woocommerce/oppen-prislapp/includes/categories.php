@@ -6,6 +6,8 @@
 defined( 'ABSPATH' ) || exit;
 
 const OPPEN_PRISLAPP_CATEGORIES = 'oppen_prislapp_categories';
+// 'yes' or 'no': whether the store's own names are in the price file.
+const OPPEN_PRISLAPP_OWN_NAMES = 'oppen_prislapp_own_names';
 // A category that should not get the choice of the one above it.
 const OPPEN_PRISLAPP_NONE = '-';
 
@@ -42,10 +44,38 @@ function oppen_prislapp_category( int $term_id ): string {
 	return '';
 }
 
-/** The suggested codes for a product. mjolk already says mejeri and mat, so those two are left out next to it. */
+/** The categories of a product: the suggested codes, and then the store's own names. */
 function oppen_prislapp_categories_of( WC_Product $product ): array {
 	$codes = array_values( array_unique( array_filter( array_map( 'oppen_prislapp_category', $product->get_category_ids() ) ) ) );
-	return array_values( array_diff( $codes, array_merge( array(), ...array_map( 'oppen_prislapp_above', $codes ) ) ) );
+	// mjolk already says mejeri and mat, so those two are left out next to it.
+	$codes = array_diff( $codes, array_merge( array(), ...array_map( 'oppen_prislapp_above', $codes ) ) );
+	$names = oppen_prislapp_sends_own_names() ? oppen_prislapp_own_names_of( $product ) : array();
+	return array_values( array_unique( array_merge( $codes, $names ) ) );
+}
+
+function oppen_prislapp_sends_own_names(): bool {
+	return 'no' !== get_option( OPPEN_PRISLAPP_OWN_NAMES, 'yes' );
+}
+
+/** The store's names for the product's categories, and for those above them. A service cannot know that Tröjor is part of Barn. */
+function oppen_prislapp_own_names_of( WC_Product $product ): array {
+	$names = array();
+	foreach ( $product->get_category_ids() as $id ) {
+		foreach ( array_merge( array_reverse( get_ancestors( $id, 'product_cat', 'taxonomy' ) ), array( $id ) ) as $term_id ) {
+			// WooCommerce puts products that have no category in this one.
+			if ( (int) get_option( 'default_product_cat' ) === (int) $term_id ) {
+				continue;
+			}
+			$term = get_term( $term_id, 'product_cat' );
+			$name = $term instanceof WP_Term ? trim( html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ) ) : '';
+			if ( isset( oppen_prislapp_suggested()[ $name ] ) ) {
+				// A store's own "spel" can be board games, and must not be taken for the code spel.
+				$name = ucfirst( $name );
+			}
+			$names[] = $name;
+		}
+	}
+	return array_filter( $names, fn( $name ) => '' !== $name );
 }
 
 // --- the form ---
@@ -66,6 +96,7 @@ add_action(
 			}
 		}
 		update_option( OPPEN_PRISLAPP_CATEGORIES, $chosen, false );
+		update_option( OPPEN_PRISLAPP_OWN_NAMES, isset( $_POST['own_names'] ) ? 'yes' : 'no', false );
 		oppen_prislapp_start();
 		wp_safe_redirect( add_query_arg( 'categories', '1', oppen_prislapp_page_url() ) . '#kategorier' );
 		exit;
@@ -117,10 +148,11 @@ function oppen_prislapp_show_categories(): void {
 		oppen_prislapp_notice( 'success inline', 'Kategorierna är sparade.' );
 	}
 	?>
-	<p>Frivilligt. Välj vilken av de föreslagna kategorierna som passar för var och en av butikens egna, så blir varorna lättare att hitta. Listan är ett förslag och inte en del av standarden. En underkategori får samma val som kategorin ovanför, om du inte väljer något annat.</p>
+	<p>Butikens egna kategorinamn följer med i prisfilen. Du kan också välja vilken av de föreslagna kategorierna som passar för var och en av dem, så blir varorna lättare att hitta. Det är frivilligt. Listan är ett förslag och inte en del av standarden. En underkategori får samma val som kategorin ovanför, om du inte väljer något annat.</p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="oppen-prislapp-categories">
 		<input type="hidden" name="action" value="oppen_prislapp_categories">
 		<?php wp_nonce_field( 'oppen_prislapp_categories' ); ?>
+		<p><label><input type="checkbox" name="own_names" value="1" <?php checked( oppen_prislapp_sends_own_names() ); ?>> Ta med butikens egna kategorinamn</label></p>
 		<table class="widefat striped" style="max-width: 50rem">
 			<thead><tr><th scope="col">Butikens kategori</th><th scope="col">Föreslagen kategori</th></tr></thead>
 			<tbody>
