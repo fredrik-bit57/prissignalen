@@ -1,12 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { axisTicks, daily, kr, lastDays, offerNotes, price, search, unbroken, usedTags, verdictText } from "../site/format.js";
+import { axisTicks, brandAndSize, daily, kr, lastDays, offerNotes, price, search, unbroken, usedTags, verdictText } from "../site/format.js";
 
 const plain = (text) => text.replace(/\s/g, " ");
 
 test("prices are written the Swedish way", () => {
   assert.equal(plain(kr(149000)), "1 490 kr");
   assert.equal(plain(kr(1250)), "12,50 kr");
+});
+
+test("brand and size are shown when the name does not say them", () => {
+  const milk = { name: "Mellanmjölk", brand: "Arla Ko", pack: { amount: 1500, unit: "ml" } };
+  assert.equal(brandAndSize(milk), "Arla Ko, 1,5 l");
+  assert.equal(brandAndSize({ ...milk, pack: { amount: 500, unit: "g" } }), "Arla Ko, 500 g");
+  assert.equal(brandAndSize({ name: "Ägg 12 st", brand: "Coop", pack: { amount: 12, unit: "st" } }), "Coop");
+  assert.equal(brandAndSize({ name: "Sony WH-1000XM5", brand: "SONY" }), "");
+  assert.equal(brandAndSize({ name: "Sladd", brand: null }), "");
 });
 
 test("search ignores case, accents and word order", () => {
@@ -21,6 +30,17 @@ test("search also finds products by their tags", () => {
   const products = [{ id: "1", name: "Lättdryck", brand: null, tags: ["mjolk"] }, { id: "2", name: "Smör", brand: null, tags: [] }];
   assert.deepEqual(search(products, "mjölk", tags).map((p) => p.id), ["1"]);
   assert.deepEqual(search(products, "tv", tags), []);
+});
+
+test("search shows the best names first, and finds barcodes but not a digit in them", () => {
+  const products = [
+    { id: "0195949689567", name: "Prisma AirPods 4", tags: [] },
+    { id: "2", name: "Jasminris 5 kg", tags: [] },
+    { id: "3", name: "Ris, AirPods 5", tags: [] },
+  ];
+  assert.deepEqual(search(products, "airpods 5").map((p) => p.id), ["3"]);
+  assert.deepEqual(search(products, "ris").map((p) => p.id), ["3", "0195949689567", "2"]);
+  assert.deepEqual(search(products, "0195949689567").map((p) => p.id), ["0195949689567"]);
 });
 
 test("tags without products are not shown, and the order is kept", () => {

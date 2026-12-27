@@ -1,7 +1,7 @@
 // English names for what the API only names in Swedish, by id. Anything missing here is shown in Swedish.
 // Exact products keep the name their store gives them.
 
-// The categories in processor/tags.toml, in prissignalen-api. All but USB are also suggested to stores, in oppen-prislapp/kategorier.json.
+// The categories in processor/tags.toml, in prissignalen-api. Those from hudvard on, and USB, are only our own. The others are also suggested to stores, in oppen-prislapp/kategorier.json.
 export const TAGS = {
   mat: "Food",
   mejeri: "Dairy",
@@ -52,6 +52,37 @@ export const TAGS = {
   koksapparater: "Kitchen appliances",
   dammsugare: "Vacuum cleaners",
   usb: "USB",
+  hudvard: "Skin care",
+  harvard: "Hair care",
+  smink: "Make-up",
+  apotek: "Pharmacy and health",
+  klader: "Clothes",
+  jackor: "Jackets",
+  trojor: "Tops and shirts",
+  byxor: "Trousers and shorts",
+  klanningar: "Dresses and skirts",
+  underklader: "Underwear and socks",
+  mossor: "Hats and caps",
+  skor: "Shoes",
+  hem: "Home and kitchen",
+  matlagning: "Cooking and baking",
+  porslin: "Tableware and glasses",
+  mobler: "Furniture",
+  hemtextil: "Home textiles and rugs",
+  forvaring: "Storage",
+  inredning: "Candles and decoration",
+  bygg: "DIY and garden",
+  verktyg: "Tools",
+  farg: "Paint and wallpaper",
+  golv: "Floors and tiles",
+  tradgard: "Garden",
+  leksaker: "Toys and games",
+  lego: "Lego",
+  sallskapsspel: "Board games",
+  gosedjur: "Soft toys",
+  hund: "Dogs",
+  katt: "Cats",
+  fritid: "Sports and outdoors",
 };
 
 // The descriptions in collector/ai/food.toml, in prissignalen-collection.

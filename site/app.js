@@ -2,7 +2,7 @@ import { API_URL } from "./config.js";
 import { priceChart } from "./chart.js";
 import { el } from "./dom.js";
 import { inEnglish } from "./english.js";
-import { count, daily, kr, lastDays, longDate, offerNotes, price, search, unitPrice, usedTags, verdictText } from "./format.js";
+import { brandAndSize, count, daily, kr, lastDays, longDate, offerNotes, price, search, unitPrice, usedTags, verdictText } from "./format.js";
 import { ENGLISH, t } from "./text.js";
 
 const view = document.querySelector("#view");
@@ -43,24 +43,26 @@ function startPage() {
   return [
     el("p", {}, t("Skriv vad du letar efter, så visar vi priset nu och hur det har ändrats.", "Type what you are looking for, and we show the price now and how it has changed.")),
     el("p", { class: "quiet" }, t(`Vi följer ${count(listed.length)} varor hos ${names}.`, `We follow ${count(listed.length)} products at ${names}.`)),
-    tags.length ? [el("h2", {}, t("Eller välj en kategori", "Or choose a category")), tagLinks(tags)] : null,
+    tags.length ? [el("h2", {}, t("Eller välj en kategori", "Or choose a category")), tagLinks(tags.filter((tag) => !tag.parent))] : null,
   ];
 }
 
 const AT_A_TIME = 50;
 
 function productList(found) {
-  const row = (product) =>
-    el(
+  const row = (product) => {
+    const about = brandAndSize(product);
+    return el(
       "li",
       {},
       el(
         "a",
         { href: `#/vara/${product.id}` },
-        el("span", {}, product.name),
+        el("span", {}, product.name, about ? el("span", { class: "about" }, about) : null),
         el("span", { class: "price" }, product.lowest_ore === null ? t("Slut i lager", "Out of stock") : `${t("från", "from")} ${price(product.lowest_ore, product.price_per)}`),
       ),
     );
+  };
   const list = el("ul", { class: "results" }, found.slice(0, AT_A_TIME).map(row));
   // A large grocery store has tens of thousands of products, which is too much for a phone to show at once.
   const more = el("button", { type: "button", class: "more", onclick: () => {
@@ -80,7 +82,8 @@ function productList(found) {
 function tagPage(id) {
   const tag = tags.find((known) => known.id === id);
   if (!tag) return [el("p", {}, t("Den här kategorin finns inte hos oss.", "We do not have this category."))];
-  return [el("h1", {}, tag.name), productList(listed.filter((product) => product.tags.includes(id)))];
+  const narrower = tags.filter((known) => known.parent === id);
+  return [el("h1", {}, tag.name), narrower.length ? tagLinks(narrower) : null, productList(listed.filter((product) => product.tags.includes(id)))];
 }
 
 function resultsPage(query) {
@@ -154,10 +157,12 @@ async function productPage(id) {
   if (!summary) return [el("p", {}, t("Den här varan finns inte hos oss.", "We do not have this product."))];
   const product = await get(`products/${id}.json`);
   const available = product.lowest_ore !== null;
+  const about = brandAndSize(summary);
   const perUnit = product.described && available ? product.offers[0].unit_price : null;
   return [
     el("h1", {}, summary.name),
     summary.swedish_name ? el("p", { class: "quiet swedish-name" }, "In Swedish: ", el("span", { lang: "sv" }, summary.swedish_name)) : null,
+    about ? el("p", { class: "quiet under-name" }, about) : null,
     el("p", { class: "quiet" }, available ? t("Lägsta pris nu", "Lowest price now") : t("Just nu", "Right now")),
     el("p", { class: "now" }, available ? price(product.lowest_ore, product.price_per) : t("Slut i lager", "Out of stock")),
     perUnit ? el("p", { class: "quiet" }, unitPrice(perUnit)) : null,

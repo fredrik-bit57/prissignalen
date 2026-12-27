@@ -36,7 +36,7 @@ function searchText(product, tags) {
     // On the English pages, the Swedish names can be searched for too.
     const named = [product, ...tags.filter((tag) => product.tags.includes(tag.id))];
     const names = named.flatMap((item) => [item.name, item.swedish_name ?? ""]);
-    text = simplify([...names, product.brand ?? "", product.id].join(" "));
+    text = simplify([...names, product.brand ?? ""].join(" "));
     searchTexts.set(product, text);
   }
   return text;
@@ -45,10 +45,17 @@ function searchText(product, tags) {
 export function search(products, query, tags = []) {
   const words = simplify(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
-  return products.filter((product) => {
+  const found = products.filter((product) => {
     const text = searchText(product, tags);
-    return words.every((word) => text.includes(word));
+    // The id is a barcode or a part number. A short word is in many of them by chance.
+    return words.every((word) => text.includes(word) || (word.length >= 6 && product.id.includes(word)));
   });
+  // First those with the words in the name, and not only as a part of another word: "ris" is not first of all "Prisma".
+  const starts = (product) => {
+    const name = ` ${simplify([product.name, product.brand ?? ""].join(" "))}`;
+    return words.every((word) => name.includes(` ${word}`));
+  };
+  return [...found.filter(starts), ...found.filter((product) => !starts(product))];
 }
 
 export function verdictText({ level, usual_ore, days }, per) {
@@ -62,6 +69,18 @@ export function verdictText({ level, usual_ore, days }, per) {
     higher: t("Högre än vanligt.", "Higher than usual."),
   };
   return `${compared[level]} ${usual}`;
+}
+
+const LARGER = { g: "kg", ml: "l" };
+const SIZE_UNITS = { st: t("st", "items") };
+
+/** Many foods are only called "Mellanmjölk", so this tells them apart. Leaves out what the name already says. */
+export function brandAndSize({ name, brand, pack }) {
+  const known = simplify(name);
+  const size = pack && (pack.amount >= 1000 && LARGER[pack.unit]
+    ? `${(pack.amount / 1000).toLocaleString(LOCALE)} ${LARGER[pack.unit]}`
+    : `${whole.format(pack.amount)} ${SIZE_UNITS[pack.unit] ?? pack.unit}`);
+  return [brand, size].filter((part) => part && !known.includes(simplify(part))).join(", ");
 }
 
 const UNITS = { l: t("liter", "litre"), m: t("meter", "metre"), st: t("st", "item") };

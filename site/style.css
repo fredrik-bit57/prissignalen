@@ -64,6 +64,7 @@ footer p { margin: 0.25rem 0; }
 .results a { display: flex; justify-content: space-between; gap: 1rem; padding: 0.875rem 0; border-bottom: 1px solid var(--rule); color: var(--text); text-decoration: none; }
 .results a:hover span:first-child { color: var(--link); text-decoration: underline; }
 .results a span:first-child { text-wrap: pretty; }
+.results .about { display: block; color: var(--quiet); font-size: 0.9375rem; }
 .price, .now, td:last-child { font-variant-numeric: tabular-nums; }
 .more { margin-top: 1rem; padding: 0.625rem 1rem; font: inherit; color: var(--text); background: none; border: 1px solid var(--edge); border-radius: 0.5rem; cursor: pointer; }
 .results .price { font-weight: 600; white-space: nowrap; }
@@ -78,7 +79,8 @@ h2 { margin: 2.5rem 0 0.75rem; font-size: 1.1875rem; }
 .verdict.higher::before { background: var(--high); }
 .verdict.unknown::before { content: none; }
 .quiet { margin: 0; color: var(--quiet); font-size: 0.9375rem; }
-.swedish-name { margin: -0.5rem 0 0.75rem; }
+.swedish-name, .under-name { margin: -0.5rem 0 0.75rem; }
+.tags + .quiet { margin-top: 1.5rem; }
 
 .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .tags a { display: block; padding: 0.375rem 0.75rem; font-size: 0.9375rem; color: var(--text); background: var(--soft); border-radius: 0.5rem; text-decoration: none; }
