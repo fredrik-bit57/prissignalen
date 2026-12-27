@@ -14,6 +14,7 @@ const read = (path) => readFileSync(file(path), "utf8");
 // Each Swedish page and its English version.
 const PAIRS = [
   ["index.html", "en/index.html"],
+  ["besok.html", "en/visits.html"],
   ["oppen-prislapp/index.html", "en/oppen-prislapp/index.html"],
   ["oppen-prislapp/verktyg/index.html", "en/oppen-prislapp/tools/index.html"],
   ["oppen-prislapp/verktyg/ai.md", "en/oppen-prislapp/tools/ai.md"],
