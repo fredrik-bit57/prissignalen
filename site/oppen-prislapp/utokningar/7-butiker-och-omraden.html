@@ -9,10 +9,9 @@
     <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Utkast. Utökningen är frivillig.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/7-shops-and-areas.html" hreflang="en" lang="en">English</a></header>
     <main>
-      <p class="quiet"><a href="../#utokningar">Utökning 7</a></p>
+      <p class="quiet"><a href="../#utokningar">Utökning 7</a>. Den är färdig och frivillig.</p>
       <h1>Olika priser i olika butiker</h1>
       <p class="lead">För kedjor och butiker där priset beror på var kunden handlar.</p>
       <p>Om varje butik har egna priser gör ni en prisfil per butik och lägger till en rad för varje fil. Ange <code>shop</code> för en fysisk butik eller <code>area</code> för hemleverans till ett område. Allt i filen gäller då bara där.</p>
@@ -34,6 +33,7 @@
     "area": "Malmö"
   }
 ]</code></pre>
+      <p><code>code</code> är butikens egen kod för den fysiska butiken, som text, och ska vara densamma varje dag. <code>code</code> och <code>name</code> krävs, resten under <code>shop</code> är frivilligt. <code>area</code> är områdets namn, och ska också vara detsamma varje dag. En rad har antingen <code>shop</code> eller <code>area</code>, inte båda.</p>
       <p>En fil utan <code>shop</code> och <code>area</code> gäller överallt. Om samma vara också finns i en butiks egen fil gäller butikens pris där.</p>
       <p>I kedjor där butikerna ägs var för sig skriver ni butikens eget företag i <code>company</code>, och gärna <code>org_number</code>, under <code>shop</code>. Då är det företaget som delar den butikens priser. Kedjan kan sköta filerna åt alla, men tar bara med de butiker som vill ansluta sig. Utan <code>company</code> gäller företaget under <code>store</code>.</p>
       <p>En tjänst som inte använder utökningen hoppar över filerna med <code>shop</code> och <code>area</code>.</p>

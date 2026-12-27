@@ -33,17 +33,18 @@ The site is in Swedish, with an English version under `site/en/`. The code is sh
 
 - Names of categories, food descriptions and places come from the API in Swedish. Their English names are in `site/english.js`. A name that is missing there is shown in Swedish, so add one when a category or a description is new. Exact products keep the name their store uses.
 - The other pages are separate files, so change both when a text changes: `site/oppen-prislapp/` and `site/en/oppen-prislapp/`. `tests/english.test.js` checks that the examples, table rows and forms are the same.
-- The file of a store always links to the Swedish page about how it works. `site/en/oppen-prislapp/how-it-works-0.5.html` is a translation and says so.
+- The file of a store always links to the Swedish page about how it works. `site/en/oppen-prislapp/how-it-works-1.html` is a translation and says so.
 
 ## Öppen prislapp
 
-`site/oppen-prislapp/` is the developer page for an open, common standard that lets all stores share their prices in the same way, with a page about how it works and a file checker. The price file (`price-file`) is the standard's own format; Google's files and product pages are shortcuts. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. What taking part means is in `sa-fungerar-det-0.5.html`. The substance of a published version is never changed; a new one gets a new file.
+`site/oppen-prislapp/` is the developer page for an open, common standard that lets all stores share their prices in the same way, with a page about how it works and a file checker. The price file (`price-file`) is the standard's own format; Google's files and product pages are shortcuts. Stores that support it are listed in `stores.json` there, in alphabetical order, once their file has been checked: `{ "name": "…", "url": "https://…", "since": "2026-12-25" }`. Add `"signed": true` when the signature of its price file has been checked too. What taking part means is in `sa-fungerar-det-1.html`. The substance of a published version is never changed; a new one gets a new file.
 
 ### Base and additions
 
 The page itself is the base: `oppen-prislapp.json` and a price file with product, price and dates. Keep it short and stable. Everything else is a numbered, optional addition with a page of its own in `utokningar/`, and in English in `en/oppen-prislapp/additions/`. The table on the page says whether an addition is a draft and whether Prissignalen uses it.
 
-- Anyone can suggest an addition as an issue here. It is a draft until at least one store and one service use it. After that it is not changed in a way that gives older files another meaning. A number is never used again.
+- Anyone can suggest an addition as an issue here. It is a draft until it has been reviewed and at least one service can read it; no store has to use it yet. After that it is final, and not changed in a way that gives older files another meaning. A number is never used again.
+- Version 1 was published on 2026-12-27, with every addition that our reader uses as final: all but 1, 9 and 10. The base and the final additions may be made clearer, but a file that was right must stay right and mean the same. Anything else needs a new version, with a new page about how it works. New additions and categories do not.
 - A field that puts a condition on a price goes in the price itself, or in the row under `prices` when it is about the whole file. Services skip a price or a row with a field they do not know, so a new addition cannot make their prices wrong.
 - For a new one: write both pages, add a row to both tables, add its fields to `check.js`, and to `PRICE_FIELDS` or `ROW_FIELDS` in `prissignalen-collection` when our reader uses it.
 

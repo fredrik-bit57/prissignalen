@@ -13,13 +13,12 @@
     <script type="module" src="../../oppen-prislapp/page.js"></script>
   </head>
   <body>
-    <p class="notice">Draft 0.5. The standard can change before version 1.</p>
     <header class="top"><a class="brand" href="../">Prissignalen</a><a href="../../oppen-prislapp/" hreflang="sv" lang="sv">Svenska</a></header>
     <main>
       <h1>Öppen prislapp</h1>
-      <p class="quiet">Swedish for “open price tag”</p>
+      <p class="quiet">Swedish for “open price tag”. <a href="#versions">Version 1</a>, published on 27 December 2026</p>
       <p class="lead">A store that follows this standard lets anyone read, compare and follow its prices over time. All it takes is a small file on the store’s website that shows where the prices are.</p>
-      <p>The standard is built on trust. Read <a href="how-it-works-0.5.html">how it works</a>.</p>
+      <p>The standard is built on trust. Read <a href="how-it-works-1.html">how it works</a>.</p>
 
       <h2>Stores that have joined</h2>
       <div id="stores"><p>No store has joined yet. The standard is new.</p></div>
@@ -34,11 +33,11 @@
       <p>Do you already have the prices in a product file for Google or in product pages with markup? Then you can <a href="additions/12-google-file.html">point to Google’s file</a> or <a href="additions/13-product-pages.html">to the product pages</a> instead of making a price file.</p>
 
       <h2>The file <code>oppen-prislapp.json</code></h2>
-      <p>Put the file <code>oppen-prislapp.json</code> in the root folder of the website, so that its address is like <code>https://www.butiken.example/oppen-prislapp.json</code>. It shows that the prices may be used and where they are. The file only covers the website it is on, and that must be the same website as in <code>url</code> under <code>store</code>. The prices may be at another address.</p>
+      <p>Put the file <code>oppen-prislapp.json</code> in the root folder of the website, so that its address is like <code>https://www.butiken.example/oppen-prislapp.json</code>. It shows that the prices may be used and where they are. The file only covers the website it is on, and that must be the same website as in <code>url</code> under <code>store</code>, with or without <code>www</code>. The prices may be at another address.</p>
       <p>The examples are the same as on the Swedish page, so names and products in them are in Swedish.</p>
       <pre><code id="example-store">{
-  "version": "0.5",
-  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
+  "version": "1",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -55,9 +54,9 @@
       <table class="fields">
         <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
         <tbody>
-          <tr><th><code>version</code></th><td data-label="Meaning">The version of the standard, now <code>0.5</code>.</td></tr>
+          <tr><th><code>version</code></th><td data-label="Meaning"><a href="#versions">The version of the standard</a>, <code>1</code>, as text.</td></tr>
           <tr><th><code>store</code></th><td data-label="Meaning">The store’s name, the website’s address in <code>url</code> and the company behind the store in <code>company</code>. The Swedish organisation number is optional. Sole traders should leave it out, because it is their personal identity number.</td></tr>
-          <tr><th><code>standard</code></th><td data-label="Meaning">The address of the Swedish page about how Öppen prislapp works, exactly as in the example. It tells everyone what they may do with the prices. There is <a href="how-it-works-0.5.html">a translation</a> to read.</td></tr>
+          <tr><th><code>standard</code></th><td data-label="Meaning">The address of the Swedish page about how Öppen prislapp works, exactly as in the example. It tells everyone what they may do with the prices. There is <a href="how-it-works-1.html">a translation</a> to read.</td></tr>
           <tr><th><code>covers</code></th><td data-label="Meaning"><code>all</code> when every product is included, otherwise <code>part</code>. In that case, say in <code>note</code> what is missing.</td></tr>
           <tr><th><code>contact</code></th><td data-label="Meaning">Optional. Email address for anyone who finds a mistake. Use a shared address, not a person’s.</td></tr>
           <tr><th><code>prices</code></th><td data-label="Meaning">Where the prices are: a row for each price file, with <code>format</code>, which is <code>price-file</code>, and the file’s address in <code>url</code>.</td></tr>
@@ -70,7 +69,7 @@
       <pre><code id="example-base">{
   "@context": "https://schema.org",
   "@type": "DataFeed",
-  "license": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
+  "license": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html",
   "dateModified": "2026-12-28T06:00:00+01:00",
   "dataFeedElement": [
     {
@@ -104,12 +103,14 @@
         <tbody>
           <tr><th><code>license</code></th><td data-label="Meaning">Required. The same address as in <code>standard</code> in <code>oppen-prislapp.json</code>.</td></tr>
           <tr><th><code>dateModified</code></th><td data-label="Meaning">Required. The time when the prices were right, with a time zone. Update it every day, also when no prices have changed. That shows that the prices still apply.</td></tr>
-          <tr><th><code>sku</code></th><td data-label="Meaning">Required. The store’s own article number. Each variant, such as a size or a colour, is a product of its own with its own number.</td></tr>
+          <tr><th><code>@type</code></th><td data-label="Meaning">Required, and as in the example: <code>DataFeed</code>, <code>Product</code>, <code>Offer</code> and <code>UnitPriceSpecification</code>.</td></tr>
+          <tr><th><code>sku</code></th><td data-label="Meaning">Required. The store’s own article number, as text. Each variant, such as a size or a colour, is a product of its own with its own number. Keep the number for as long as the product is sold, and do not use it for any other product. The price can then be followed over time.</td></tr>
+          <tr><th><code>offers</code></th><td data-label="Meaning">Required. A single offer for each product, with the product’s prices in <code>priceSpecification</code>.</td></tr>
           <tr><th><code>name</code></th><td data-label="Meaning">Required. The product’s name, with variant and size.</td></tr>
           <tr><th><code>url</code></th><td data-label="Meaning">Required. The address of the product’s page, with https.</td></tr>
-          <tr><th><code>price</code></th><td data-label="Meaning">Required. The price everyone pays for one item, in Swedish kronor including VAT. A point as the decimal separator and at most two decimals. <code>priceCurrency</code> is <code>SEK</code>.</td></tr>
-          <tr><th><code>validFrom</code>, <code>validThrough</code></th><td data-label="Meaning">For campaigns: the first and last day, Swedish time. Times with a time zone also work. A price with dates takes precedence over one without, and two such prices may not apply at the same time.</td></tr>
-          <tr><th><code>gtin</code></th><td data-label="Meaning">The barcode, with 8, 12, 13 or 14 digits. It makes the product reliable to compare between stores, so include it if you can.</td></tr>
+          <tr><th><code>price</code></th><td data-label="Meaning">Required. The price everyone pays for one item, in Swedish kronor including VAT. Write it as a number or as text, <code>24.90</code> or <code>"24.90"</code>, with a point as the decimal separator and at most two decimals. <code>priceCurrency</code> is <code>SEK</code>.</td></tr>
+          <tr><th><code>validFrom</code>, <code>validThrough</code></th><td data-label="Meaning">For campaigns: the first and last day, Swedish time. Times with a time zone also work. A price with dates takes precedence over one without. Only one of the prices that are open to everyone may be without dates, and two with dates may not apply at the same time.</td></tr>
+          <tr><th><code>gtin</code></th><td data-label="Meaning">The barcode as text, with 8, 12, 13 or 14 digits. It makes the product reliable to compare between stores, so include it if you can.</td></tr>
           <tr><th><code>brand</code>, <code>mpn</code></th><td data-label="Meaning">The brand, such as <code>{ "@type": "Brand", "name": "Exempelmejeriet" }</code>, and the manufacturer’s part number.</td></tr>
           <tr><th><code>availability</code></th><td data-label="Meaning"><code>https://schema.org/InStock</code> when the product is in stock, otherwise <code>https://schema.org/OutOfStock</code>.</td></tr>
         </tbody>
@@ -123,21 +124,21 @@
         <thead><tr><th>Number</th><th>Addition</th><th>Status</th><th>Used by Prissignalen</th></tr></thead>
         <tbody>
           <tr><th>1</th><td data-label="Addition"><a href="additions/1-earlier-price.html">Earlier price and regular price</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">No, we show the prices we have read ourselves</td></tr>
-          <tr><th>2</th><td data-label="Addition"><a href="additions/2-member-price.html">Member price</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">Yes</td></tr>
-          <tr><th>3</th><td data-label="Addition"><a href="additions/3-multibuy.html">Multibuy and limits</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">Yes, but not multibuy offers only for members</td></tr>
-          <tr><th>4</th><td data-label="Addition"><a href="additions/4-unit-price.html">Unit price</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">Yes</td></tr>
-          <tr><th>5</th><td data-label="Addition"><a href="additions/5-deposit.html">Deposit</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">Yes</td></tr>
-          <tr><th>6</th><td data-label="Addition"><a href="additions/6-sold-by-weight.html">Sold by weight or length</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">Yes</td></tr>
-          <tr><th>7</th><td data-label="Addition"><a href="additions/7-shops-and-areas.html">Different prices in different shops</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">Yes</td></tr>
-          <tr><th>8</th><td data-label="Addition"><a id="categories" href="additions/8-categories.html">Categories</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">Yes, the codes in <a href="categories.html">the suggested list</a></td></tr>
+          <tr><th>2</th><td data-label="Addition"><a href="additions/2-member-price.html">Member price</a></td><td data-label="Status">Final</td><td data-label="Used by Prissignalen">Yes</td></tr>
+          <tr><th>3</th><td data-label="Addition"><a href="additions/3-multibuy.html">Multibuy and limits</a></td><td data-label="Status">Final</td><td data-label="Used by Prissignalen">Yes, but not multibuy offers only for members</td></tr>
+          <tr><th>4</th><td data-label="Addition"><a href="additions/4-unit-price.html">Unit price</a></td><td data-label="Status">Final</td><td data-label="Used by Prissignalen">Yes, for weight, volume and number of items</td></tr>
+          <tr><th>5</th><td data-label="Addition"><a href="additions/5-deposit.html">Deposit</a></td><td data-label="Status">Final</td><td data-label="Used by Prissignalen">Yes</td></tr>
+          <tr><th>6</th><td data-label="Addition"><a href="additions/6-sold-by-weight.html">Sold by weight or length</a></td><td data-label="Status">Final</td><td data-label="Used by Prissignalen">Yes</td></tr>
+          <tr><th>7</th><td data-label="Addition"><a href="additions/7-shops-and-areas.html">Different prices in different shops</a></td><td data-label="Status">Final</td><td data-label="Used by Prissignalen">Yes</td></tr>
+          <tr><th>8</th><td data-label="Addition"><a id="categories" href="additions/8-categories.html">Categories</a></td><td data-label="Status">Final</td><td data-label="Used by Prissignalen">Yes, the codes in <a href="categories.html">the suggested list</a></td></tr>
           <tr><th>9</th><td data-label="Addition"><a href="additions/9-condition.html">Used, refurbished and damaged products</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">No, we skip them</td></tr>
           <tr><th>10</th><td data-label="Addition"><a href="additions/10-shipping.html">Shipping</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">No, we show prices without shipping</td></tr>
-          <tr><th>11</th><td data-label="Addition"><a href="additions/11-signed-price-file.html">Signed price file</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">Yes</td></tr>
-          <tr><th>12</th><td data-label="Addition"><a id="shortcuts" href="additions/12-google-file.html">The product file for Google</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">Yes</td></tr>
-          <tr><th>13</th><td data-label="Addition"><a href="additions/13-product-pages.html">Product pages with markup</a></td><td data-label="Status">Draft</td><td data-label="Used by Prissignalen">Yes, at most 300 products per store</td></tr>
+          <tr><th>11</th><td data-label="Addition"><a href="additions/11-signed-price-file.html">Signed price file</a></td><td data-label="Status">Final</td><td data-label="Used by Prissignalen">Yes</td></tr>
+          <tr><th>12</th><td data-label="Addition"><a id="shortcuts" href="additions/12-google-file.html">The product file for Google</a></td><td data-label="Status">Final</td><td data-label="Used by Prissignalen">Yes</td></tr>
+          <tr><th>13</th><td data-label="Addition"><a href="additions/13-product-pages.html">Product pages with markup</a></td><td data-label="Status">Final</td><td data-label="Used by Prissignalen">Yes, at most 300 products per store</td></tr>
         </tbody>
       </table>
-      <p>A draft can change. An addition is accepted when at least one store and one service use it. After that, it is not changed in a way that gives older files another meaning. A number is never used again.</p>
+      <p>A draft can change. An addition becomes final when it has been reviewed and at least one service can read it. It can be final before any store uses it. A final addition is not changed in a way that gives older files another meaning. A number is never used again.</p>
       <h3 id="unknown-fields">What to do with the unknown</h3>
       <p>A new addition must never make prices wrong for those who do not know about it. Everyone who reads the files therefore follows three rules:</p>
       <ul>
@@ -145,7 +146,9 @@
         <li>An unknown field or an unknown format in a <strong>row under <code>prices</code></strong> means that the file is for something special. Skip that row.</li>
         <li>An unknown field <strong>anywhere else</strong> is only more information. Skip the field and read the rest.</li>
       </ul>
-      <p>Three fields from the additions therefore count as known by everyone, because they do not change what the price is for: <code>referenceQuantity</code> in a price without other conditions, and <code>signature</code> and <code>categories</code> in a row. In the base, all products are new. An offer where <code>itemCondition</code> is anything other than <code>https://schema.org/NewCondition</code> is skipped by those who do not use addition 9.</p>
+      <p>The known fields in the base are <code>format</code> and <code>url</code> in a row, and <code>@type</code>, <code>@id</code>, <code>price</code>, <code>priceCurrency</code>, <code>validFrom</code>, <code>validThrough</code> and <code>valueAddedTaxIncluded</code> in a price. The last one is not needed, but may be included and is then <code>true</code>. A price with another <code>@type</code> than <code>UnitPriceSpecification</code>, such as a fee, is not the price of the product and is also skipped.</p>
+      <p>Three fields from the additions also count as known by everyone, because they do not change what the price is for: <code>referenceQuantity</code> in a price without other conditions, and <code>signature</code> and <code>categories</code> in a row. In the base, all products are new. An offer where <code>itemCondition</code> is anything other than <code>https://schema.org/NewCondition</code> is skipped by those who do not use addition 9.</p>
+      <p>If a price has several conditions, all of them apply at once. The rules are for <code>oppen-prislapp.json</code> and the price file. Google’s files and product pages have many more fields, which others have decided on.</p>
       <h3>Suggest an addition</h3>
       <p>Anyone can suggest an addition <a href="https://github.com/fredrik-bit57/prissignalen/issues/new">on GitHub</a>. Describe what it is for and show an example. A condition for the price must be in the price itself or in the row under <code>prices</code>, so that the rules above work. We keep the additions few, so that services have time to support them.</p>
       <h3>Example with several additions</h3>
@@ -155,7 +158,7 @@
         <pre><code id="example-prices">{
   "@context": "https://schema.org",
   "@type": "DataFeed",
-  "license": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
+  "license": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html",
   "dateModified": "2026-12-28T06:00:00+01:00",
   "dataFeedElement": [
     {
@@ -259,10 +262,14 @@
         <button type="button" data-example="example-prices">Try the example in the checker</button>
       </details>
 
+      <h2 id="versions">Versions</h2>
+      <p>Version 1 is not changed in a way that gives older files another meaning. New additions, clarifications and more suggested categories do not lead to a new version.</p>
+      <p>If the base ever has to change so that older files are no longer right, it gets a new version, with an address of its own in <code>standard</code>. Files with version 1 then still mean the same as before. Those who read the files skip a file with a version they do not know.</p>
+
       <h2>Rules for the files</h2>
       <ul>
         <li>They can be fetched without logging in, a key or a contract. Automatic visits are not blocked.</li>
-        <li>They are updated the same day a price changes, and stay at the same address.</li>
+        <li>They are updated the same day a price changes, and stay at the same address. That address may lead on to another address with https.</li>
         <li>They show the same prices that customers meet. Personal prices and prices only for businesses are not included.</li>
         <li>A product that is no longer sold is removed from the file. If it is only out of stock it stays, with <code>availability</code>.</li>
       </ul>

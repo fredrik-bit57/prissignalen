@@ -48,7 +48,8 @@ test("signing is optional, and needs a public key and a price file", () => {
   assert.equal(check(change((file) => { delete file.prices[0].signature; })).advice.length, 1);
 });
 
-const openPrice = (change) => ({ price: 20, priceCurrency: "SEK", ...change });
+const openPrice = (change) => ({ "@type": "UnitPriceSpecification", price: 20, priceCurrency: "SEK", ...change });
+const MEMBER = { name: "Medlem", hasTierRequirement: "Gratis" };
 const withPrice = (change) => prices((p) => p.offers[0].priceSpecification.push(openPrice(change)));
 
 test("every offer has a price that is open to everyone, and it is clear which one applies", () => {
@@ -82,7 +83,7 @@ test("deposit, loose weight and condition are checked", () => {
   assert.deepEqual(check(prices((p) => {
     p.offers[0].priceSpecification = [openPrice({ unitCode: "KGM" })];
   })).errors, []);
-  oneError(withPrice({ unitCode: "KGM", validForMemberTier: { name: "Medlem" } }), /samma "unitCode"/);
+  oneError(withPrice({ unitCode: "KGM", validForMemberTier: MEMBER }), /samma "unitCode"/);
   oneError(prices((p) => { p.offers[0].priceSpecification = [openPrice({ unitCode: "GRM" })]; }), /KGM/);
   oneError(prices((p) => { p.offers[0].itemCondition = "begagnad"; }), /UsedCondition/);
   assert.deepEqual(check(prices((p) => { p.offers[0].itemCondition = "https://schema.org/UsedCondition"; })).errors, []);
@@ -126,9 +127,9 @@ test("prices, dates and barcodes are checked", () => {
 });
 
 test("the standard must be the published page", () => {
-  oneError(storeFile({ standard: "https://a.example/villkor" }), /sa-fungerar-det-0\.5/);
-  oneError(prices((p, file) => { file.license = "https://a.example/villkor"; }), /sa-fungerar-det-0\.5/);
-  assert.ok(read("sa-fungerar-det-0.5.html").includes("Vem som helst får hämta, spara, jämföra och dela priserna"));
+  oneError(storeFile({ standard: "https://a.example/villkor" }), /sa-fungerar-det-1\.html/);
+  oneError(prices((p, file) => { file.license = "https://a.example/villkor"; }), /sa-fungerar-det-1\.html/);
+  assert.ok(read("sa-fungerar-det-1.html").includes("Vem som helst får hämta, spara, jämföra och dela priserna"));
 });
 
 test("quantities can be used to work out a price", () => {
@@ -141,7 +142,7 @@ test("quantities can be used to work out a price", () => {
 });
 
 test("a field or format that is not in the standard gives advice, because services skip the price or the row", () => {
-  const priced = check(withPrice({ price: 15, validForMemberTier: { name: "Student" }, studentOnly: true }));
+  const priced = check(withPrice({ price: 15, validForMemberTier: MEMBER, studentOnly: true }));
   assert.deepEqual(priced.errors, []);
   assert.match(priced.advice[0], /studentOnly.*hoppar över priset/);
   const row = { format: "price-file", url: "https://a.example/p" };
@@ -149,6 +150,39 @@ test("a field or format that is not in the standard gives advice, because servic
   assert.deepEqual(errors, []);
   assert.match(advice[0], /rad 2.*hoppar över raden/);
   assert.match(advice[1], /rad 3: customers.*hoppar över raden/);
+});
+
+test("a file where services would skip everything does not follow the standard", () => {
+  oneError(storeFile({ prices: [{ format: "price-file", url: "https://a.example/p", customers: "companies" }] }), /customers/);
+  oneError(prices((p) => { p.offers[0].priceSpecification = [openPrice({ studentOnly: true })]; }), /saknas ett pris som gäller alla/);
+});
+
+test("what the price is for is never unclear", () => {
+  const only = (change) => prices((p) => { p.offers[0].priceSpecification = [openPrice(change)]; });
+  // A fee for delivery is also a price in schema.org.
+  oneError(only({ "@type": "DeliveryChargeSpecification" }), /UnitPriceSpecification/);
+  oneError(only({ unitCode: "C62" }), /Utelämna/);
+  oneError(only({ unitCode: "KGM", eligibleQuantity: { maxValue: 2 } }), /"unitCode" kan inte ha/);
+  oneError(only({ valueAddedTaxIncluded: false }), /moms/);
+  assert.deepEqual(check(only({ valueAddedTaxIncluded: true })).errors, []);
+  oneError(withPrice({ eligibleQuantity: { minValue: 2 }, referenceQuantity: { value: 2, unitCode: "KGM" } }), /i styck/);
+  oneError(withPrice({ validForMemberTier: { name: "Medlem" } }), /hasTierRequirement/);
+  oneError(prices((p) => p.offers.push(p.offers[0])), /ett enda erbjudande/);
+});
+
+test("the pages name the same known fields and final additions in both languages", async () => {
+  const source = read("check.js");
+  const inPrice = source.match(/PRICE_FIELDS = \[([^\]]+)\]/)[1].match(/[@\w]+/g);
+  for (const [page, folder, start, final] of [["index.html", "utokningar", "De kända fälten i basen", "Färdig"], ["../en/oppen-prislapp/index.html", "additions", "The known fields in the base", "Final"]]) {
+    const text = read(page);
+    const named = text.slice(text.indexOf(start)).split("</p>").slice(0, 2).join("");
+    // The other fields belong to an addition, so those who do not use it skip the price.
+    for (const field of inPrice.filter((name) => !["eligibleQuantity", "validForMemberTier", "priceType", "unitCode"].includes(name))) assert.ok(named.includes(`<code>${field}</code>`), `${page} ${field}`);
+    for (const [, address, status] of text.matchAll(new RegExp(`href="(${folder}/[^"]+)">.*?<td data-label="(?:Läge|Status)">(\\S+)</td>`, "g"))) {
+      const own = read(page.replace("index.html", address));
+      assert.equal(own.includes('class="notice"'), status !== final, address);
+    }
+  }
 });
 
 test("each addition has a number, a page in both languages and a row in the table", () => {
@@ -168,7 +202,7 @@ test("impossible dates, odd numbers, repeated products and a missing context are
   oneError(prices((p) => { p.offers[0].priceSpecification[1].validFrom = "2026-02-31"; }), /validFrom/);
   for (const price of ["0x10", "1e3", " ", null, true]) oneError(prices((p) => { p.offers[0].priceSpecification[0].price = price; }), /större än noll/);
   oneError(prices((p, file) => { delete file["@context"]; }), /@context/);
-  assert.match(check(prices((p, file) => file.dataFeedElement.push(p))).advice[0], /10482/);
+  oneError(prices((p, file) => file.dataFeedElement.push(p)), /10482/);
 });
 
 test("odd input gives an error instead of a crash", () => {

@@ -9,17 +9,16 @@
     <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Draft. The addition is optional.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/5-pant.html" hreflang="sv" lang="sv">Svenska</a></header>
     <main>
-      <p class="quiet"><a href="../#additions">Addition 5</a></p>
+      <p class="quiet"><a href="../#additions">Addition 5</a>. It is final and optional.</p>
       <h1>Deposit</h1>
       <p class="lead">A deposit (<span lang="sv">pant</span>) paid on top of the price.</p>
       <p>Give the deposit for the whole pack, in kronor, on the product:</p>
       <pre><code>"additionalProperty": [
   { "@type": "PropertyValue", "propertyID": "pant", "value": 2, "unitText": "SEK" }
 ]</code></pre>
-      <p>The price in <code>price</code> is always without the deposit.</p>
+      <p>The price in <code>price</code> is always without the deposit. A service that does not use this addition therefore shows the right price, but not that there is a deposit on top.</p>
     </main>
   </body>
 </html>

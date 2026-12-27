@@ -6,7 +6,7 @@
 
 - [Instruktion för AI-assistenter](https://prissignalen.se/oppen-prislapp/verktyg/ai.md): så hjälper du en butik att dela sina priser
 - [Standarden](https://prissignalen.se/oppen-prislapp/): den korta basen, de valfria utökningarna, regler och exempel
-- [Så fungerar det](https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html): vad det innebär för butiken och för den som använder priserna
+- [Så fungerar det](https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html): vad det innebär för butiken och för den som använder priserna
 - [Verktyg](https://prissignalen.se/oppen-prislapp/verktyg/): tillägg och kodbibliotek
 - [Demobutiken](https://prissignalen.se/demobutik/): en påhittad butik med färdiga filer
 
@@ -14,6 +14,6 @@
 
 - [Instructions for AI assistants](https://prissignalen.se/en/oppen-prislapp/tools/ai.md): how to help a store share its prices
 - [The standard](https://prissignalen.se/en/oppen-prislapp/): the short base, the optional additions, rules and examples
-- [How it works](https://prissignalen.se/en/oppen-prislapp/how-it-works-0.5.html): what it means for the store and for those who use the prices, a translation
+- [How it works](https://prissignalen.se/en/oppen-prislapp/how-it-works-1.html): what it means for the store and for those who use the prices, a translation
 - [Tools](https://prissignalen.se/en/oppen-prislapp/tools/): plugin, template and code libraries
 - [Demobutiken](https://prissignalen.se/demobutik/): a made-up store with finished files

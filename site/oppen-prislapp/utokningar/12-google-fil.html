@@ -9,14 +9,13 @@
     <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Utkast. Utökningen är frivillig.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/12-google-file.html" hreflang="en" lang="en">English</a></header>
     <main>
-      <p class="quiet"><a href="../#utokningar">Utökning 12</a></p>
+      <p class="quiet"><a href="../#utokningar">Utökning 12</a>. Den är färdig och frivillig.</p>
       <h1>Produktfilen till Google</h1>
       <p class="lead">En genväg för butiker som redan har en produktfil till Google Merchant Center.</p>
       <p>Lägg till en rad under <code>prices</code> med formatet <code>google-products</code> och filens adress. Då behövs ingen prisfil. Olika priser per butik läggs i <code>google-local-inventory</code>. Ta först bort fält som inte är för allmänheten, till exempel <code>cost_of_goods_sold</code>. Flerköp, högsta antal per kund, pant, lösvikt och hemleverans till ett område går inte att ange i Googles fil.</p>
-      <p>Så här motsvarar fälten varandra:</p>
+      <p>Filen är i Googles eget format, som XML eller som text med tabbar. Google bestämmer vad fälten betyder och kan ändra formatet. Så här motsvarar fälten varandra:</p>
       <table class="fields">
         <thead><tr><th>Uppgift</th><th>Prisfilen</th><th>Googles fil</th></tr></thead>
         <tbody>

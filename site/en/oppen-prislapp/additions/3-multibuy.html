@@ -9,10 +9,9 @@
     <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Draft. The addition is optional.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/3-flerkop.html" hreflang="sv" lang="sv">Svenska</a></header>
     <main>
-      <p class="quiet"><a href="../#additions">Addition 3</a></p>
+      <p class="quiet"><a href="../#additions">Addition 3</a>. It is final and optional.</p>
       <h1>Multibuy and limits</h1>
       <p class="lead">A price for those who buy several, or a price for at most a certain number.</p>
       <h2>Multibuy</h2>
@@ -27,6 +26,7 @@
     "referenceQuantity": { "@type": "QuantitativeValue", "value": 2, "unitCode": "C62" }
   }
 ]</code></pre>
+      <p>If the price is for one item at a time, such as “10 kr each if you buy three”, <code>minValue</code> is 3 and the number in <code>referenceQuantity</code> is 1. The numbers are in pieces, with the code <code>C62</code>.</p>
       <h2>At most a certain number per customer</h2>
       <p>Give <code>eligibleQuantity</code> with only <code>maxValue</code>. Here, each customer can buy two for 14.90 kr:</p>
       <pre><code>"priceSpecification": [
@@ -40,6 +40,8 @@
     "validThrough": "2027-01-10"
   }
 ]</code></pre>
+      <p>Such a price counts as a price that is open to everyone. If the product also has a price without a limit, one of them needs dates.</p>
+      <p>A service that does not use this addition skips prices with <code>eligibleQuantity</code>.</p>
     </main>
   </body>
 </html>

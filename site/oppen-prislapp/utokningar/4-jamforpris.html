@@ -9,10 +9,9 @@
     <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Utkast. Utökningen är frivillig.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/4-unit-price.html" hreflang="en" lang="en">English</a></header>
     <main>
-      <p class="quiet"><a href="../#utokningar">Utökning 4</a></p>
+      <p class="quiet"><a href="../#utokningar">Utökning 4</a>. Den är färdig och frivillig.</p>
       <h1>Jämförpris</h1>
       <p class="lead">Priset per kilo, liter eller styck.</p>
       <p>Ange förpackningens mängd i <code>referenceQuantity</code>, och i <code>valueReference</code> den mängd som jämförpriset avser. Den som läser filen räknar ut priset. Här är det en förpackning på 1,5 liter, med jämförpris per liter:</p>
@@ -27,7 +26,8 @@
     }
   }
 ]</code></pre>
-      <p>Mängder skrivs med FN:s koder i <code>unitCode</code>: <code>KGM</code> för kilo, <code>GRM</code> gram, <code>LTR</code> liter, <code>DLT</code> deciliter, <code>CLT</code> centiliter, <code>MLT</code> milliliter, <code>MTR</code> meter, <code>MTK</code> kvadratmeter och <code>C62</code> styck.</p>
+      <p>Mängder skrivs med FN:s koder i <code>unitCode</code>: <code>KGM</code> för kilo, <code>GRM</code> gram, <code>LTR</code> liter, <code>DLT</code> deciliter, <code>CLT</code> centiliter, <code>MLT</code> milliliter, <code>MTR</code> meter, <code>CMT</code> centimeter, <code>MMT</code> millimeter, <code>MTK</code> kvadratmeter och <code>C62</code> styck. De två mängderna ska mäta samma sak, till exempel båda volym.</p>
+      <p><code>valueReference</code> får utelämnas. Jämförpriset avser då ett kilo, en liter, en meter, en kvadratmeter eller ett styck.</p>
       <p>Fältet ändrar inte vad priset gäller. Säljs varan i lösvikt används <a href="6-losvikt.html">utökning 6</a> i stället.</p>
     </main>
   </body>

@@ -9,10 +9,9 @@
     <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Utkast. Utökningen är frivillig.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/3-multibuy.html" hreflang="en" lang="en">English</a></header>
     <main>
-      <p class="quiet"><a href="../#utokningar">Utökning 3</a></p>
+      <p class="quiet"><a href="../#utokningar">Utökning 3</a>. Den är färdig och frivillig.</p>
       <h1>Flerköp och högsta antal</h1>
       <p class="lead">Ett pris för den som köper flera, eller ett pris som gäller högst ett visst antal.</p>
       <h2>Flerköp</h2>
@@ -27,6 +26,7 @@
     "referenceQuantity": { "@type": "QuantitativeValue", "value": 2, "unitCode": "C62" }
   }
 ]</code></pre>
+      <p>Gäller priset för en vara i taget, som ”10 kr styck om du köper tre”, är <code>minValue</code> 3 och antalet i <code>referenceQuantity</code> 1. Antalen är i styck, med koden <code>C62</code>.</p>
       <h2>Högsta antal per kund</h2>
       <p>Ange <code>eligibleQuantity</code> med bara <code>maxValue</code>. Här får varje kund köpa två för 14,90 kr:</p>
       <pre><code>"priceSpecification": [
@@ -40,6 +40,8 @@
     "validThrough": "2027-01-10"
   }
 ]</code></pre>
+      <p>Ett sådant pris räknas som ett pris som gäller alla. Har varan också ett pris utan gräns behöver det ena av dem datum.</p>
+      <p>En tjänst som inte använder utökningen hoppar över priser med <code>eligibleQuantity</code>.</p>
     </main>
   </body>
 </html>

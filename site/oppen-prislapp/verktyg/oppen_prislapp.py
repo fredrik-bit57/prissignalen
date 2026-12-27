@@ -1,4 +1,4 @@
-"""Öppen prislapp 0.5: builds the two files of the standard. Python 3.10 or newer, no dependencies.
+"""Öppen prislapp 1: builds the two files of the standard. Python 3.10 or newer, no dependencies.
 
 https://prissignalen.se/oppen-prislapp/
 SPDX-License-Identifier: MIT
@@ -9,8 +9,8 @@ from collections.abc import Iterable
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
-VERSION = "0.5"
-STANDARD = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html"
+VERSION = "1"
+STANDARD = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html"
 _GOOGLE_CATEGORIES = "https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt"
 _UNITS = {
     "GRM": "mass", "KGM": "mass", "MLT": "volume", "CLT": "volume", "DLT": "volume", "LTR": "volume",

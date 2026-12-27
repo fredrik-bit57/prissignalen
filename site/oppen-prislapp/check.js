@@ -1,17 +1,17 @@
 // Checks the two kinds of files in the standard. check(text) returns { kind, errors, advice } with texts in Swedish,
 // and check(text, "en") in English.
-export const VERSION = "0.5";
+export const VERSION = "1";
 export const STANDARD = `https://prissignalen.se/oppen-prislapp/sa-fungerar-det-${VERSION}.html`;
 export const FORMATS = ["price-file", "google-products", "google-local-inventory", "product-pages"];
 // The fields that the base and the additions have in a row under "prices" and in a price. Services skip a row or a
-// price with any other field, because it can be a condition they do not know about.
+// price with any other field, because it can be a condition they do not know about. The same list is in the standard.
 const ROW_FIELDS = ["format", "url", "shop", "area", "signature", "categories"];
 const PRICE_FIELDS = [
-  "@type", "@id", "price", "priceCurrency", "validFrom", "validThrough", "referenceQuantity", "eligibleQuantity",
-  "validForMemberTier", "priceType", "unitCode",
+  "@type", "@id", "price", "priceCurrency", "validFrom", "validThrough", "valueAddedTaxIncluded", "referenceQuantity",
+  "eligibleQuantity", "validForMemberTier", "priceType", "unitCode",
 ];
-// What a price can be for: a kilo, a litre, a metre or one item. Without unitCode it is for one item.
-const PRICE_PER = ["KGM", "LTR", "MTR", "C62"];
+// What a price can be for: a kilo, a litre or a metre. Without unitCode it is for one item.
+const PRICE_PER = ["KGM", "LTR", "MTR"];
 
 // The suggested categories. A store can use others, and then only gets a tip. Their names are in kategorier.json, and tests/standard.test.js checks that the two agree.
 export const CATEGORIES = `
@@ -29,6 +29,7 @@ const isObject = (value) => typeof value === "object" && value !== null && !Arra
 const isText = (value) => typeof value === "string" && value.trim() !== "";
 const isType = (value, name) => isObject(value) && list(value["@type"]).some((type) => String(type).split("/").pop() === name);
 const lastPart = (value) => String(value).split("/").pop();
+const unknownFields = (value, known) => Object.keys(value).filter((name) => !known.includes(name));
 
 function isHttps(value) {
   try {
@@ -108,16 +109,18 @@ function checkStoreFile(file) {
   if (file.covers === "part" && !isText(file.note)) errors.push(say(`Skriv i "note" vad som saknas, när "covers" är "part".`, `When "covers" is "part", say in "note" what is missing.`));
   if (!isText(file.contact)) advice.push(say(`Lägg till "contact", så att den som hittar ett fel kan höra av sig.`, `Add "contact", so that anyone who finds a mistake can get in touch.`));
   if (!Array.isArray(file.prices) || !file.prices.length) errors.push(say(`"prices" ska vara en lista som säger var priserna finns.`, `"prices" must be a list that says where the prices are.`));
-  else file.prices.forEach((source, i) => {
+  // A row that services skip is only a mistake when there is no other row for them to read.
+  const isKnown = (source) => isObject(source) && FORMATS.includes(source.format) && !unknownFields(source, ROW_FIELDS).length;
+  const skipped = list(file.prices).some(isKnown) ? advice : errors;
+  if (Array.isArray(file.prices)) file.prices.forEach((source, i) => {
     const where = say(`"prices", rad ${i + 1}`, `"prices", row ${i + 1}`);
     if (!isObject(source)) return errors.push(say(`${where}: ska ha "format" och "url".`, `${where}: needs "format" and "url".`));
     if (!FORMATS.includes(source.format)) {
-      // Another row with a known format is enough for a service that does not know this one.
       const problem = say(`${where}: "format" är inte något av ${FORMATS.join(", ")}. Tjänster som inte känner till formatet hoppar över raden.`, `${where}: "format" is not one of ${FORMATS.join(", ")}. Services that do not know the format skip the row.`);
-      (isText(source.format) && file.prices.some((other) => FORMATS.includes(other?.format)) ? advice : errors).push(problem);
+      (isText(source.format) ? skipped : errors).push(problem);
     }
-    const others = Object.keys(source).filter((name) => !ROW_FIELDS.includes(name));
-    if (others.length) advice.push(say(`${where}: ${others.join(", ")} finns inte i standarden. Tjänster som inte känner till fältet hoppar över raden.`, `${where}: ${others.join(", ")} is not in the standard. Services that do not know the field skip the row.`));
+    const others = unknownFields(source, ROW_FIELDS);
+    if (others.length) skipped.push(say(`${where}: ${others.join(", ")} finns inte i standarden. Tjänster som inte känner till fältet hoppar över raden.`, `${where}: ${others.join(", ")} is not in the standard. Services that do not know the field skip the row.`));
     if (!isHttps(source.url)) errors.push(say(`${where}: "url" ska börja med https://.`, `${where}: "url" must start with https://.`));
     checkPlace(source, where, errors);
     if (source.categories !== undefined) {
@@ -150,7 +153,7 @@ function checkStoreFile(file) {
 }
 
 // A price that needs more than one item. "Max 2 per customer" has only maxValue, and is still a price for one.
-const isMultibuy = (spec) => isObject(spec.eligibleQuantity) && Number(spec.eligibleQuantity.minValue ?? spec.eligibleQuantity.value) > 1;
+const isMultibuy = (spec) => isObject(spec.eligibleQuantity) && Number(spec.eligibleQuantity.minValue) > 1;
 const isDated = (spec) => spec.validFrom !== undefined || spec.validThrough !== undefined;
 
 // The first and last moment of a price. A date alone means the whole day in Sweden, read here as winter time.
@@ -169,7 +172,8 @@ function overlaps(specs) {
 }
 
 function checkOpenPrices(specs, now, where, errors, advice) {
-  const open = specs.filter((spec) => isObject(spec) && !spec.priceType && !spec.validForMemberTier && !isMultibuy(spec));
+  // Services skip a price with a field they do not know, so it is not one that everyone can count on.
+  const open = specs.filter((spec) => isObject(spec) && !unknownFields(spec, PRICE_FIELDS).length && !spec.priceType && !spec.validForMemberTier && !isMultibuy(spec));
   if (!open.length) return errors.push(say(`${where}: det saknas ett pris som gäller alla, för en vara.`, `${where}: there is no price that is open to everyone, for a single item.`));
   const undated = open.filter((spec) => !isDated(spec));
   if (undated.length > 1) errors.push(say(`${where}: bara ett pris som gäller alla får sakna datum. Nu finns det ${undated.length}.`, `${where}: only one price that is open to everyone may be without dates. Now there are ${undated.length}.`));
@@ -192,9 +196,19 @@ const CONDITIONS = ["NewCondition", "UsedCondition", "RefurbishedCondition", "Da
 const PRICE_TYPES = ["StrikethroughPrice", "RegularPrice"];
 
 function checkPrice(spec, where, errors, units, others) {
-  for (const name of Object.keys(spec)) if (!PRICE_FIELDS.includes(name)) others.add(name);
+  for (const name of unknownFields(spec, PRICE_FIELDS)) others.add(name);
+  // Fees are also a kind of price in schema.org, with a type of their own.
+  if (!isType(spec, "UnitPriceSpecification")) errors.push(say(`${where}: "@type" för ett pris ska vara "UnitPriceSpecification".`, `${where}: "@type" of a price must be "UnitPriceSpecification".`));
   if (spec.unitCode !== undefined && !PRICE_PER.includes(spec.unitCode)) {
-    errors.push(say(`${where}: "unitCode" i ett pris ska vara KGM (kilo), LTR (liter), MTR (meter) eller C62 (styck).`, `${where}: "unitCode" in a price must be KGM (kilo), LTR (litre), MTR (metre) or C62 (one item).`));
+    errors.push(say(`${where}: "unitCode" i ett pris ska vara KGM (kilo), LTR (liter) eller MTR (meter). Utelämna fältet när priset gäller ett styck.`, `${where}: "unitCode" in a price must be KGM (kilo), LTR (litre) or MTR (metre). Leave the field out when the price is for one item.`));
+  }
+  if (spec.valueAddedTaxIncluded !== undefined && spec.valueAddedTaxIncluded !== true) errors.push(say(`${where}: priset ska vara med moms, så "valueAddedTaxIncluded" kan bara vara true.`, `${where}: the price must include VAT, so "valueAddedTaxIncluded" can only be true.`));
+  const tier = spec.validForMemberTier;
+  if (tier !== undefined && !(isObject(tier) && isText(tier.name) && isText(tier.hasTierRequirement))) {
+    errors.push(say(`${where}: "validForMemberTier" ska ha nivåns namn i "name" och vad som krävs i "hasTierRequirement".`, `${where}: "validForMemberTier" needs the name of the level in "name" and what is required in "hasTierRequirement".`));
+  }
+  if (PRICE_PER.includes(spec.unitCode) && (spec.eligibleQuantity !== undefined || spec.referenceQuantity !== undefined)) {
+    errors.push(say(`${where}: ett pris med "unitCode" kan inte ha "eligibleQuantity" eller "referenceQuantity".`, `${where}: a price with "unitCode" cannot have "eligibleQuantity" or "referenceQuantity".`));
   }
   if (!isPrice(spec.price)) {
     errors.push(say(`${where}: "price" ska vara ett tal större än noll, med punkt som decimaltecken och högst två decimaler.`, `${where}: "price" must be a number greater than zero, with a point as the decimal separator and at most two decimals.`));
@@ -208,8 +222,9 @@ function checkPrice(spec, where, errors, units, others) {
   }
   const limit = spec.eligibleQuantity;
   if (limit !== undefined) {
-    const parts = isObject(limit) ? ["value", "minValue", "maxValue"].filter((name) => limit[name] !== undefined) : [];
+    const parts = isObject(limit) ? ["minValue", "maxValue"].filter((name) => limit[name] !== undefined) : [];
     if (!parts.length || !parts.every((name) => isNumber(limit[name]))) errors.push(say(`${where}: "eligibleQuantity" ska ha ett antal i "minValue" eller "maxValue".`, `${where}: "eligibleQuantity" needs a number in "minValue" or "maxValue".`));
+    else if (![limit, isMultibuy(spec) ? spec.referenceQuantity : undefined].every((given) => (given?.unitCode ?? "C62") === "C62")) errors.push(say(`${where}: antalen i "eligibleQuantity" och "referenceQuantity" ska vara i styck, med "unitCode" "C62".`, `${where}: the numbers in "eligibleQuantity" and "referenceQuantity" must be in pieces, with "unitCode" "C62".`));
   }
   const quantity = spec.referenceQuantity;
   if (quantity === undefined) {
@@ -261,6 +276,7 @@ function checkPriceFile(file) {
     }
     const offers = list(product.offers);
     if (!offers.length) errors.push(say(`${where}: "offers" saknas.`, `${where}: "offers" is missing.`));
+    if (offers.length > 1) errors.push(say(`${where}: en vara ska ha ett enda erbjudande i "offers". Varianter och begagnade varor är egna varor.`, `${where}: a product must have a single offer in "offers". Variants and used products are products of their own.`));
     offers.forEach((offer, j) => {
       const here = offers.length > 1 ? say(`${where}, erbjudande ${j + 1}`, `${where}, offer ${j + 1}`) : where;
       if (!isType(offer, "Offer")) return errors.push(say(`${here}: "@type" ska vara "Offer".`, `${here}: "@type" must be "Offer".`));
@@ -286,7 +302,7 @@ function checkPriceFile(file) {
   if (unknown.length) advice.push(say(`Kontrollera "unitCode": ${unknown.join(", ")}. Vanliga koder är KGM, GRM, LTR, MLT, MTR och C62 (styck).`, `Check "unitCode": ${unknown.join(", ")}. Common codes are KGM, GRM, LTR, MLT, MTR and C62 (pieces).`));
   if (others.size) advice.push(say(`${[...others].slice(0, 5).join(", ")} i ett pris finns inte i standarden. Tjänster som inte känner till fältet hoppar över priset.`, `${[...others].slice(0, 5).join(", ")} in a price is not in the standard. Services that do not know the field skip the price.`));
   if (own.size) advice.push(ownCategories(own));
-  if (repeated.size) advice.push(say(`Samma "sku" finns på flera varor: ${[...repeated].slice(0, 5).join(", ")}.`, `Several products have the same "sku": ${[...repeated].slice(0, 5).join(", ")}.`));
+  if (repeated.size) errors.push(say(`Samma "sku" finns på flera varor: ${[...repeated].slice(0, 5).join(", ")}.`, `Several products have the same "sku": ${[...repeated].slice(0, 5).join(", ")}.`));
   if (withoutBarcode) advice.push(say(`${withoutBarcode} av ${products.length} varor saknar "gtin". Med streckkod går varan att jämföra säkert.`, `${withoutBarcode} of ${products.length} products have no "gtin". With a barcode, the product can be compared reliably.`));
   return { kind: "prices", errors, advice };
 }

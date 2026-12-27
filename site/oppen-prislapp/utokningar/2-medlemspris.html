@@ -9,13 +9,12 @@
     <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Utkast. Utökningen är frivillig.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/2-member-price.html" hreflang="en" lang="en">English</a></header>
     <main>
-      <p class="quiet"><a href="../#utokningar">Utökning 2</a></p>
+      <p class="quiet"><a href="../#utokningar">Utökning 2</a>. Den är färdig och frivillig.</p>
       <h1>Medlemspris</h1>
       <p class="lead">Ett lägre pris för den som är medlem.</p>
-      <p>Lägg till ett pris med <code>validForMemberTier</code>. Skriv i <code>hasTierRequirement</code> vad som krävs, som ”Gratis” eller ”299 kr per år”. Priset får ha datum.</p>
+      <p>Lägg till ett pris med <code>validForMemberTier</code>. Skriv nivåns namn i <code>name</code> och vad som krävs i <code>hasTierRequirement</code>, som ”Gratis” eller ”299 kr per år”. Båda behövs. Priset får ha datum.</p>
       <pre><code>"priceSpecification": [
   { "@type": "UnitPriceSpecification", "price": 24.90, "priceCurrency": "SEK" },
   {
@@ -25,7 +24,7 @@
     "validForMemberTier": { "@type": "MemberProgramTier", "name": "Medlem", "hasTierRequirement": "Gratis" }
   }
 ]</code></pre>
-      <p>Personliga priser ska inte vara med.</p>
+      <p>Finns det flera nivåer lägger ni till ett pris för varje nivå. Varan ska också ha ett pris som gäller alla. Personliga priser ska inte vara med.</p>
     </main>
   </body>
 </html>

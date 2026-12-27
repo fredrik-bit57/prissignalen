@@ -1,6 +1,6 @@
 <?php
 /**
- * Öppen prislapp 0.5: builds the two files of the standard. PHP 7.4 or newer, no dependencies.
+ * Öppen prislapp 1: builds the two files of the standard. PHP 7.4 or newer, no dependencies.
  * https://prissignalen.se/oppen-prislapp/
  *
  * SPDX-License-Identifier: MIT
@@ -9,8 +9,8 @@
 if ( ! class_exists( 'OppenPrislapp' ) ) {
 
 final class OppenPrislapp {
-	const VERSION = '0.5';
-	const STANDARD = 'https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html';
+	const VERSION = '1';
+	const STANDARD = 'https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html';
 	const GOOGLE_CATEGORIES = 'https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt';
 	const UNITS = array( 'GRM' => 'mass', 'KGM' => 'mass', 'MLT' => 'volume', 'CLT' => 'volume', 'DLT' => 'volume', 'LTR' => 'volume', 'MMT' => 'length', 'CMT' => 'length', 'MTR' => 'length', 'MTK' => 'area', 'C62' => 'pieces' );
 	// Sold by weight, volume or length: every price is for one kilo, one litre or one metre, and not for one item.

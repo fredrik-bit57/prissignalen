@@ -9,10 +9,9 @@
     <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Utkast. Utökningen är frivillig.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/11-signed-price-file.html" hreflang="en" lang="en">English</a></header>
     <main>
-      <p class="quiet"><a href="../#utokningar">Utökning 11</a></p>
+      <p class="quiet"><a href="../#utokningar">Utökning 11</a>. Den är färdig och frivillig.</p>
       <h1>Signerad prisfil</h1>
       <p class="lead">Visar att prisfilen kommer från butiken och inte har ändrats.</p>
       <p>Det är frivilligt. Med en signatur kan alla kontrollera att priserna kommer från butiken, och ingen kan ändra dem obemärkt.</p>
@@ -24,8 +23,8 @@ openssl pkey -in privat.pem -pubout -out publik.pem</code></pre>
 openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
       <p>Lägg till två fält i <code>oppen-prislapp.json</code>. Nyckeln är raden mellan BEGIN och END i <code>publik.pem</code>.</p>
       <pre><code id="example-signed">{
-  "version": "0.5",
-  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
+  "version": "1",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -43,7 +42,8 @@ openssl base64 -A -in signatur.bin -out priser.json.sig</code></pre>
     }
   ]
 }</code></pre>
-      <p>Signaturen gäller filen byte för byte, så som den hämtas. Vid nyckelbyte läggs den nya nyckeln till i listan, och den gamla tas bort när den inte används längre. Bara <code>price-file</code> kan signeras.</p>
+      <p>Signaturen gäller filen byte för byte, så som den ligger på webbplatsen. Om webbservern packar den på vägen räknas filen efter uppackning. Nycklarna är av typen Ed25519. Stämmer signaturen inte med någon av dem ska filen inte användas. En tjänst som inte använder utökningen läser filen som vanligt.</p>
+      <p>Vid nyckelbyte läggs den nya nyckeln till i listan, och den gamla tas bort när den inte används längre. Bara <code>price-file</code> kan signeras.</p>
       <p>En signatur visar att filen kom från den som har butikens nyckel och inte har ändrats sedan dess. Den visar inte att priset var detsamma i butiken eller i kassan.</p>
     </main>
   </body>

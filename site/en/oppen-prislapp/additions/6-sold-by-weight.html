@@ -9,10 +9,9 @@
     <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Draft. The addition is optional.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/6-losvikt.html" hreflang="sv" lang="sv">Svenska</a></header>
     <main>
-      <p class="quiet"><a href="../#additions">Addition 6</a></p>
+      <p class="quiet"><a href="../#additions">Addition 6</a>. It is final and optional.</p>
       <h1>Sold by weight or length</h1>
       <p class="lead">For products sold by weight, volume or length, such as cheese, fruit or fabric.</p>
       <p>Give <code>unitCode</code> in every price of the product: <code>KGM</code> when the price is for one kilo, <code>LTR</code> for one litre and <code>MTR</code> for one metre. In the example, the cheese costs 129 kr per kilo, and 109 kr for one week in January:</p>
@@ -32,7 +31,8 @@
     "validThrough": "2027-01-10"
   }
 ]</code></pre>
-      <p>All prices of the product must have the same <code>unitCode</code>. A service that does not use this addition skips the prices, so it never shows the price of a kilo as if it were for a whole product.</p>
+      <p>All prices of the product must have the same <code>unitCode</code>, and they cannot have <code>eligibleQuantity</code> or <code>referenceQuantity</code>. Leave <code>unitCode</code> out of the price of products sold by the item.</p>
+      <p>A service that does not use this addition skips the prices, so it never shows the price of a kilo as if it were for a whole product.</p>
     </main>
   </body>
 </html>

@@ -1,4 +1,4 @@
-# Öppen prislapp 0.5: instruktion för AI-assistenter
+# Öppen prislapp 1: instruktion för AI-assistenter
 
 Du hjälper en svensk nätbutik att dela sina priser öppet enligt standarden Öppen prislapp. Tanken med standarden är att alla butiker ska kunna dela sina priser på samma sätt. Resultatet ska vara två saker på butikens webbplats: filen `/oppen-prislapp.json`, som visar var priserna finns, och priser som går att läsa.
 
@@ -8,7 +8,7 @@ Standarden har en kort bas och valfria, numrerade utökningar. Basen är `oppen-
 
 ## Fråga först
 
-1. **Vill butiken dela sina priser öppet?** Butiken är ansluten så snart filen ligger på webbplatsen. Vem som helst får då hämta, spara, jämföra och dela priserna, gratis och även kommersiellt. Butiken kan sluta när den vill, men priser som redan har hämtats får finnas kvar. Visa hur det fungerar, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html, och fråga om personen får bestämma detta för företaget. Publicera inget innan du har fått klartecken.
+1. **Vill butiken dela sina priser öppet?** Butiken är ansluten så snart filen ligger på webbplatsen. Vem som helst får då hämta, spara, jämföra och dela priserna, gratis och även kommersiellt. Butiken kan sluta när den vill, men priser som redan har hämtats får finnas kvar. Visa hur det fungerar, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html, och fråga om personen får bestämma detta för företaget. Publicera inget innan du har fått klartecken.
 2. Vilket företag står bakom butiken? Organisationsnumret är frivilligt. Ta aldrig med det för en enskild firma, för då är det ett personnummer.
 3. Vilken e-postadress ska den som hittar ett fel skriva till? Den blir offentlig, så använd en gemensam adress.
 4. Vilken plattform har butiken, och är alla varor med?
@@ -32,8 +32,8 @@ Lägg filen på `https://butikens-adress/oppen-prislapp.json`, på samma webbpla
 
 ```json
 {
-  "version": "0.5",
-  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
+  "version": "1",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -91,7 +91,7 @@ En vara är en rad med de här fälten, likadana i alla språk. Bara de fyra fö
 
 | Fält | Betydelse |
 |---|---|
-| `sku` | Butikens eget artikelnummer. Varje variant är en egen vara med eget nummer. |
+| `sku` | Butikens eget artikelnummer. Varje variant är en egen vara med eget nummer. Numret ska vara detsamma varje dag, och aldrig gå över till en annan vara. |
 | `name` | Varans namn. Ta med varianten, som "Tröja, röd, M". |
 | `url` | Varans sida, med https. |
 | `price` | Priset som alla betalar, i kronor med moms och utan pant. Ett tal eller en text som `"24.90"`. |
@@ -109,7 +109,7 @@ En vara är en rad med de här fälten, likadana i alla språk. Bara de fyra fö
 | `deposit` | Pant i kronor. |
 | `condition` | `used`, `refurbished` eller `damaged`. Lämna bort för nya varor. |
 
-Basen är `sku`, `name`, `url`, `price`, `gtin`, `mpn`, `brand`, `in_stock` och `campaign` utan `lowest_30_days`. Resten är utökningar: `lowest_30_days` och `regular_price` (1), `member` (2), `multibuy` (3), `pack` (4), `deposit` (5), `price_per` (6), `categories` och `google_category` (8) och `condition` (9). Lägg inte till egna fält i ett pris, för då hoppar tjänsterna över det.
+Basen är `sku`, `name`, `url`, `price`, `gtin`, `mpn`, `brand`, `in_stock` och `campaign` utan `lowest_30_days`. Resten är utökningar: `lowest_30_days` och `regular_price` (1), `member` (2), `multibuy` (3), `pack` (4), `deposit` (5), `price_per` (6), `categories` och `google_category` (8) och `condition` (9). Utökning 1 och 9 är utkast och kan ändras, de andra är färdiga. Lägg inte till egna fält i ett pris, för då hoppar tjänsterna över det.
 
 Förslag på kategorier. Listan är inte en del av standarden. Den finns också, med vad kategorierna ingår i, på https://prissignalen.se/oppen-prislapp/kategorier.json och kan bli fler: `mat` (Mat), `mejeri` (Mejeri), `mjolk` (Mjölk), `yoghurt` (Yoghurt och fil), `ost` (Ost), `smor` (Smör), `agg` (Ägg), `kott` (Kött och chark), `fisk` (Fisk), `frukt-gront` (Frukt och grönt), `brod` (Bröd), `pasta` (Pasta), `ris` (Ris), `flingor` (Flingor och gryn), `fardigmat` (Färdigmat), `saser` (Såser), `skafferi` (Skafferi), `godis` (Godis och snacks), `barnmat` (Barnmat), `dryck` (Dryck), `kaffe` (Kaffe), `te` (Te), `hygien` (Hygien och skönhet), `stad` (Städ och tvätt), `djur` (Djurmat och djurtillbehör), `elektronik` (Elektronik), `tv` (TV), `horlurar` (Hörlurar), `hogtalare` (Högtalare), `mobil` (Mobil), `smartklocka` (Smartklocka), `surfplatta` (Surfplatta), `lasplatta` (Läsplatta), `dator` (Dator), `datordelar` (Datordelar), `bildskarm` (Bildskärm), `tangentbord` (Tangentbord), `datormus` (Datormus), `skrivare` (Skrivare), `natverk` (Nätverk), `kamera` (Kamera), `spel` (Spel), `laddare` (Laddare), `kablar` (Kablar och adaptrar), `belysning` (Belysning), `vitvaror` (Vitvaror), `koksapparater` (Köksapparater), `dammsugare` (Dammsugare).
 

@@ -9,10 +9,9 @@
     <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Draft. The addition is optional.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/7-butiker-och-omraden.html" hreflang="sv" lang="sv">Svenska</a></header>
     <main>
-      <p class="quiet"><a href="../#additions">Addition 7</a></p>
+      <p class="quiet"><a href="../#additions">Addition 7</a>. It is final and optional.</p>
       <h1>Different prices in different shops</h1>
       <p class="lead">For chains and stores where the price depends on where the customer shops.</p>
       <p>If each shop has its own prices, make one price file per shop and one row for each file. Use <code>shop</code> for a physical shop or <code>area</code> for home delivery to an area. Everything in the file then applies only there.</p>
@@ -34,6 +33,7 @@
     "area": "Malmö"
   }
 ]</code></pre>
+      <p><code>code</code> is the store’s own code for the physical shop, as text, and must be the same every day. <code>code</code> and <code>name</code> are required, the rest under <code>shop</code> is optional. <code>area</code> is the name of the area, and must also be the same every day. A row has either <code>shop</code> or <code>area</code>, not both.</p>
       <p>A file without <code>shop</code> and <code>area</code> applies everywhere. If the same product is also in a shop’s own file, the shop’s price applies there.</p>
       <p>In chains where the shops are owned separately, put the shop’s own company in <code>company</code>, and preferably <code>org_number</code>, under <code>shop</code>. That company is then the one that shares the prices of that shop. The chain can handle the files for everyone, but only includes the shops that want to join. Without <code>company</code>, the company under <code>store</code> applies.</p>
       <p>A service that does not use this addition skips the files with <code>shop</code> and <code>area</code>.</p>

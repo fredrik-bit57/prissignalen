@@ -9,10 +9,9 @@
     <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Draft. The addition is optional.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/4-jamforpris.html" hreflang="sv" lang="sv">Svenska</a></header>
     <main>
-      <p class="quiet"><a href="../#additions">Addition 4</a></p>
+      <p class="quiet"><a href="../#additions">Addition 4</a>. It is final and optional.</p>
       <h1>Unit price</h1>
       <p class="lead">The price per kilo, litre or piece.</p>
       <p>Give the quantity in the pack in <code>referenceQuantity</code>, and in <code>valueReference</code> the quantity the price is compared by. Those who read the file work out the price. This is a pack of 1.5 litres, compared by the litre:</p>
@@ -27,7 +26,8 @@
     }
   }
 ]</code></pre>
-      <p>Quantities use the UN codes in <code>unitCode</code>: <code>KGM</code> for kilograms, <code>GRM</code> grams, <code>LTR</code> litres, <code>DLT</code> decilitres, <code>CLT</code> centilitres, <code>MLT</code> millilitres, <code>MTR</code> metres, <code>MTK</code> square metres and <code>C62</code> pieces.</p>
+      <p>Quantities use the UN codes in <code>unitCode</code>: <code>KGM</code> for kilograms, <code>GRM</code> grams, <code>LTR</code> litres, <code>DLT</code> decilitres, <code>CLT</code> centilitres, <code>MLT</code> millilitres, <code>MTR</code> metres, <code>CMT</code> centimetres, <code>MMT</code> millimetres, <code>MTK</code> square metres and <code>C62</code> pieces. The two quantities must measure the same thing, for example both volume.</p>
+      <p><code>valueReference</code> may be left out. The unit price is then for one kilo, one litre, one metre, one square metre or one piece.</p>
       <p>The field does not change what the price is for. For products sold by weight, use <a href="6-sold-by-weight.html">addition 6</a> instead.</p>
     </main>
   </body>

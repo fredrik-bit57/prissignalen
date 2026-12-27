@@ -1,10 +1,10 @@
 {%- layout none -%}
 {%- comment -%}
-  Öppen prislapp 0.5 för Shopify. https://prissignalen.se/oppen-prislapp/verktyg/
+  Öppen prislapp 1 för Shopify. https://prissignalen.se/oppen-prislapp/verktyg/
   SPDX-License-Identifier: MIT
 
   1. Fyll i raderna nedan. Ändra dela_priser till true för att dela priserna öppet.
-     Så fungerar det: https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html
+     Så fungerar det: https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html
      Vem som helst får då hämta, spara, jämföra och dela priserna, även kommersiellt.
   2. Lägg till två sidor med den här mallen: "oppen-prislapp" och "oppen-prislapp-priser".
   3. Lägg till en omdirigering från /oppen-prislapp.json till /pages/oppen-prislapp
@@ -29,7 +29,7 @@
 {%- capture kategorier -%}
 {%- endcapture -%}
 
-{%- assign standard = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html" -%}
+{%- assign standard = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html" -%}
 {%- assign per_page = 50 -%}
 {%- if dela_priser != true or foretag == blank -%}
   {"error": "Butiken delar inte sina priser just nu."}
@@ -38,7 +38,7 @@
 {%- elsif page.handle == "oppen-prislapp" -%}
   {%- assign pages = collections.all.all_products_count | divided_by: 50.0 | ceil | at_least: 1 -%}
   {
-    "version": "0.5",
+    "version": "1",
     "standard": {{ standard | json }},
     "store": {
       "name": {{ shop.name | json }},

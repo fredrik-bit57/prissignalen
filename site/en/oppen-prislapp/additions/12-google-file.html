@@ -9,14 +9,13 @@
     <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Draft. The addition is optional.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/12-google-fil.html" hreflang="sv" lang="sv">Svenska</a></header>
     <main>
-      <p class="quiet"><a href="../#additions">Addition 12</a></p>
+      <p class="quiet"><a href="../#additions">Addition 12</a>. It is final and optional.</p>
       <h1>The product file for Google</h1>
       <p class="lead">A shortcut for stores that already have a product file for Google Merchant Center.</p>
       <p>Add a row under <code>prices</code> with the format <code>google-products</code> and the file’s address. No price file is then needed. Prices that differ between shops go in <code>google-local-inventory</code>. First remove any fields that are not for the public, such as <code>cost_of_goods_sold</code>. Multibuy offers, the most a customer can buy, deposits, products sold by weight and home delivery to an area cannot be given in Google’s file.</p>
-      <p>The fields correspond like this:</p>
+      <p>The file is in Google’s own format, as XML or as text with tabs. Google decides what the fields mean and can change the format. The fields correspond like this:</p>
       <table class="fields">
         <thead><tr><th>Information</th><th>The price file</th><th>Google’s file</th></tr></thead>
         <tbody>

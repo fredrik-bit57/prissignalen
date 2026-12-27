@@ -9,13 +9,12 @@
     <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Draft. The addition is optional.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/2-medlemspris.html" hreflang="sv" lang="sv">Svenska</a></header>
     <main>
-      <p class="quiet"><a href="../#additions">Addition 2</a></p>
+      <p class="quiet"><a href="../#additions">Addition 2</a>. It is final and optional.</p>
       <h1>Member price</h1>
       <p class="lead">A lower price for members.</p>
-      <p>Add a price with <code>validForMemberTier</code>. Say in <code>hasTierRequirement</code> what is required, such as “Gratis” (free) or “299 kr per år” (299 kr a year). The price can have dates.</p>
+      <p>Add a price with <code>validForMemberTier</code>. Give the name of the level in <code>name</code>, and in <code>hasTierRequirement</code> what is required, such as “Gratis” (free) or “299 kr per år” (299 kr a year). Both are needed. The price can have dates.</p>
       <pre><code>"priceSpecification": [
   { "@type": "UnitPriceSpecification", "price": 24.90, "priceCurrency": "SEK" },
   {
@@ -25,7 +24,7 @@
     "validForMemberTier": { "@type": "MemberProgramTier", "name": "Medlem", "hasTierRequirement": "Gratis" }
   }
 ]</code></pre>
-      <p>Personal prices should not be included.</p>
+      <p>If there are several levels, add a price for each of them. The product must also have a price that is open to everyone. Personal prices should not be included.</p>
     </main>
   </body>
 </html>

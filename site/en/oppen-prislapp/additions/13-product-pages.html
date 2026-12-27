@@ -9,13 +9,13 @@
     <link rel="stylesheet" href="../../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Draft. The addition is optional.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../../oppen-prislapp/utokningar/13-produktsidor.html" hreflang="sv" lang="sv">Svenska</a></header>
     <main>
-      <p class="quiet"><a href="../#additions">Addition 13</a></p>
+      <p class="quiet"><a href="../#additions">Addition 13</a>. It is final and optional.</p>
       <h1>Product pages with markup</h1>
       <p class="lead">A shortcut for stores that already have schema.org markup with prices on their product pages.</p>
-      <p>Add a row under <code>prices</code> with the format <code>product-pages</code>. No price file is then needed. <code>url</code> is the address of the sitemap that lists the product pages. The pages must be readable without logging in, and the price must be in the page’s source code.</p>
+      <p>Add a row under <code>prices</code> with the format <code>product-pages</code>. No price file is then needed. <code>url</code> is the address of the sitemap that lists the product pages. The pages must be readable without logging in, and the price must be in the page’s source code, as JSON-LD or microdata.</p>
+      <p>Product pages can have any field from schema.org. If it is not clear which price is open to everyone, those who read the page must skip the product.</p>
     </main>
   </body>
 </html>

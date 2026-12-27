@@ -1,9 +1,9 @@
-// Öppen prislapp 0.5: builds the two files of the standard. Works in Node and in browsers, no dependencies.
+// Öppen prislapp 1: builds the two files of the standard. Works in Node and in browsers, no dependencies.
 // https://prissignalen.se/oppen-prislapp/
 // SPDX-License-Identifier: MIT
 
-export const VERSION = "0.5";
-export const STANDARD = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html";
+export const VERSION = "1";
+export const STANDARD = "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html";
 const GOOGLE_CATEGORIES = "https://www.google.com/basepages/producttype/taxonomy-with-ids.sv-SE.txt";
 const UNITS = { GRM: "mass", KGM: "mass", MLT: "volume", CLT: "volume", DLT: "volume", LTR: "volume", MMT: "length", CMT: "length", MTR: "length", MTK: "area", C62: "pieces" };
 // Sold by weight, volume or length: every price is for one kilo, one litre or one metre, and not for one item.

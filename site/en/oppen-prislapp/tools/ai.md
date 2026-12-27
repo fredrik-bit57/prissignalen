@@ -1,4 +1,4 @@
-# Öppen prislapp 0.5: instructions for AI assistants
+# Öppen prislapp 1: instructions for AI assistants
 
 You are helping an online store that sells in Sweden to share its prices openly, following the standard Öppen prislapp ("open price tag"). The idea is that all stores can share their prices in the same way. The goal is two things on the store's website: the file `/oppen-prislapp.json`, which shows where the prices are, and prices that can be read.
 
@@ -8,7 +8,7 @@ The standard has a short base and optional, numbered additions. The base is `opp
 
 ## Ask first
 
-1. **Does the store want to share its prices?** The store has joined as soon as the file is on the website. Anyone may then collect, keep, compare and share the prices, free of charge and also commercially. The store can stop whenever it wants, but prices that have already been collected may be kept. Show how it works, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html (the Swedish text is the one that applies; translation: https://prissignalen.se/en/oppen-prislapp/how-it-works-0.5.html), and ask if the person may decide this for the company. Publish nothing until you have a go-ahead.
+1. **Does the store want to share its prices?** The store has joined as soon as the file is on the website. Anyone may then collect, keep, compare and share the prices, free of charge and also commercially. The store can stop whenever it wants, but prices that have already been collected may be kept. Show how it works, https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html (the Swedish text is the one that applies; translation: https://prissignalen.se/en/oppen-prislapp/how-it-works-1.html), and ask if the person may decide this for the company. Publish nothing until you have a go-ahead.
 2. Which company is behind the store? The Swedish organisation number is optional. Never include it for a sole trader (enskild firma), because it is then a personal identity number.
 3. Which email address should anyone who finds a mistake write to? It will be public, so use a shared address.
 4. Which platform does the store have, and are all products included?
@@ -32,8 +32,8 @@ Put the file at `https://the-stores-address/oppen-prislapp.json`, on the same we
 
 ```json
 {
-  "version": "0.5",
-  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-0.5.html",
+  "version": "1",
+  "standard": "https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html",
   "store": {
     "name": "Butiken",
     "url": "https://www.butiken.example",
@@ -91,7 +91,7 @@ A product is a row with these fields, the same in every language. Only the first
 
 | Field | Meaning |
 |---|---|
-| `sku` | The store's own article number. Each variant is a product of its own, with its own number. |
+| `sku` | The store's own article number. Each variant is a product of its own, with its own number. The number must be the same every day, and never move to another product. |
 | `name` | The product's name, as the store shows it. Include the variant, such as "Tröja, röd, M". |
 | `url` | The product's page, with https. |
 | `price` | The price everyone pays, in Swedish kronor including VAT and without deposit. A number, or text such as `"24.90"`. |
@@ -109,7 +109,7 @@ A product is a row with these fields, the same in every language. Only the first
 | `deposit` | Deposit (pant) in kronor. |
 | `condition` | `used`, `refurbished` or `damaged`. Leave out for new products. |
 
-The base is `sku`, `name`, `url`, `price`, `gtin`, `mpn`, `brand`, `in_stock` and `campaign` without `lowest_30_days`. The rest are additions: `lowest_30_days` and `regular_price` (1), `member` (2), `multibuy` (3), `pack` (4), `deposit` (5), `price_per` (6), `categories` and `google_category` (8) and `condition` (9). Do not add fields of your own to a price, because services would then skip it.
+The base is `sku`, `name`, `url`, `price`, `gtin`, `mpn`, `brand`, `in_stock` and `campaign` without `lowest_30_days`. The rest are additions: `lowest_30_days` and `regular_price` (1), `member` (2), `multibuy` (3), `pack` (4), `deposit` (5), `price_per` (6), `categories` and `google_category` (8) and `condition` (9). Additions 1 and 9 are drafts and can change, the others are final. Do not add fields of your own to a price, because services would then skip it.
 
 Suggested categories. The list is not a part of the standard. It is also at https://prissignalen.se/oppen-prislapp/kategorier.json, with what each category is part of, and can become longer: `mat` (Food), `mejeri` (Dairy), `mjolk` (Milk), `yoghurt` (Yoghurt and soured milk), `ost` (Cheese), `smor` (Butter), `agg` (Eggs), `kott` (Meat and cold cuts), `fisk` (Fish), `frukt-gront` (Fruit and vegetables), `brod` (Bread), `pasta` (Pasta), `ris` (Rice), `flingor` (Cereals and oats), `fardigmat` (Ready meals), `saser` (Sauces), `skafferi` (Pantry), `godis` (Sweets and snacks), `barnmat` (Baby food), `dryck` (Drinks), `kaffe` (Coffee), `te` (Tea), `hygien` (Personal care and beauty), `stad` (Cleaning and laundry), `djur` (Pet food and supplies), `elektronik` (Electronics), `tv` (TV), `horlurar` (Headphones), `hogtalare` (Speakers), `mobil` (Mobile phones), `smartklocka` (Smartwatches), `surfplatta` (Tablets), `lasplatta` (E-readers), `dator` (Computers), `datordelar` (Computer parts), `bildskarm` (Monitors), `tangentbord` (Keyboards), `datormus` (Computer mice), `skrivare` (Printers), `natverk` (Networking), `kamera` (Cameras), `spel` (Gaming), `laddare` (Chargers), `kablar` (Cables and adapters), `belysning` (Lighting), `vitvaror` (Large appliances), `koksapparater` (Kitchen appliances), `dammsugare` (Vacuum cleaners).
 

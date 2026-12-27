@@ -9,17 +9,16 @@
     <link rel="stylesheet" href="../../oppen-prislapp/page.css" />
   </head>
   <body>
-    <p class="notice">Utkast. Utökningen är frivillig.</p>
     <header class="top"><a class="brand" href="../">Öppen prislapp</a><a href="../../en/oppen-prislapp/additions/5-deposit.html" hreflang="en" lang="en">English</a></header>
     <main>
-      <p class="quiet"><a href="../#utokningar">Utökning 5</a></p>
+      <p class="quiet"><a href="../#utokningar">Utökning 5</a>. Den är färdig och frivillig.</p>
       <h1>Pant</h1>
       <p class="lead">Pant som betalas utöver priset.</p>
       <p>Ange panten för hela förpackningen, i kronor, på varan:</p>
       <pre><code>"additionalProperty": [
   { "@type": "PropertyValue", "propertyID": "pant", "value": 2, "unitText": "SEK" }
 ]</code></pre>
-      <p>Priset i <code>price</code> är alltid utan pant.</p>
+      <p>Priset i <code>price</code> är alltid utan pant. En tjänst som inte använder utökningen visar alltså rätt pris, men inte att det tillkommer pant.</p>
     </main>
   </body>
 </html>
