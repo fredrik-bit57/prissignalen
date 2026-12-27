@@ -4,11 +4,11 @@ Tags: woocommerce, price, feed, schema.org, sweden
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Delar butikens priser öppet enligt standarden Öppen prislapp. Inget delas förrän du slår på det.
+Delar butikens priser öppet enligt standarden Öppen prislapp. Inga priser delas förrän du själv väljer det.
 
 == Description ==
 
@@ -34,6 +34,9 @@ Standarden: https://prissignalen.se/oppen-prislapp/
 3. Fyll i företaget, välj Testa eller Dela priserna öppet och spara.
 
 == Changelog ==
+
+= 0.5.1 =
+* Tydligare beskrivning.
 
 = 0.5.0 =
 * Butikens egna kategorinamn följer med i prisfilen. Det går att stänga av.
