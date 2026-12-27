@@ -4,7 +4,6 @@ import { el } from "./dom.js";
 import { inEnglish } from "./english.js";
 import { count, daily, kr, lastDays, longDate, offerNotes, price, search, unitPrice, usedTags, verdictText } from "./format.js";
 import { ENGLISH, t } from "./text.js";
-import { countedPath, countVisit } from "./visits.js";
 
 const view = document.querySelector("#view");
 const input = document.querySelector("#query");
@@ -207,10 +206,6 @@ async function render({ focus = false } = {}) {
   view.replaceChildren(...content.flat(Infinity).filter(Boolean));
   const heading = view.querySelector("h1")?.textContent;
   document.title = heading ? `${heading} | Prissignalen` : "Prissignalen";
-  // An address that leads nowhere is not counted, because it can hold any text.
-  if (page === "vara" && products.some((product) => product.id === text)) countVisit(countedPath(location.pathname, page, text), document.title);
-  else if (page === "kategori" && tags.some((tag) => tag.id === text)) countVisit(countedPath(location.pathname, page, text), document.title);
-  else if (page !== "vara" && page !== "kategori") countVisit(countedPath(location.pathname, text ? "sok" : ""), text ? t("Sökning", "Search") : document.title);
   if (focus && (page === "vara" || page === "kategori")) {
     scrollTo(0, 0);
     view.focus({ preventScroll: true });

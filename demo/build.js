@@ -44,8 +44,7 @@ const page = (title, main, head = "") => `<!doctype html>
     <title>${escape(title)}</title>
     <meta name="robots" content="noindex" />
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="../oppen-prislapp/page.css" />
-    <script type="module" src="../count-page.js"></script>${head}
+    <link rel="stylesheet" href="../oppen-prislapp/page.css" />${head}
   </head>
   <body>
     <p class="notice">Påhittad butik. Varorna finns inte och går inte att köpa. <span lang="en">A made-up store. Nothing here is for sale.</span></p>

@@ -2,7 +2,7 @@
 
 The last of three systems, and the only one visitors see: a search box, categories to browse by (called tags in the code and the API), and one page per product with its price over time. It only knows the Products API from `prissignalen-api`.
 
-Plain HTML, CSS and JavaScript. There is nothing to install or build, no ads and no tracking of visitors. Opened pages are counted, see [Visits](#visits).
+Plain HTML, CSS and JavaScript. There is nothing to install or build, no ads and no tracking.
 
 ## Run it
 
@@ -26,14 +26,6 @@ Every change on `main` is tested and then published to https://prissignalen.se/ 
 - The order of stores depends only on price. Delivery is not shown or counted.
 - Links go straight to the store, without tracking.
 - A day without a price is a gap in the graph, never a guess.
-
-## Visits
-
-Opened pages are counted with [GoatCounter](https://www.goatcounter.com/), at https://prissignalen.goatcounter.com. `site/visits.js` sends the address and name of the page and nothing else: no cookies, no referrer, no screen size and never what someone searched for. It only runs on prissignalen.se.
-
-In GoatCounter, everything under Settings → Data collection is turned off, sessions too, so each opened page counts as one. `besok.html` and `en/visits.html` promise this to visitors. Change them before anything there is turned on.
-
-A new page needs `<script type="module" src="…/count-page.js"></script>`; `tests/visits.test.js` checks that.
 
 ## English
 
