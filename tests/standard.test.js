@@ -173,7 +173,7 @@ test("what the price is for is never unclear", () => {
 test("the pages name the same known fields and final additions in both languages", async () => {
   const source = read("check.js");
   const inPrice = source.match(/PRICE_FIELDS = \[([^\]]+)\]/)[1].match(/[@\w]+/g);
-  for (const [page, folder, start, final] of [["index.html", "utokningar", "De kända fälten i basen", "Färdig"], ["../en/oppen-prislapp/index.html", "additions", "The known fields in the base", "Final"]]) {
+  for (const [page, folder, start, final] of [["index.html", "utokningar", "De kända fälten i grundstandarden", "Färdig"], ["../en/oppen-prislapp/index.html", "additions", "The known fields in the base", "Final"]]) {
     const text = read(page);
     const named = text.slice(text.indexOf(start)).split("</p>").slice(0, 2).join("");
     // The other fields belong to an addition, so those who do not use it skip the price.

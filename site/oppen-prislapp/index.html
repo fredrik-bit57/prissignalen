@@ -29,7 +29,7 @@
 
       <h2>Så ansluter sig en butik</h2>
       <p><strong>Det enklaste är att börja med <a href="verktyg/">våra färdiga verktyg</a>.</strong> Där finns ett tillägg till WooCommerce, en mall till Shopify, kod för utvecklare och en färdig instruktion till AI-assistenter. Resten av sidan beskriver hur filerna ser ut.</p>
-      <p>Standarden har en kort <strong>bas</strong> och valfria <strong>utökningar</strong>. Basen är två filer: <code>oppen-prislapp.json</code>, som visar var priserna finns, och <a href="#prisfilen">prisfilen</a>, med varor och priser. Mer behövs inte för att ansluta sig. Vill butiken dela mer, till exempel medlemspriser eller flerköp, finns det en <a href="#utokningar">utökning</a> för det.</p>
+      <p>Standarden består av en kort <strong>grundstandard</strong> och valfria <strong>utökningar</strong>. Grundstandarden är två filer: <code>oppen-prislapp.json</code>, som visar var priserna finns, och <a href="#prisfilen">prisfilen</a>, med varor och priser. Mer behövs inte för att ansluta sig. Vill butiken dela mer, till exempel medlemspriser eller flerköp, finns det en <a href="#utokningar">utökning</a> för det.</p>
       <p>Har ni redan priserna i en produktfil till Google eller i märkta produktsidor? Då kan ni <a href="utokningar/12-google-fil.html">hänvisa till Googles fil</a> eller <a href="utokningar/13-produktsidor.html">till produktsidorna</a> i stället för att göra en prisfil.</p>
 
       <h2>Filen <code>oppen-prislapp.json</code></h2>
@@ -118,7 +118,7 @@
       <p>En fil med 15 000 varor är ungefär 9 MB, och under 1 MB när den är packad med gzip. Den får vara packad. Varorna får också delas upp på flera filer.</p>
 
       <h2 id="utokningar">Utökningar</h2>
-      <p>Varje utökning är frivillig, både för butiker och för dem som läser priserna. En butik kan börja med basen och lägga till det som passar senare.</p>
+      <p>Varje utökning är frivillig, både för butiker och för dem som läser priserna. En butik kan börja med grundstandarden och lägga till det som passar senare.</p>
       <table class="fields additions">
         <thead><tr><th>Nummer</th><th>Utökning</th><th>Läge</th><th>Används av Prissignalen</th></tr></thead>
         <tbody>
@@ -145,8 +145,8 @@
         <li>Ett okänt fält eller ett okänt format i en <strong>rad under <code>prices</code></strong> betyder att filen gäller något särskilt. Hoppa över den raden.</li>
         <li>Ett okänt fält <strong>någon annanstans</strong> är bara mer information. Hoppa över fältet och läs resten.</li>
       </ul>
-      <p>De kända fälten i basen är <code>format</code> och <code>url</code> i en rad, och <code>@type</code>, <code>@id</code>, <code>price</code>, <code>priceCurrency</code>, <code>validFrom</code>, <code>validThrough</code> och <code>valueAddedTaxIncluded</code> i ett pris. Det sista behövs inte, men får finnas med och är då <code>true</code>. Ett pris med en annan <code>@type</code> än <code>UnitPriceSpecification</code>, till exempel en avgift, är inte varans pris och hoppas också över.</p>
-      <p>Tre fält från utökningarna räknas också som kända av alla, eftersom de inte ändrar vad priset gäller: <code>referenceQuantity</code> i ett pris utan andra villkor, och <code>signature</code> och <code>categories</code> i en rad. I basen är alla varor nya. Ett erbjudande där <code>itemCondition</code> är något annat än <code>https://schema.org/NewCondition</code> hoppas över av den som inte använder utökning 9.</p>
+      <p>De kända fälten i grundstandarden är <code>format</code> och <code>url</code> i en rad, och <code>@type</code>, <code>@id</code>, <code>price</code>, <code>priceCurrency</code>, <code>validFrom</code>, <code>validThrough</code> och <code>valueAddedTaxIncluded</code> i ett pris. Det sista behövs inte, men får finnas med och är då <code>true</code>. Ett pris med en annan <code>@type</code> än <code>UnitPriceSpecification</code>, till exempel en avgift, är inte varans pris och hoppas också över.</p>
+      <p>Tre fält från utökningarna räknas också som kända av alla, eftersom de inte ändrar vad priset gäller: <code>referenceQuantity</code> i ett pris utan andra villkor, och <code>signature</code> och <code>categories</code> i en rad. I grundstandarden är alla varor nya. Ett erbjudande där <code>itemCondition</code> är något annat än <code>https://schema.org/NewCondition</code> hoppas över av den som inte använder utökning 9.</p>
       <p>Har ett pris flera villkor gäller alla på en gång. Reglerna gäller <code>oppen-prislapp.json</code> och prisfilen. Googles filer och produktsidor har många fler fält, som andra har bestämt.</p>
       <h3>Föreslå en utökning</h3>
       <p>Vem som helst kan föreslå en utökning <a href="https://github.com/fredrik-bit57/prissignalen/issues/new">på GitHub</a>. Beskriv vad den är till för och visa ett exempel. Ett villkor för priset ska ligga i själva priset eller i raden under <code>prices</code>, så att reglerna ovan fungerar. Vi håller utökningarna få, så att tjänsterna hinner stödja dem.</p>
@@ -263,7 +263,7 @@
 
       <h2 id="versioner">Versioner</h2>
       <p>Ändringar inom version 1 påverkar inte hur äldre filer ska tolkas. Nya utökningar, förtydliganden och fler föreslagna kategorier ger ingen ny version.</p>
-      <p>Om basen någon gång måste ändras så att äldre filer inte längre stämmer får den en ny version, med en egen adress i <code>standard</code>. Filer med version 1 tolkas då på samma sätt som förut. Den som läser filerna hoppar över en fil med en version som den inte känner till.</p>
+      <p>Om grundstandarden någon gång måste ändras så att äldre filer inte längre stämmer får den en ny version, med en egen adress i <code>standard</code>. Filer med version 1 tolkas då på samma sätt som förut. Den som läser filerna hoppar över en fil med en version som den inte känner till.</p>
 
       <h2>Regler för filerna</h2>
       <ul>
@@ -300,7 +300,7 @@
 
       <h2>Listan över anslutna butiker</h2>
       <p>Mejla filens adress till <a href="mailto:hej@prissignalen.se">hej@prissignalen.se</a> när den ligger på webbplatsen. Vi kontrollerar att filen fungerar innan butiken läggs till. Det kostar inget att ansluta sig, och det går inte att betala för en plats. Listan är i bokstavsordning, och butiker som signerar sin prisfil får märket ”signerade priser”.</p>
-      <p>Frågor går till samma adress. Förslag på ändringar i basen kan också lämnas öppet <a href="https://github.com/fredrik-bit57/prissignalen/issues/new">på GitHub</a>.</p>
+      <p>Frågor går till samma adress. Förslag på ändringar i grundstandarden kan också lämnas öppet <a href="https://github.com/fredrik-bit57/prissignalen/issues/new">på GitHub</a>.</p>
     </main>
     <footer>
       <p>Prissignalen har tagit fram standarden, men vem som helst får använda den.</p>

@@ -5,7 +5,7 @@
 ## Öppen prislapp
 
 - [Instruktion för AI-assistenter](https://prissignalen.se/oppen-prislapp/verktyg/ai.md): så hjälper du en butik att dela sina priser
-- [Standarden](https://prissignalen.se/oppen-prislapp/): den korta basen, de valfria utökningarna, regler och exempel
+- [Standarden](https://prissignalen.se/oppen-prislapp/): den korta grundstandarden, de valfria utökningarna, regler och exempel
 - [Så fungerar det](https://prissignalen.se/oppen-prislapp/sa-fungerar-det-1.html): vad det innebär för butiken och för den som använder priserna
 - [Verktyg](https://prissignalen.se/oppen-prislapp/verktyg/): tillägg och kodbibliotek
 - [Demobutiken](https://prissignalen.se/demobutik/): en påhittad butik med färdiga filer
