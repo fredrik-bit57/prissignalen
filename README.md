@@ -43,7 +43,7 @@ The site is in Swedish, with an English version under `site/en/`. The code is sh
 
 The page itself is the base: `oppen-prislapp.json` and a price file with product, price and dates. Keep it short and stable. Everything else is a numbered, optional addition with a page of its own in `utokningar/`, and in English in `en/oppen-prislapp/additions/`. The table on the page says whether an addition is a draft and whether Prissignalen uses it.
 
-- Anyone can suggest an addition as an issue here. It is a draft until it has been reviewed and at least one service can read it; no store has to use it yet. After that it is final, and not changed in a way that gives older files another meaning. A number is never used again.
+- Anyone can suggest an addition as an issue here. It is a draft until it has been reviewed and at least one service can read it; no store has to use it yet. After that it is final, and changes to it must not affect how older files are interpreted. A number is never used again.
 - Version 1 was published on 2026-12-27, with every addition that our reader uses as final: all but 1, 9 and 10. The base and the final additions may be made clearer, but a file that was right must stay right and mean the same. Anything else needs a new version, with a new page about how it works. New additions and categories do not.
 - A field that puts a condition on a price goes in the price itself, or in the row under `prices` when it is about the whole file. Services skip a price or a row with a field they do not know, so a new addition cannot make their prices wrong.
 - For a new one: write both pages, add a row to both tables, add its fields to `check.js`, and to `PRICE_FIELDS` or `ROW_FIELDS` in `prissignalen-collection` when our reader uses it.
