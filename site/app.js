@@ -38,9 +38,28 @@ function tagLinks(shown) {
   return el("ul", { class: "tags" }, shown.map((tag) => el("li", {}, el("a", { href: `#/kategori/${tag.id}` }, tag.name))));
 }
 
+/** The site is there to show what the standard is for, so the start page says that first. */
+function aboutExample() {
+  return el(
+    "section",
+    { class: "about-example" },
+    el("h2", {}, t("En exempelsida för Öppen prislapp", "An example site for Öppen prislapp")),
+    el("p", {}, t(
+      "Öppen prislapp är en gemensam och öppen standard som butiker kan använda för att dela sina priser. Prissignalen visar vad man kan göra med sådana priser.",
+      "Öppen prislapp is a common, open standard that stores can use to share their prices. Prissignalen shows what can be done with such prices.",
+    )),
+    el("p", { class: "quiet" }, t(
+      "Ingen butik har anslutit sig ännu. Priserna här är därför ett litet urval från butikernas webbplatser, och det kan finnas billigare alternativ.",
+      "No store has joined yet. The prices here are therefore a small selection from the stores' websites, and there may be cheaper choices.",
+    )),
+    el("p", {}, el("a", { href: "oppen-prislapp/" }, t("Läs om Öppen prislapp", "Read about Öppen prislapp"))),
+  );
+}
+
 function startPage() {
   const names = meta.stores.map((store) => store.name).join(", ");
   return [
+    aboutExample(),
     el("p", {}, t("Skriv vad du letar efter, så visar vi priset nu och hur det har ändrats.", "Type what you are looking for, and we show the price now and how it has changed.")),
     el("p", { class: "quiet" }, t(`Vi följer ${count(listed.length)} varor hos ${names}.`, `We follow ${count(listed.length)} products at ${names}.`)),
     tags.length ? [el("h2", {}, t("Eller välj en kategori", "Or choose a category")), tagLinks(tags.filter((tag) => !tag.parent))] : null,

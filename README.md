@@ -1,5 +1,7 @@
 # Prissignalen: presentation
 
+The site is an example of what can be done with [Öppen prislapp](https://prissignalen.se/oppen-prislapp/), and says so: it is not a complete price comparison.
+
 The last of three systems, and the only one visitors see: a search box, categories to browse by (called tags in the code and the API; the start page only shows the widest ones), and one page per product with its price over time. It only knows the Products API from `prissignalen-api`.
 
 Plain HTML, CSS and JavaScript. There is nothing to install or build, no ads and no tracking.

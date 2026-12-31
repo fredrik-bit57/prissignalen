@@ -1,6 +1,6 @@
 # Prissignalen
 
-> Svensk webbplats som visar priser över tid, utan reklam. Prissignalen har också tagit fram Öppen prislapp, en öppen och gemensam standard, så att alla butiker kan dela sina priser på samma sätt.
+> Prissignalen har tagit fram Öppen prislapp, en öppen och gemensam standard, så att alla butiker kan dela sina priser på samma sätt. Webbplatsen prissignalen.se är en exempelsida: den visar priser från ett litet urval av butiker över tid, utan reklam.
 
 ## Öppen prislapp
 
